@@ -24,6 +24,11 @@ export class PrismaUserRepository implements UserRepository {
     });
   }
 
+  async getPasswordHash(userName: string): Promise<string | undefined> {
+    const row = await this.prisma.password.findUnique({ where: { userName } });
+    return row?.hash;
+  }
+
   async getByName(name: string): Promise<User | undefined> {
     const row = await this.prisma.user.findUnique({ where: { key: userKey(name) } });
     return row ? User.named(row.name) : undefined;

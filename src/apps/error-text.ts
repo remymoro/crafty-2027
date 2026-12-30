@@ -1,5 +1,6 @@
 import { MessageNotFoundError } from '../application/message-not-found.error.js';
 import { UserNotFoundError } from '../application/user-not-found.error.js';
+import { InvalidCredentialsError } from '../application/usecases/login.usecase.js';
 import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
 import { PasswordTooLongError, PasswordTooShortError } from '../domain/password.js';
@@ -36,6 +37,9 @@ export function errorText(error: Error): string {
   }
   if (error instanceof PasswordTooLongError) {
     return 'Le mot de passe dépasse 256 caractères';
+  }
+  if (error instanceof InvalidCredentialsError) {
+    return 'Nom ou mot de passe incorrect';
   }
   return 'Action refusée';
 }

@@ -16,6 +16,10 @@ export class InMemoryUserRepository implements UserRepository {
     this.passwordHashes.set(userName, passwordHash);
   }
 
+  async getPasswordHash(userName: string): Promise<string | undefined> {
+    return this.passwordHashes.get(userName);
+  }
+
   async getByName(name: string): Promise<User | undefined> {
     return this.users.get(userKey(name));
   }

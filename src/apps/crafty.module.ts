@@ -6,11 +6,16 @@ import type { OnApplicationShutdown } from '@nestjs/common';
 import type { DateProvider } from '../application/date-provider.js';
 import type { FolloweeRepository } from '../application/followee.repository.js';
 import type { MessageRepository } from '../application/message.repository.js';
+import { AuthenticateUseCase } from '../application/usecases/authenticate.usecase.js';
 import { DeleteMessageUseCase } from '../application/usecases/delete-message.usecase.js';
 import type { PasswordHasher } from '../application/password-hasher.js';
+import type { SessionRepository } from '../application/session.repository.js';
+import type { TokenGenerator } from '../application/token-generator.js';
 import type { UserRepository } from '../application/user.repository.js';
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
+import { LoginUseCase } from '../application/usecases/login.usecase.js';
+import { LogoutUseCase } from '../application/usecases/logout.usecase.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
 import { RegisterUserUseCase } from '../application/usecases/register-user.usecase.js';
 import { ReplyToMessageUseCase } from '../application/usecases/reply-to-message.usecase.js';
@@ -24,13 +29,17 @@ import { createPrismaClient } from '../infra/prisma/create-prisma-client.js';
 import { PrismaFolloweeRepository } from '../infra/prisma/followee.prisma.repository.js';
 import { PrismaClient } from '../infra/prisma/generated/client.js';
 import { PrismaMessageRepository } from '../infra/prisma/message.prisma.repository.js';
+import { PrismaSessionRepository } from '../infra/prisma/session.prisma.repository.js';
 import { PrismaUserRepository } from '../infra/prisma/user.prisma.repository.js';
+import { RandomTokenGenerator } from '../infra/random-token-generator.js';
 import { RealDateProvider } from '../infra/real-date-provider.js';
 
 // Une interface disparaît à l'exécution : NestJS a besoin d'un nom pour retrouver chaque port.
 export const MESSAGE_REPOSITORY = Symbol('MessageRepository');
 export const FOLLOWEE_REPOSITORY = Symbol('FolloweeRepository');
 export const USER_REPOSITORY = Symbol('UserRepository');
+export const SESSION_REPOSITORY = Symbol('SessionRepository');
+export const TOKEN_GENERATOR = Symbol('TokenGenerator');
 export const PASSWORD_HASHER = Symbol('PasswordHasher');
 export const DATE_PROVIDER = Symbol('DateProvider');
 
@@ -66,6 +75,12 @@ const databaseUrl = (): string => {
       useFactory: (prisma: PrismaClient) => new PrismaUserRepository(prisma),
       inject: [PrismaClient],
     },
+    {
+      provide: SESSION_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaSessionRepository(prisma),
+      inject: [PrismaClient],
+    },
+    { provide: TOKEN_GENERATOR, useClass: RandomTokenGenerator },
     // Celui du module officiel de NestJS : il a déjà la forme de notre port.
     { provide: PASSWORD_HASHER, useFactory: (): PasswordHasher => new ScryptPasswordHasher() },
     { provide: DATE_PROVIDER, useClass: RealDateProvider },
@@ -79,9 +94,40 @@ const databaseUrl = (): string => {
     },
     {
       provide: SetPasswordUseCase,
-      useFactory: (users: UserRepository, passwords: PasswordHasher) =>
-        new SetPasswordUseCase(users, passwords),
-      inject: [USER_REPOSITORY, PASSWORD_HASHER],
+      useFactory: (
+        users: UserRepository,
+        sessions: SessionRepository,
+        passwords: PasswordHasher,
+      ) => new SetPasswordUseCase(users, sessions, passwords),
+      inject: [USER_REPOSITORY, SESSION_REPOSITORY, PASSWORD_HASHER],
+    },
+    {
+      provide: LoginUseCase,
+      useFactory: (
+        users: UserRepository,
+        sessions: SessionRepository,
+        passwords: PasswordHasher,
+        tokens: TokenGenerator,
+        dates: DateProvider,
+      ) => new LoginUseCase(users, sessions, passwords, tokens, dates),
+      inject: [
+        USER_REPOSITORY,
+        SESSION_REPOSITORY,
+        PASSWORD_HASHER,
+        TOKEN_GENERATOR,
+        DATE_PROVIDER,
+      ],
+    },
+    {
+      provide: LogoutUseCase,
+      useFactory: (sessions: SessionRepository) => new LogoutUseCase(sessions),
+      inject: [SESSION_REPOSITORY],
+    },
+    {
+      provide: AuthenticateUseCase,
+      useFactory: (sessions: SessionRepository, dates: DateProvider) =>
+        new AuthenticateUseCase(sessions, dates),
+      inject: [SESSION_REPOSITORY, DATE_PROVIDER],
     },
     {
       provide: SearchUsersUseCase,
@@ -146,6 +192,9 @@ const databaseUrl = (): string => {
   exports: [
     RegisterUserUseCase,
     SetPasswordUseCase,
+    LoginUseCase,
+    LogoutUseCase,
+    AuthenticateUseCase,
     SearchUsersUseCase,
     PostMessageUseCase,
     ReplyToMessageUseCase,

@@ -1,5 +1,6 @@
 import { MessageNotFoundError } from '../application/message-not-found.error.js';
 import { UserNotFoundError } from '../application/user-not-found.error.js';
+import { InvalidCredentialsError } from '../application/usecases/login.usecase.js';
 import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
 import { errorText } from '../apps/error-text.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
@@ -17,6 +18,7 @@ test.each([
   [new UserNotFoundError(), "Ce compte n'existe pas"],
   [new PasswordTooShortError(), 'Le mot de passe doit avoir au moins 15 caractères'],
   [new PasswordTooLongError(), 'Le mot de passe dépasse 256 caractères'],
+  [new InvalidCredentialsError(), 'Nom ou mot de passe incorrect'],
 ])('each expected error has its own text', (error, text) => {
   expect(errorText(error)).toBe(text);
 });

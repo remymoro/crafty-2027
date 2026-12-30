@@ -81,6 +81,45 @@ describe('API (de bout en bout)', () => {
     },
   );
 
+  test('POST /login, GET /me, then POST /logout', async () => {
+    const password = 'a long enough password';
+    await post('/register', { user: 'Charlie', password });
+
+    const login = await post('/login', { user: 'charlie', password });
+    const headers = { authorization: `Bearer ${login.json().token}` };
+    const me = await app.inject({ method: 'GET', url: '/me', headers });
+    const logout = await app.inject({ method: 'POST', url: '/logout', headers });
+    const after = await app.inject({ method: 'GET', url: '/me', headers });
+
+    expect(login.statusCode).toBe(200);
+    expect(login.headers['cache-control']).toBe('no-store');
+    expect(login.json().expiresAt).toBe('2023-02-21T19:00:00.000Z');
+    expect(me.json()).toEqual({ user: 'Charlie' });
+    expect(logout.statusCode).toBe(204);
+    expect(after.statusCode).toBe(401);
+  });
+
+  test('POST /login gives the same answer for a wrong password and an unknown user', async () => {
+    await post('/register', { user: 'Charlie', password: 'a long enough password' });
+
+    const wrong = await post('/login', { user: 'Charlie', password: 'another good password' });
+    const unknown = await post('/login', { user: 'Zorro', password: 'another good password' });
+
+    expect(wrong.statusCode).toBe(401);
+    expect(wrong.json()).toEqual(unknown.json());
+  });
+
+  test.each([undefined, 'Bearer', 'Bearer invented', 'Basic abc'])(
+    'GET /me answers 401 with the header "%s"',
+    async (authorization) => {
+      const headers = authorization === undefined ? {} : { authorization };
+
+      const response = await app.inject({ method: 'GET', url: '/me', headers });
+
+      expect(response.statusCode).toBe(401);
+    },
+  );
+
   test('POST /register answers 409 when the name is taken', async () => {
     const response = await post('/register', { user: 'ALICE', password: 'a long enough password' });
 
