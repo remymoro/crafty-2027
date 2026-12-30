@@ -1,39 +1,12 @@
-import { EmptyMessageError, MessageTooLongError, PostMessageUseCase } from '../post-message.usecase.js';
-import { InMemoryMessageRepository } from '../message.inmemory.repository.js';
-import { StubDateProvider } from '../stub-date-provider.js';
-import type { PostMessageCommand } from '../post-message.usecase.js';
-import type { Message } from '../message.js';
+import { EmptyMessageError, MessageTooLongError } from '../post-message.usecase.js';
+import { messageBuilder } from './message.builder.js';
+import { createMessagingFixture } from './messaging.fixture.js';
+import type { MessagingFixture } from './messaging.fixture.js';
 
-const createFixture = () => {
-  let error: Error | undefined;
-  const messageRepository = new InMemoryMessageRepository();
-  const dateProvider = new StubDateProvider();
-  const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
-
-  return {
-    givenNowIs(now: Date) {
-      dateProvider.now = now;
-    },
-    async whenUserPostsMessage(command: PostMessageCommand) {
-      try {
-        await postMessageUseCase.handle(command);
-      } catch (caught) {
-        error = caught as Error;
-      }
-    },
-    thenPostedMessageShouldBe(expectedMessage: Message) {
-      expect(messageRepository.getMessageById(expectedMessage.id)).toEqual(expectedMessage);
-    },
-    thenErrorShouldBe(expectedError: new () => Error) {
-      expect(error).toBeInstanceOf(expectedError);
-    },
-  };
-};
-
-let fixture: ReturnType<typeof createFixture>;
+let fixture: MessagingFixture;
 
 beforeEach(() => {
-  fixture = createFixture();
+  fixture = createMessagingFixture();
 });
 
 describe('Feature: Posting a message', () => {
@@ -47,12 +20,14 @@ describe('Feature: Posting a message', () => {
         author: 'Alice',
       });
 
-      fixture.thenPostedMessageShouldBe({
-        id: 'message-id',
-        text: 'Hello World',
-        author: 'Alice',
-        publishedAt: new Date('2023-01-19T19:00:00.000Z'),
-      });
+      fixture.thenMessageShouldBe(
+        messageBuilder()
+          .withId('message-id')
+          .authoredBy('Alice')
+          .withText('Hello World')
+          .publishedAt(new Date('2023-01-19T19:00:00.000Z'))
+          .build(),
+      );
     });
 
     test('Alice cannot post a message of 281 characters', async () => {
