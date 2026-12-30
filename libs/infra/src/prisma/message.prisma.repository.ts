@@ -1,8 +1,8 @@
 import type {
   MessagePageQuery,
   MessageRepository,
-} from '@crafty/core/application/message.repository.js';
-import { Message } from '@crafty/core/domain/message.js';
+} from '@crafty/core/application/messaging/message.repository.js';
+import { Message } from '@crafty/core/domain/messaging/message.js';
 import type { Message as MessageRow, PrismaClient } from './generated/client.js';
 
 export class PrismaMessageRepository implements MessageRepository {

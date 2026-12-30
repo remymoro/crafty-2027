@@ -1,4 +1,4 @@
-import type { Followee, FolloweeRepository } from '@crafty/core/application/followee.repository.js';
+import type { Followee, FolloweeRepository } from '@crafty/core/application/following/followee.repository.js';
 
 export class InMemoryFolloweeRepository implements FolloweeRepository {
   private readonly followeesByUser = new Map<string, string[]>();

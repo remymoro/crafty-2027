@@ -6,7 +6,7 @@ import {
 import type { AuthenticationResult } from '@nestjs/authentication';
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
-import { AuthenticateUseCase } from '@crafty/core/application/usecases/authenticate.usecase.js';
+import { AuthenticateUseCase } from '@crafty/core/application/authentication/authenticate.usecase.js';
 import type { FastifyRequest } from 'fastify';
 import { readRequestToken } from './request-token.js';
 import { isSameOrigin } from './same-origin.js';

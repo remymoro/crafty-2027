@@ -1,4 +1,4 @@
-import type { PasswordHasher } from '@crafty/core/application/password-hasher.js';
+import type { PasswordHasher } from '@crafty/core/application/authentication/password-hasher.js';
 
 // Pour les tests seulement : immédiat, et on voit d'où vient l'empreinte.
 export class StubPasswordHasher implements PasswordHasher {

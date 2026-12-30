@@ -1,4 +1,4 @@
-import type { Followee, FolloweeRepository } from '@crafty/core/application/followee.repository.js';
+import type { Followee, FolloweeRepository } from '@crafty/core/application/following/followee.repository.js';
 import type { PrismaClient } from './generated/client.js';
 
 export class PrismaFolloweeRepository implements FolloweeRepository {

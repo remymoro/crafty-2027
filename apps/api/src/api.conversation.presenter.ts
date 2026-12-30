@@ -1,6 +1,6 @@
 import type { FastifyReply } from 'fastify';
-import type { ConversationPresenter } from '@crafty/core/application/conversation.presenter.js';
-import type { Conversation } from '@crafty/core/domain/conversation.js';
+import type { ConversationPresenter } from '@crafty/core/application/messaging/conversation.presenter.js';
+import type { Conversation } from '@crafty/core/domain/messaging/conversation.js';
 
 // Pour l'API : du JSON brut. message vaut null s'il a été supprimé.
 export class ApiConversationPresenter implements ConversationPresenter {
