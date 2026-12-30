@@ -31,7 +31,7 @@ npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
 npm run crafty -- wall Alice
-npm run crafty -- edit <id-du-message> "Nouveau texte"
+npm run crafty -- edit Alice <id-du-message> "Nouveau texte"
 ```
 
 ## Avec l'API
@@ -41,12 +41,12 @@ npm run crafty -- edit <id-du-message> "Nouveau texte"
 | Requête | Données |
 |---|---|
 | `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
-| `POST /edit` | `{ "messageId": "...", "message": "Nouveau texte" }` |
+| `POST /edit` | `{ "user": "Alice", "messageId": "...", "message": "Nouveau texte" }` |
 | `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 
-Réponses : `400` si le message est vide ou trop long, `404` si le message à modifier n'existe pas.
+Réponses : `400` si le message est vide ou trop long, `403` si on veut modifier le message d'un autre, `404` si le message n'existe pas.
 
 ## Vérifier
 
@@ -73,4 +73,4 @@ Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` �
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 54** terminées.
+Un commit par leçon. Leçons **28 à 54** terminées. Ensuite, nos propres règles métier, une par une.

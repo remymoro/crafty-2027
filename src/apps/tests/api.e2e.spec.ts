@@ -79,14 +79,27 @@ describe('API (de bout en bout)', () => {
   test('POST /edit changes the text', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 
-    const response = await post('/edit', { messageId: 'm1', message: 'Edited' });
+    const response = await post('/edit', { user: 'Alice', messageId: 'm1', message: 'Edited' });
 
     expect(response.statusCode).toBe(200);
     expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm1', text: 'Edited' }]);
   });
 
+  test('POST /edit answers 403 to another user and changes nothing', async () => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const response = await post('/edit', { user: 'Bob', messageId: 'm1', message: 'Hacked' });
+
+    expect(response.statusCode).toBe(403);
+    expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm1', text: 'Hello' }]);
+  });
+
   test('POST /edit answers 404 when the message does not exist', async () => {
-    const response = await post('/edit', { messageId: 'unknown', message: 'Edited' });
+    const response = await post('/edit', {
+      user: 'Alice',
+      messageId: 'unknown',
+      message: 'Edited',
+    });
 
     expect(response.statusCode).toBe(404);
   });

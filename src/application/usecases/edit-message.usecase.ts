@@ -1,30 +1,39 @@
-import { EmptyMessageError, MessageTooLongError } from '../../domain/message.js';
+import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../../domain/message.js';
 import type { MessageRepository } from '../message.repository.js';
 import { Err, Ok } from '../result.js';
 import type { Result } from '../result.js';
 
 export type EditMessageCommand = {
+  user: string; // qui demande la modification
   messageId: string;
   text: string;
 };
 
 export class MessageNotFoundError extends Error {}
 
+export type EditMessageError =
+  | MessageNotFoundError
+  | NotMessageAuthorError
+  | EmptyMessageError
+  | MessageTooLongError;
+
 export class EditMessageUseCase {
   constructor(private readonly messageRepository: MessageRepository) {}
 
-  async handle(
-    command: EditMessageCommand,
-  ): Promise<Result<void, MessageNotFoundError | EmptyMessageError | MessageTooLongError>> {
+  async handle(command: EditMessageCommand): Promise<Result<void, EditMessageError>> {
     const message = await this.messageRepository.getById(command.messageId);
     if (!message) {
       return Err.of(new MessageNotFoundError());
     }
 
     try {
-      message.editText(command.text);
+      message.editText(command.user, command.text);
     } catch (error) {
-      if (error instanceof EmptyMessageError || error instanceof MessageTooLongError) {
+      if (
+        error instanceof NotMessageAuthorError ||
+        error instanceof EmptyMessageError ||
+        error instanceof MessageTooLongError
+      ) {
         return Err.of(error);
       }
       throw error;

@@ -46,11 +46,16 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
 
   program
     .command('edit')
+    .argument('<user>', 'the current user')
     .argument('<message-id>', 'the id of the message to edit')
     .argument('<message>', 'the new text')
-    .action(async (messageId: string, message: string) => {
+    .action(async (user: string, messageId: string, message: string) => {
       try {
-        const result = await crafty.get(EditMessageUseCase).handle({ messageId, text: message });
+        const result = await crafty.get(EditMessageUseCase).handle({
+          user,
+          messageId,
+          text: message,
+        });
         if (result.isErr()) {
           console.error('❌', errorText(result.error));
           process.exitCode = 1;

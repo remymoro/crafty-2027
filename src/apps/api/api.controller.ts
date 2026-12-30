@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   Inject,
@@ -22,6 +23,7 @@ import { FollowUserUseCase } from '../../application/usecases/follow-user.usecas
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
+import { NotMessageAuthorError } from '../../domain/message.js';
 import { errorText } from '../error-text.js';
 import { ApiTimelinePresenter } from './api.timeline.presenter.js';
 
@@ -33,10 +35,15 @@ const required = (...fields: string[]) => ({
 });
 
 // Une erreur attendue : la requête est fausse, le serveur va bien.
-const toHttpException = (error: Error): HttpException =>
-  error instanceof MessageNotFoundError
-    ? new NotFoundException(errorText(error))
-    : new BadRequestException(errorText(error));
+const toHttpException = (error: Error): HttpException => {
+  if (error instanceof MessageNotFoundError) {
+    return new NotFoundException(errorText(error));
+  }
+  if (error instanceof NotMessageAuthorError) {
+    return new ForbiddenException(errorText(error));
+  }
+  return new BadRequestException(errorText(error));
+};
 
 @Controller()
 export class ApiController {
@@ -63,9 +70,10 @@ export class ApiController {
 
   @Post('edit')
   @HttpCode(200)
-  @RouteSchema({ body: required('messageId', 'message') })
-  async edit(@Body() body: { messageId: string; message: string }): Promise<void> {
+  @RouteSchema({ body: required('user', 'messageId', 'message') })
+  async edit(@Body() body: { user: string; messageId: string; message: string }): Promise<void> {
     const result = await this.editMessageUseCase.handle({
+      user: body.user,
       messageId: body.messageId,
       text: body.message,
     });
