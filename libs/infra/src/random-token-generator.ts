@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { TokenGenerator } from '@crafty/core/application/token-generator.js';
+import type { TokenGenerator } from '@crafty/core/application/authentication/token-generator.js';
 
 export class RandomTokenGenerator implements TokenGenerator {
   generate(): string {

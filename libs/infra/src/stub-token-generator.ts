@@ -1,4 +1,4 @@
-import type { TokenGenerator } from '@crafty/core/application/token-generator.js';
+import type { TokenGenerator } from '@crafty/core/application/authentication/token-generator.js';
 
 // Pour les tests seulement : token-1, token-2…
 export class StubTokenGenerator implements TokenGenerator {

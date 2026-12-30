@@ -1,4 +1,4 @@
-import { Session } from '@crafty/core/domain/session.js';
+import { Session } from '@crafty/core/domain/authentication/session.js';
 import { PrismaSessionRepository } from '../prisma/session.prisma.repository.js';
 import { startTestDatabase } from './test-database.js';
 import type { TestDatabase } from './test-database.js';

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import type { SessionRepository } from '@crafty/core/application/session.repository.js';
-import { Session } from '@crafty/core/domain/session.js';
+import type { SessionRepository } from '@crafty/core/application/authentication/session.repository.js';
+import { Session } from '@crafty/core/domain/authentication/session.js';
 import type { PrismaClient } from './generated/client.js';
 
 // Un calcul rapide suffit ici : le jeton est trop long pour être deviné, contrairement à un mot de passe.

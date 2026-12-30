@@ -1,5 +1,5 @@
-import type { UserRepository } from '@crafty/core/application/user.repository.js';
-import { User, userKey } from '@crafty/core/domain/user.js';
+import type { UserRepository } from '@crafty/core/application/users/user.repository.js';
+import { User, userKey } from '@crafty/core/domain/users/user.js';
 
 export class InMemoryUserRepository implements UserRepository {
   readonly passwordHashes = new Map<string, string>();

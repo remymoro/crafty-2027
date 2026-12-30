@@ -3,7 +3,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
-import { Session } from '@crafty/core/domain/session.js';
+import { Session } from '@crafty/core/domain/authentication/session.js';
 import { PrismaClient } from '@crafty/infra/prisma/generated/client.js';
 import { PrismaSessionRepository } from '@crafty/infra/prisma/session.prisma.repository.js';
 import { StubDateProvider } from '@crafty/infra/stub-date-provider.js';

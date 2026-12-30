@@ -1,5 +1,5 @@
-import type { SessionRepository } from '@crafty/core/application/session.repository.js';
-import type { Session } from '@crafty/core/domain/session.js';
+import type { SessionRepository } from '@crafty/core/application/authentication/session.repository.js';
+import type { Session } from '@crafty/core/domain/authentication/session.js';
 
 export class InMemorySessionRepository implements SessionRepository {
   private readonly sessions = new Map<string, Session>();

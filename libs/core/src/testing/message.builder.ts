@@ -1,4 +1,4 @@
-import { Message } from '../domain/message.js';
+import { Message } from '../domain/messaging/message.js';
 
 type MessageProps = {
   id?: string;
