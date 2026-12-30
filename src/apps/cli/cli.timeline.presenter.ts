@@ -1,5 +1,6 @@
 import type { TimelinePresenter } from '../../application/timeline.presenter.js';
 import type { Timeline } from '../../domain/timeline.js';
+import { writePosition } from '../message-position.js';
 import type { DefaultTimelinePresenter } from '../timeline.default.presenter.js';
 
 // Pour le terminal : un tableau, avec le temps écoulé.
@@ -11,5 +12,9 @@ export class CliTimelinePresenter implements TimelinePresenter {
     const ids = timeline.data.map((message) => message.id);
     const lines = this.defaultTimelinePresenter.show(timeline);
     console.table(lines.map((line, index) => ({ id: ids[index], ...line })));
+
+    if (timeline.next) {
+      console.log(`Pour lire la suite, ajoute : --before ${writePosition(timeline.next)}`);
+    }
   }
 }

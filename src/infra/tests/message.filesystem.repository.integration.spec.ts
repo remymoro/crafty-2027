@@ -55,6 +55,18 @@ describe('FileSystemMessageRepository', () => {
     expect(await fileContent()).toEqual([stored('m1', 'Alice', 'Edited message')]);
   });
 
+  test('findPage() returns only the messages of these authors, up to the limit', async () => {
+    await givenTheFileContains([
+      stored('m1', 'Alice', 'Test message'),
+      stored('m2', 'Bob', 'Hello from Bob'),
+      stored('m3', 'Alice', 'Alice message 2'),
+    ]);
+
+    const messages = await repository.findPage({ authors: ['Alice'], limit: 1 });
+
+    expect(messages.map((message) => message.id)).toEqual(['m3']);
+  });
+
   test('findReplies() returns only the replies to this message', async () => {
     await givenTheFileContains([
       stored('m1', 'Alice', 'Test message'),

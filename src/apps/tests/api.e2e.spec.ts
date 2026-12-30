@@ -190,7 +190,7 @@ describe('API (de bout en bout)', () => {
     const response = await post('/follow', { user: 'Alice', followee: 'Alice' });
 
     expect(response.statusCode).toBe(400);
-    expect((await get('/wall?user=Alice')).json()).toEqual([]);
+    expect((await get('/wall?user=Alice')).json()).toEqual({ messages: [], next: null });
   });
 
   test('POST /unfollow removes the messages from the wall but keeps them', async () => {
@@ -200,8 +200,28 @@ describe('API (de bout en bout)', () => {
     const response = await post('/unfollow', { user: 'Alice', followee: 'Bob' });
 
     expect(response.statusCode).toBe(200);
-    expect((await get('/wall?user=Alice')).json()).toEqual([]);
+    expect((await get('/wall?user=Alice')).json()).toEqual({ messages: [], next: null });
     expect((await get('/view?user=Bob')).json()).toMatchObject([{ id: 'm1' }]);
+  });
+
+  test('GET /wall gives the position of the next page', async () => {
+    for (let number = 1; number <= 21; number += 1) {
+      await givenMessage(`m${number}`, 'Alice', `Message ${number}`);
+    }
+
+    const first = (await get('/wall?user=Alice')).json();
+    const second = (await get(`/wall?user=Alice&before=${first.next}`)).json();
+
+    expect(first.messages).toHaveLength(20);
+    expect(second.messages).toHaveLength(1);
+    expect(second.next).toBeNull();
+    expect(first.messages).not.toContainEqual(second.messages[0]);
+  });
+
+  test('GET /wall answers 400 when the position cannot be read', async () => {
+    const response = await get('/wall?user=Alice&before=hello');
+
+    expect(response.statusCode).toBe(400);
   });
 
   test('POST /follow then GET /wall shows the messages of the followee', async () => {
@@ -212,6 +232,6 @@ describe('API (de bout en bout)', () => {
 
     expect(followResponse.statusCode).toBe(201);
     expect(wallResponse.statusCode).toBe(200);
-    expect(wallResponse.json()).toMatchObject([{ id: 'm1', author: 'Bob' }]);
+    expect(wallResponse.json()).toMatchObject({ messages: [{ id: 'm1', author: 'Bob' }] });
   });
 });

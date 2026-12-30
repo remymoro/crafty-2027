@@ -1,7 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Message } from '../domain/message.js';
-import type { MessageRepository } from '../application/message.repository.js';
+import type { MessagePageQuery, MessageRepository } from '../application/message.repository.js';
+import { messagePage } from './message-page.js';
 
 export class FileSystemMessageRepository implements MessageRepository {
   // Le chemin est paramétrable : les tests utilisent leur propre fichier.
@@ -15,6 +16,10 @@ export class FileSystemMessageRepository implements MessageRepository {
   async findByAuthor(author: string): Promise<Message[]> {
     const messages = await this.getMessages();
     return messages.filter((message) => message.author === author);
+  }
+
+  async findPage(query: MessagePageQuery): Promise<Message[]> {
+    return messagePage(await this.getMessages(), query);
   }
 
   async findReplies(messageId: string): Promise<Message[]> {

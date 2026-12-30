@@ -1,5 +1,6 @@
 import { Message } from '../domain/message.js';
-import type { MessageRepository } from '../application/message.repository.js';
+import type { MessagePageQuery, MessageRepository } from '../application/message.repository.js';
+import { messagePage } from './message-page.js';
 
 export class InMemoryMessageRepository implements MessageRepository {
   messages = new Map<string, Message>();
@@ -21,6 +22,12 @@ export class InMemoryMessageRepository implements MessageRepository {
     return [...this.messages.values()]
       .filter((message) => message.author === author)
       .map((message) => Message.fromData(message.data));
+  }
+
+  async findPage(query: MessagePageQuery): Promise<Message[]> {
+    return messagePage([...this.messages.values()], query).map((message) =>
+      Message.fromData(message.data),
+    );
   }
 
   async findReplies(messageId: string): Promise<Message[]> {

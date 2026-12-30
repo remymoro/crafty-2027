@@ -1,4 +1,7 @@
-import type { MessageRepository } from '../../application/message.repository.js';
+import type {
+  MessagePageQuery,
+  MessageRepository,
+} from '../../application/message.repository.js';
 import { Message } from '../../domain/message.js';
 import type { Message as MessageRow, PrismaClient } from './generated/client.js';
 
@@ -33,6 +36,24 @@ export class PrismaMessageRepository implements MessageRepository {
 
   async findByAuthor(author: string): Promise<Message[]> {
     const rows = await this.prisma.message.findMany({ where: { authorId: author } });
+    return rows.map(toMessage);
+  }
+
+  async findPage({ authors, limit, before }: MessagePageQuery): Promise<Message[]> {
+    const rows = await this.prisma.message.findMany({
+      where: {
+        authorId: { in: authors },
+        // Plus ancien, ou publié au même instant avec un id plus petit.
+        ...(before && {
+          OR: [
+            { publishedAt: { lt: before.publishedAt } },
+            { publishedAt: before.publishedAt, id: { lt: before.id } },
+          ],
+        }),
+      },
+      orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+      take: limit,
+    });
     return rows.map(toMessage);
   }
 

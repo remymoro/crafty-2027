@@ -1,3 +1,4 @@
+import type { MessagePosition } from '../../domain/message.js';
 import { Timeline } from '../../domain/timeline.js';
 import type { FolloweeRepository } from '../followee.repository.js';
 import type { MessageRepository } from '../message.repository.js';
@@ -7,6 +8,13 @@ import type { TimelinePresenter } from '../timeline.presenter.js';
 import { UserNotFoundError } from '../user-not-found.error.js';
 import type { UserRepository } from '../user.repository.js';
 
+export const WALL_PAGE_SIZE = 20;
+
+export type ViewWallCommand = {
+  user: string;
+  before?: MessagePosition; // le dernier message déjà lu
+};
+
 export class ViewWallUseCase {
   constructor(
     private readonly messageRepository: MessageRepository,
@@ -15,7 +23,7 @@ export class ViewWallUseCase {
   ) {}
 
   async handle(
-    command: { user: string },
+    command: ViewWallCommand,
     timelinePresenter: TimelinePresenter,
   ): Promise<Result<void, UserNotFoundError>> {
     const user = await this.userRepository.getByName(command.user);
@@ -24,13 +32,16 @@ export class ViewWallUseCase {
     }
 
     const followees = await this.followeeRepository.getFolloweesOf(user.name);
-    // Set : chaque auteur une seule fois, même s'il est suivi deux fois.
-    const authors = [...new Set([user.name, ...followees])];
-    const messagesByAuthor = await Promise.all(
-      authors.map((author) => this.messageRepository.findByAuthor(author)),
-    );
+    // Un message de plus que la page : s'il existe, il y a une suite.
+    const messages = await this.messageRepository.findPage({
+      authors: [user.name, ...followees],
+      limit: WALL_PAGE_SIZE + 1,
+      before: command.before,
+    });
 
-    timelinePresenter.show(new Timeline(messagesByAuthor.flat()));
+    timelinePresenter.show(
+      new Timeline(messages.slice(0, WALL_PAGE_SIZE), messages.length > WALL_PAGE_SIZE),
+    );
     return Ok.of(undefined);
   }
 }
