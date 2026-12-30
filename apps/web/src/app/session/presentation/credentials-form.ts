@@ -1,7 +1,7 @@
 import { Component, input, signal } from '@angular/core';
 import { FormField, FormRoot, form, minLength, required } from '@angular/forms/signals';
-import { errorText } from '../error-text';
-import type { Credentials } from './session';
+import { errorText } from '../../error-text';
+import type { Credentials } from '../application/session.gateway';
 
 // Le même formulaire pour s'inscrire et se connecter.
 @Component({

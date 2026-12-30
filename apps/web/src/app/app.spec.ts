@@ -21,7 +21,13 @@ describe('web site', () => {
     page = fixture.nativeElement;
   });
 
-  afterEach(() => api.verify());
+  afterEach(() => {
+    try {
+      api.verify();
+    } finally {
+      TestBed.resetTestingModule(); // un échec ne doit pas gêner les tests suivants
+    }
+  });
 
   // whenStable attendrait aussi la réponse de l'API : on laisse seulement la page avancer.
   const settle = async () => {
@@ -120,6 +126,40 @@ describe('web site', () => {
 
     expect(path()).toBe('/mur');
     expect(page.textContent).toContain('Ton mur est vide');
+  });
+
+  test('says that the account exists when only the login fails', async () => {
+    await open('/inscription');
+    type('user', 'Charlie');
+    type('password', 'a long enough password');
+    await click("S'inscrire");
+    await answer('/api/register', null, 201);
+    await answer('/api/web/login', null, 502);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('Ton compte est créé');
+    expect(path()).toBe('/inscription');
+  });
+
+  test('shows the reason when the name is already taken', async () => {
+    await open('/inscription');
+    type('user', 'Alice');
+    type('password', 'a long enough password');
+    await click("S'inscrire");
+    await answer('/api/register', { message: 'Ce nom est déjà pris' }, 409);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toBe('Ce nom est déjà pris');
+  });
+
+  test('says when the browser did not keep the cookie', async () => {
+    await open('/connexion');
+    type('user', 'Alice');
+    type('password', 'a long enough password');
+    await click('Se connecter');
+    await answer('/api/web/login', null, 204);
+    await answer('/api/me', null, 401);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('accepte les cookies');
+    expect(path()).toBe('/connexion');
   });
 
   test('refuses a short password without asking the server', async () => {

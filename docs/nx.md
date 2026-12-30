@@ -132,7 +132,8 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | 2. Règles | `nx-2-regles` | n° 20 | `6c870e1` imposer les règles de dépendances | fusionné |
 | 3a. Cookie | `nx-3a-cookie` | n° 21 | `1b00c55` se connecter avec un cookie | fusionné |
 | 3b. Site Angular | `nx-3b-angular` | n° 22 | `a239724` s'inscrire, se connecter et lire son mur | fusionné |
-| Rangement | `ranger-par-theme` | à venir | « core et tests rangés par thème », puis « petits tests à côté de leur fichier » | en cours |
+| Rangement | `ranger-par-theme-2` | n° 26 | `3d667b0` par thème, `979123c` petits tests à côté de leur fichier | fusionné |
+| Session du site | `site-session-hexagonale` | à venir | « Site : la session en application, infrastructure et présentation » | en cours |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
 Le nom de la branche 4 est prévu, elle n'existe pas encore.
@@ -314,6 +315,20 @@ Chaque thème garde ensemble ses cas d'usage, ses ports et ses erreurs. Il n'y a
 L'inscription est dans `authentication`, car elle demande un mot de passe. Dans `users`, elle créerait une boucle. `npm run lint` vérifie ce tableau.
 
 `web` peut seulement utiliser les paquets Angular et `rxjs`.
+
+### L'intérieur du site : la session
+
+```text
+apps/web/src/app/session/
+├── application/      session.gateway (le port), login, register-and-login
+├── infrastructure/   http-session.gateway : les adresses de l'API
+├── presentation/     session.store, les pages, le formulaire, la garde
+└── testing/          fake-session.gateway, pour les tests
+```
+
+Les dépendances vont vers `application` : elle ne connaît ni Angular, ni HTTP, et `npm run lint` le vérifie. `session.store.ts` assemble le tout et garde le nom de l'utilisateur pour les pages.
+
+Le mur reste en un seul dossier : il lit une page de messages et l'affiche, il n'y a pas d'étapes à enchaîner.
 
 ### Où ranger un test
 

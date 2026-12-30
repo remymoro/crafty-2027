@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import type { Credentials } from '../application/session.gateway';
 import { CredentialsForm } from './credentials-form';
-import { Session } from './session';
-import type { Credentials } from './session';
+import { SessionStore } from './session.store';
 
 @Component({
   selector: 'app-register-page',
@@ -14,7 +14,7 @@ import type { Credentials } from './session';
   `,
 })
 export class RegisterPage {
-  private readonly session = inject(Session);
+  private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
 
   protected readonly send = async (credentials: Credentials): Promise<void> => {
