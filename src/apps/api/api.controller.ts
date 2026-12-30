@@ -15,10 +15,9 @@ import {
 import type { HttpException } from '@nestjs/common';
 import { RouteSchema } from '@nestjs/platform-fastify';
 import type { FastifyReply } from 'fastify';
-import {
-  EditMessageUseCase,
-  MessageNotFoundError,
-} from '../../application/usecases/edit-message.usecase.js';
+import { MessageNotFoundError } from '../../application/message-not-found.error.js';
+import { DeleteMessageUseCase } from '../../application/usecases/delete-message.usecase.js';
+import { EditMessageUseCase } from '../../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
@@ -50,6 +49,7 @@ export class ApiController {
   constructor(
     @Inject(PostMessageUseCase) private readonly postMessageUseCase: PostMessageUseCase,
     @Inject(EditMessageUseCase) private readonly editMessageUseCase: EditMessageUseCase,
+    @Inject(DeleteMessageUseCase) private readonly deleteMessageUseCase: DeleteMessageUseCase,
     @Inject(FollowUserUseCase) private readonly followUserUseCase: FollowUserUseCase,
     @Inject(ViewTimelineUseCase) private readonly viewTimelineUseCase: ViewTimelineUseCase,
     @Inject(ViewWallUseCase) private readonly viewWallUseCase: ViewWallUseCase,
@@ -77,6 +77,16 @@ export class ApiController {
       messageId: body.messageId,
       text: body.message,
     });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
+  }
+
+  @Post('delete')
+  @HttpCode(200)
+  @RouteSchema({ body: required('user', 'messageId') })
+  async delete(@Body() body: { user: string; messageId: string }): Promise<void> {
+    const result = await this.deleteMessageUseCase.handle(body);
     if (result.isErr()) {
       throw toHttpException(result.error);
     }

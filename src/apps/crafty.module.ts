@@ -5,6 +5,7 @@ import type { OnApplicationShutdown } from '@nestjs/common';
 import type { DateProvider } from '../application/date-provider.js';
 import type { FolloweeRepository } from '../application/followee.repository.js';
 import type { MessageRepository } from '../application/message.repository.js';
+import { DeleteMessageUseCase } from '../application/usecases/delete-message.usecase.js';
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
@@ -63,6 +64,11 @@ const databaseUrl = (): string => {
       inject: [MESSAGE_REPOSITORY],
     },
     {
+      provide: DeleteMessageUseCase,
+      useFactory: (messages: MessageRepository) => new DeleteMessageUseCase(messages),
+      inject: [MESSAGE_REPOSITORY],
+    },
+    {
       provide: FollowUserUseCase,
       useFactory: (followees: FolloweeRepository) => new FollowUserUseCase(followees),
       inject: [FOLLOWEE_REPOSITORY],
@@ -82,6 +88,7 @@ const databaseUrl = (): string => {
   exports: [
     PostMessageUseCase,
     EditMessageUseCase,
+    DeleteMessageUseCase,
     FollowUserUseCase,
     ViewTimelineUseCase,
     ViewWallUseCase,

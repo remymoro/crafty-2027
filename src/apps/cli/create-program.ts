@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplicationContext } from '@nestjs/common';
 import { Command } from 'commander';
 import type { DateProvider } from '../../application/date-provider.js';
+import { DeleteMessageUseCase } from '../../application/usecases/delete-message.usecase.js';
 import { EditMessageUseCase } from '../../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
@@ -62,6 +63,25 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
           return;
         }
         console.log('✅ Message modifié');
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command('delete')
+    .argument('<user>', 'the current user')
+    .argument('<message-id>', 'the id of the message to delete')
+    .action(async (user: string, messageId: string) => {
+      try {
+        const result = await crafty.get(DeleteMessageUseCase).handle({ user, messageId });
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+          return;
+        }
+        console.log('✅ Message supprimé');
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;

@@ -1,3 +1,5 @@
+import { DeleteMessageUseCase } from '../application/usecases/delete-message.usecase.js';
+import type { DeleteMessageCommand } from '../application/usecases/delete-message.usecase.js';
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import type { EditMessageCommand } from '../application/usecases/edit-message.usecase.js';
 import { InMemoryMessageRepository } from '../infra/message.inmemory.repository.js';
@@ -16,6 +18,7 @@ export const createMessagingFixture = () => {
   const dateProvider = new StubDateProvider();
   const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
   const editMessageUseCase = new EditMessageUseCase(messageRepository);
+  const deleteMessageUseCase = new DeleteMessageUseCase(messageRepository);
   const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository);
   let error: Error | undefined;
   let timeline: TimelineLine[] = [];
@@ -49,6 +52,15 @@ export const createMessagingFixture = () => {
       if (result.isErr()) {
         error = result.error;
       }
+    },
+    async whenUserDeletesMessage(command: DeleteMessageCommand) {
+      const result = await deleteMessageUseCase.handle(command);
+      if (result.isErr()) {
+        error = result.error;
+      }
+    },
+    async thenMessageShouldNotExist(id: string) {
+      expect(await messageRepository.getById(id)).toBeUndefined();
     },
     async thenMessageShouldBe(expectedMessage: Message) {
       expect(await messageRepository.getById(expectedMessage.id)).toEqual(expectedMessage);

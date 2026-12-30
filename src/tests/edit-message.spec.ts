@@ -1,4 +1,4 @@
-import { MessageNotFoundError } from '../application/usecases/edit-message.usecase.js';
+import { MessageNotFoundError } from '../application/message-not-found.error.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';

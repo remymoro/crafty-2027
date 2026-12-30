@@ -22,6 +22,7 @@ describe('Terminal en cas de panne', () => {
   test.each([
     ['post', 'Alice', 'Hello'],
     ['edit', 'Alice', 'message-id', 'Edited'],
+    ['delete', 'Alice', 'message-id'],
     ['view', 'Alice'],
     ['follow', 'Alice', 'Bob'],
     ['wall', 'Alice'],
