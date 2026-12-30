@@ -6,6 +6,11 @@ import type { MessageRepository } from './message.repository.js';
 export class FileSystemMessageRepository implements MessageRepository {
   private readonly filePath = join(process.cwd(), 'message.json');
 
+  async getById(id: string): Promise<Message | undefined> {
+    const messages = await this.getMessages();
+    return messages.find((message) => message.id === id);
+  }
+
   async findByAuthor(author: string): Promise<Message[]> {
     const messages = await this.getMessages();
     return messages.filter((message) => message.author === author);
@@ -13,7 +18,12 @@ export class FileSystemMessageRepository implements MessageRepository {
 
   async save(message: Message): Promise<void> {
     const messages = await this.getMessages();
-    messages.push(message);
+    const index = messages.findIndex((existing) => existing.id === message.id);
+    if (index === -1) {
+      messages.push(message); // nouveau message
+    } else {
+      messages[index] = message; // message modifié : on le remplace
+    }
     await writeFile(this.filePath, JSON.stringify(messages, null, 2), 'utf8');
   }
 

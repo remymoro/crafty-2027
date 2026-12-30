@@ -1,3 +1,5 @@
+import { MessageNotFoundError } from '../edit-message.usecase.js';
+import { EmptyMessageError, MessageTooLongError } from '../post-message.usecase.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';
 import type { MessagingFixture } from './messaging.fixture.js';
@@ -8,19 +10,47 @@ beforeEach(() => {
   fixture = createMessagingFixture();
 });
 
+const originalMessage = messageBuilder()
+  .withId('message-id')
+  .authoredBy('Alice')
+  .withText('Hello World');
+
 describe('Feature: Editing a message', () => {
   describe('Rule: The edited text cannot be longer than 280 characters', () => {
-    // Mis de côté (skip) tant que le cas d'usage n'existe pas.
-    test.skip('Alice can edit her message', async () => {
-      const aliceMessage = messageBuilder()
-        .withId('message-id')
-        .authoredBy('Alice')
-        .withText('Hello Wrld');
-      fixture.givenTheFollowingMessagesExist([aliceMessage.build()]);
+    test('Alice can edit her message', async () => {
+      fixture.givenTheFollowingMessagesExist([originalMessage.withText('Hello Wrld').build()]);
 
       await fixture.whenUserEditsMessage({ messageId: 'message-id', text: 'Hello World' });
 
-      fixture.thenMessageShouldBe(aliceMessage.withText('Hello World').build());
+      await fixture.thenMessageShouldBe(originalMessage.build());
+    });
+
+    test('Alice cannot edit her message to 281 characters', async () => {
+      fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
+
+      await fixture.whenUserEditsMessage({ messageId: 'message-id', text: 'a'.repeat(281) });
+
+      await fixture.thenMessageShouldBe(originalMessage.build());
+      fixture.thenErrorShouldBe(MessageTooLongError);
+    });
+  });
+
+  describe('Rule: The edited text cannot be empty', () => {
+    test.each(['', '     '])('Alice cannot edit her message to "%s"', async (text) => {
+      fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
+
+      await fixture.whenUserEditsMessage({ messageId: 'message-id', text });
+
+      await fixture.thenMessageShouldBe(originalMessage.build());
+      fixture.thenErrorShouldBe(EmptyMessageError);
+    });
+  });
+
+  describe('Rule: Only an existing message can be edited', () => {
+    test('Alice cannot edit an unknown message', async () => {
+      await fixture.whenUserEditsMessage({ messageId: 'unknown', text: 'Hello' });
+
+      fixture.thenErrorShouldBe(MessageNotFoundError);
     });
   });
 });

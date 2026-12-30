@@ -2,5 +2,6 @@ import type { Message } from './message.js';
 
 export interface MessageRepository {
   save(message: Message): Promise<void>;
+  getById(id: string): Promise<Message | undefined>;
   findByAuthor(author: string): Promise<Message[]>;
 }

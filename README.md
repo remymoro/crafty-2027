@@ -15,6 +15,7 @@ Version personnelle, avec des outils récents, du projet Crafty du cours Udemy �
 npm ci
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
+npm run crafty -- edit <id-du-message> "Nouveau texte"   # l'id est dans message.json
 ```
 
 Les messages sont enregistrés dans `message.json`, dans le dossier courant.
@@ -32,7 +33,7 @@ La CI lance ces deux vérifications à chaque push sur `main` et sur chaque pull
 
 | Élément | Rôle |
 |---|---|
-| `*.usecase.ts` | les actions de l'application : poster, voir sa timeline |
+| `*.usecase.ts` | les actions de l'application : poster, modifier, voir sa timeline |
 | `message.repository.ts` | le contrat de stockage (port) |
 | `message.filesystem.repository.ts` | stockage dans un fichier (adapter) |
 | `message.inmemory.repository.ts` | stockage en mémoire, pour les tests (adapter) |
@@ -40,4 +41,4 @@ La CI lance ces deux vérifications à chaque push sur `main` et sur chaque pull
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 38** terminées.
+Un commit par leçon. Leçons **28 à 39** terminées.

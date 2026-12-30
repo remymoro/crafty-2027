@@ -13,10 +13,14 @@ export class InMemoryMessageRepository implements MessageRepository {
   }
 
   async findByAuthor(author: string): Promise<Message[]> {
-    return [...this.messages.values()].filter((message) => message.author === author);
+    // Des copies, comme le ferait un vrai stockage.
+    return [...this.messages.values()]
+      .filter((message) => message.author === author)
+      .map((message) => ({ ...message }));
   }
 
-  getMessageById(id: string): Message | undefined {
-    return this.messages.get(id);
+  async getById(id: string): Promise<Message | undefined> {
+    const message = this.messages.get(id);
+    return message && { ...message };
   }
 }

@@ -1,3 +1,5 @@
+import { EditMessageUseCase } from '../edit-message.usecase.js';
+import type { EditMessageCommand } from '../edit-message.usecase.js';
 import { InMemoryMessageRepository } from '../message.inmemory.repository.js';
 import type { Message } from '../message.js';
 import { PostMessageUseCase } from '../post-message.usecase.js';
@@ -11,6 +13,7 @@ export const createMessagingFixture = () => {
   const messageRepository = new InMemoryMessageRepository();
   const dateProvider = new StubDateProvider();
   const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
+  const editMessageUseCase = new EditMessageUseCase(messageRepository);
   const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository, dateProvider);
   let error: Error | undefined;
   let timeline: TimelineMessage[] = [];
@@ -32,10 +35,15 @@ export const createMessagingFixture = () => {
     async whenUserSeesTheTimelineOf(user: string) {
       timeline = await viewTimelineUseCase.handle({ user });
     },
-    // Vide pour l'instant : le cas d'usage arrive à la leçon 39.
-    async whenUserEditsMessage(_command: { messageId: string; text: string }) {},
-    thenMessageShouldBe(expectedMessage: Message) {
-      expect(messageRepository.getMessageById(expectedMessage.id)).toEqual(expectedMessage);
+    async whenUserEditsMessage(command: EditMessageCommand) {
+      try {
+        await editMessageUseCase.handle(command);
+      } catch (caught) {
+        error = caught as Error;
+      }
+    },
+    async thenMessageShouldBe(expectedMessage: Message) {
+      expect(await messageRepository.getById(expectedMessage.id)).toEqual(expectedMessage);
     },
     thenErrorShouldBe(expectedError: new () => Error) {
       expect(error).toBeInstanceOf(expectedError);
