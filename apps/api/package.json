@@ -3,9 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "lint": "eslint ."
+  },
   "dependencies": {
     "@crafty/core": "*",
     "@crafty/infra": "*",
     "@crafty/shared": "*"
+  },
+  "nx": {
+    "tags": [
+      "type:app"
+    ]
   }
 }

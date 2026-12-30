@@ -1,0 +1,66 @@
+import { builtinModules } from 'node:module';
+import nx from '@nx/eslint-plugin';
+import tseslint from 'typescript-eslint';
+
+const sansNode = {
+  regex: `^(node:.*|${builtinModules.join('|')})$`,
+  message: "core n'utilise pas Node directement : passer par un port.",
+};
+const sansApplication = {
+  group: ['**/application/**'],
+  message: 'domain ne doit pas dépendre de application.',
+};
+
+// ESLint ne vérifie ici qu'une chose : qui a le droit d'importer quoi.
+// Les étiquettes (type:core, type:app…) sont dans le package.json de chaque projet.
+export default [
+  { ignores: ['**/node_modules', '**/generated', 'coverage', 'dist', '.nx'] },
+  {
+    files: ['**/*.ts'],
+    languageOptions: { parser: tseslint.parser },
+    plugins: { '@nx': nx },
+    rules: {
+      '@nx/enforce-module-boundaries': [
+        'error',
+        {
+          allow: [],
+          depConstraints: [
+            {
+              sourceTag: 'type:core',
+              onlyDependOnLibsWithTags: ['type:core'],
+              allowedExternalImports: [], // aucun paquet npm dans le cœur métier
+            },
+            {
+              sourceTag: 'type:infra',
+              onlyDependOnLibsWithTags: ['type:core', 'type:infra'],
+              bannedExternalImports: ['@nestjs/*', 'fastify', 'commander'],
+            },
+            {
+              sourceTag: 'type:shared',
+              onlyDependOnLibsWithTags: ['type:core', 'type:infra', 'type:shared'],
+              bannedExternalImports: ['@prisma/*', 'pg'],
+            },
+            {
+              sourceTag: 'type:app',
+              onlyDependOnLibsWithTags: ['type:core', 'type:infra', 'type:shared'],
+              bannedExternalImports: ['@prisma/*', 'pg'],
+            },
+            {
+              sourceTag: 'type:test',
+              onlyDependOnLibsWithTags: ['type:core', 'type:infra', 'type:shared'],
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Nx voit les projets et les paquets npm, mais pas les modules de Node ni les dossiers.
+  {
+    files: ['libs/core/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [sansNode] }] },
+  },
+  {
+    files: ['libs/core/src/domain/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [sansNode, sansApplication] }] },
+  },
+];

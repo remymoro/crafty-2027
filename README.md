@@ -92,7 +92,7 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 | `apps/cli` | le terminal |
 | `tests` | les tests des cas d'usage, avec leurs fixtures |
 
-Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet.
+Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet. `npm run lint` le vérifie, aussi dans la CI.
 
 Pour comprendre Nx, le plan et l'architecture cible : [docs/nx.md](docs/nx.md).
 
