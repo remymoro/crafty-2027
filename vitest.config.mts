@@ -2,11 +2,29 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
-    globals: true,
-    include: ['src/**/*.spec.ts'],
     coverage: {
       include: ['src/**/*.ts'],
       exclude: ['src/**/tests/**', 'src/infra/prisma/generated/**'],
     },
+    projects: [
+      {
+        // Rapides, sans Docker.
+        test: {
+          name: 'unit',
+          globals: true,
+          include: ['src/**/*.spec.ts'],
+          exclude: ['src/**/*.db.spec.ts'],
+        },
+      },
+      {
+        // Une vraie base dans Docker : plus lents à démarrer.
+        test: {
+          name: 'db',
+          globals: true,
+          include: ['src/**/*.db.spec.ts'],
+          hookTimeout: 120_000,
+        },
+      },
+    ],
   },
 });

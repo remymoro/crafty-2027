@@ -37,6 +37,7 @@ npm run db:down      # arrête la base, les données sont gardées
 
 ```bash
 npm test                # les tests
+npm run test:db         # les tests avec une vraie base (Docker doit être lancé)
 npm run typecheck       # les types
 npm run test:coverage   # la couverture de tests
 ```
@@ -57,4 +58,4 @@ Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 48** terminées.
+Un commit par leçon. Leçons **28 à 49** terminées.

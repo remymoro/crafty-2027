@@ -1,6 +1,6 @@
-import type { MessageRepository } from '../application/message.repository.js';
-import { Message } from '../domain/message.js';
-import type { Message as MessageRow, PrismaClient } from './prisma/generated/client.js';
+import type { MessageRepository } from '../../application/message.repository.js';
+import { Message } from '../../domain/message.js';
+import type { Message as MessageRow, PrismaClient } from './generated/client.js';
 
 export class PrismaMessageRepository implements MessageRepository {
   constructor(private readonly prisma: PrismaClient) {}

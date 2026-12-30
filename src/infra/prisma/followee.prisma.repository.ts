@@ -1,5 +1,5 @@
-import type { Followee, FolloweeRepository } from '../application/followee.repository.js';
-import type { PrismaClient } from './prisma/generated/client.js';
+import type { Followee, FolloweeRepository } from '../../application/followee.repository.js';
+import type { PrismaClient } from './generated/client.js';
 
 export class PrismaFolloweeRepository implements FolloweeRepository {
   constructor(private readonly prisma: PrismaClient) {}
