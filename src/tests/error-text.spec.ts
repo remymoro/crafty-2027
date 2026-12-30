@@ -3,6 +3,7 @@ import { UserNotFoundError } from '../application/user-not-found.error.js';
 import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
 import { errorText } from '../apps/error-text.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
+import { PasswordTooLongError, PasswordTooShortError } from '../domain/password.js';
 import { CannotFollowYourselfError, EmptyUserNameError } from '../domain/user.js';
 
 test.each([
@@ -14,6 +15,8 @@ test.each([
   [new EmptyUserNameError(), 'Le nom est vide'],
   [new UserNameTakenError(), 'Ce nom est déjà pris'],
   [new UserNotFoundError(), "Ce compte n'existe pas"],
+  [new PasswordTooShortError(), 'Le mot de passe doit avoir au moins 15 caractères'],
+  [new PasswordTooLongError(), 'Le mot de passe dépasse 256 caractères'],
 ])('each expected error has its own text', (error, text) => {
   expect(errorText(error)).toBe(text);
 });

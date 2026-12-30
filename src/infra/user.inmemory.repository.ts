@@ -2,10 +2,18 @@ import type { UserRepository } from '../application/user.repository.js';
 import { User, userKey } from '../domain/user.js';
 
 export class InMemoryUserRepository implements UserRepository {
+  readonly passwordHashes = new Map<string, string>();
   private readonly users = new Map<string, User>();
 
-  async save(user: User): Promise<void> {
+  async save(user: User, passwordHash?: string): Promise<void> {
     this.users.set(user.key, user);
+    if (passwordHash !== undefined) {
+      await this.savePasswordHash(user.name, passwordHash);
+    }
+  }
+
+  async savePasswordHash(userName: string, passwordHash: string): Promise<void> {
+    this.passwordHashes.set(userName, passwordHash);
   }
 
   async getByName(name: string): Promise<User | undefined> {

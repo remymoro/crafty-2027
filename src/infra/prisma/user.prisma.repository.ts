@@ -6,8 +6,22 @@ export class PrismaUserRepository implements UserRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   // key est unique dans la base : deux inscriptions au même moment ne passent pas toutes les deux.
-  async save(user: User): Promise<void> {
-    await this.prisma.user.create({ data: { name: user.name, key: user.key } });
+  async save(user: User, passwordHash?: string): Promise<void> {
+    await this.prisma.user.create({
+      data: {
+        name: user.name,
+        key: user.key,
+        ...(passwordHash !== undefined && { password: { create: { hash: passwordHash } } }),
+      },
+    });
+  }
+
+  async savePasswordHash(userName: string, passwordHash: string): Promise<void> {
+    await this.prisma.password.upsert({
+      where: { userName },
+      update: { hash: passwordHash },
+      create: { userName, hash: passwordHash },
+    });
   }
 
   async getByName(name: string): Promise<User | undefined> {

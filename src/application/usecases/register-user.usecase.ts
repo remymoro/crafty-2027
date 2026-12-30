@@ -1,25 +1,41 @@
+import { Password, PasswordTooLongError, PasswordTooShortError } from '../../domain/password.js';
 import { EmptyUserNameError, User } from '../../domain/user.js';
+import type { PasswordHasher } from '../password-hasher.js';
 import { Err, Ok } from '../result.js';
 import type { Result } from '../result.js';
 import type { UserRepository } from '../user.repository.js';
 
 export type RegisterUserCommand = {
   name: string;
+  password?: string; // absent : un compte sans mot de passe
 };
 
 export class UserNameTakenError extends Error {}
 
-export class RegisterUserUseCase {
-  constructor(private readonly userRepository: UserRepository) {}
+export type RegisterUserError =
+  | EmptyUserNameError
+  | UserNameTakenError
+  | PasswordTooShortError
+  | PasswordTooLongError;
 
-  async handle(
-    command: RegisterUserCommand,
-  ): Promise<Result<void, EmptyUserNameError | UserNameTakenError>> {
+export class RegisterUserUseCase {
+  constructor(
+    private readonly userRepository: UserRepository,
+    private readonly passwordHasher: PasswordHasher,
+  ) {}
+
+  async handle(command: RegisterUserCommand): Promise<Result<void, RegisterUserError>> {
     let user: User;
+    let password: Password | undefined;
     try {
       user = User.named(command.name);
+      password = command.password === undefined ? undefined : Password.of(command.password);
     } catch (error) {
-      if (error instanceof EmptyUserNameError) {
+      if (
+        error instanceof EmptyUserNameError ||
+        error instanceof PasswordTooShortError ||
+        error instanceof PasswordTooLongError
+      ) {
         return Err.of(error);
       }
       throw error;
@@ -30,7 +46,8 @@ export class RegisterUserUseCase {
       return Err.of(new UserNameTakenError());
     }
 
-    await this.userRepository.save(user);
+    const passwordHash = password && (await this.passwordHasher.hash(password.value));
+    await this.userRepository.save(user, passwordHash);
     return Ok.of(undefined);
   }
 }

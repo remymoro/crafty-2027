@@ -1,4 +1,6 @@
+import { UserNotFoundError } from '../application/user-not-found.error.js';
 import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
+import { PasswordTooShortError } from '../domain/password.js';
 import { EmptyUserNameError } from '../domain/user.js';
 import { createFollowingFixture } from './following.fixture.js';
 
@@ -35,5 +37,60 @@ describe('Feature: Registering a user', () => {
 
     fixture.thenErrorShouldBe(UserNameTakenError);
     await fixture.thenUserShouldExist('Alice');
+  });
+
+  test('Only the hash of the password is stored', async () => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenUserRegisters({ name: 'Alice', password: 'a long enough password' });
+
+    fixture.thenPasswordHashShouldBe('Alice', 'hash of a long enough password');
+  });
+
+  test('A user can exist without a password', async () => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenUserRegisters({ name: 'Alice' });
+
+    await fixture.thenUserShouldExist('Alice');
+    fixture.thenPasswordHashShouldBe('Alice', undefined);
+  });
+
+  test('Nobody is registered when the password is too short', async () => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenUserRegisters({ name: 'Alice', password: 'too short' });
+
+    fixture.thenErrorShouldBe(PasswordTooShortError);
+    await fixture.thenUserShouldNotExist('Alice');
+  });
+});
+
+describe('Feature: Setting the password of a user', () => {
+  test('The new password replaces the old one', async () => {
+    const fixture = createFollowingFixture();
+    await fixture.whenUserRegisters({ name: 'Alice', password: 'a long enough password' });
+
+    await fixture.whenPasswordIsSet({ user: 'alice', password: 'another good password' });
+
+    fixture.thenPasswordHashShouldBe('Alice', 'hash of another good password');
+  });
+
+  test('The old password stays when the new one is too short', async () => {
+    const fixture = createFollowingFixture();
+    await fixture.whenUserRegisters({ name: 'Alice', password: 'a long enough password' });
+
+    await fixture.whenPasswordIsSet({ user: 'Alice', password: 'too short' });
+
+    fixture.thenErrorShouldBe(PasswordTooShortError);
+    fixture.thenPasswordHashShouldBe('Alice', 'hash of a long enough password');
+  });
+
+  test('An unknown user cannot have a password', async () => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenPasswordIsSet({ user: 'Zorro', password: 'a long enough password' });
+
+    fixture.thenErrorShouldBe(UserNotFoundError);
   });
 });

@@ -9,6 +9,7 @@ import { PostMessageUseCase } from '../../application/usecases/post-message.usec
 import { RegisterUserUseCase } from '../../application/usecases/register-user.usecase.js';
 import { ReplyToMessageUseCase } from '../../application/usecases/reply-to-message.usecase.js';
 import { SearchUsersUseCase } from '../../application/usecases/search-users.usecase.js';
+import { SetPasswordUseCase } from '../../application/usecases/set-password.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewConversationUseCase } from '../../application/usecases/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
@@ -17,11 +18,15 @@ import { DATE_PROVIDER } from '../crafty.module.js';
 import { errorText } from '../error-text.js';
 import { POSITION_ERROR_TEXT, readPosition } from '../message-position.js';
 import { DefaultTimelinePresenter } from '../timeline.default.presenter.js';
+import { askHiddenText } from './ask-hidden-text.js';
 import { CliConversationPresenter } from './cli.conversation.presenter.js';
 import { CliTimelinePresenter } from './cli.timeline.presenter.js';
 
 // Les commandes du terminal. main.ts les lance avec la vraie base, les tests avec une base neuve.
-export const createProgram = (crafty: INestApplicationContext): Command => {
+export const createProgram = (
+  crafty: INestApplicationContext,
+  askPassword: (question: string) => Promise<string> = askHiddenText,
+): Command => {
   const dateProvider = crafty.get<DateProvider>(DATE_PROVIDER);
   const timelinePresenter = new CliTimelinePresenter(new DefaultTimelinePresenter(dateProvider));
   const conversationPresenter = new CliConversationPresenter(dateProvider);
@@ -41,6 +46,31 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
           return;
         }
         console.log(`✅ ${user} est inscrit`);
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command('set-password')
+    .argument('<user>', 'the user who gets a new password')
+    .action(async (user: string) => {
+      try {
+        const password = await askPassword('Nouveau mot de passe : ');
+        if (password !== (await askPassword('Encore une fois : '))) {
+          console.error('❌', 'Les deux mots de passe sont différents');
+          process.exitCode = 1;
+          return;
+        }
+
+        const result = await crafty.get(SetPasswordUseCase).handle({ user, password });
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+          return;
+        }
+        console.log('✅ Mot de passe enregistré');
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;

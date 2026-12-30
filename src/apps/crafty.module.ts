@@ -1,11 +1,13 @@
 import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
+import { PasswordHasher as ScryptPasswordHasher } from '@nestjs/authentication';
 import { Inject, Module } from '@nestjs/common';
 import type { OnApplicationShutdown } from '@nestjs/common';
 import type { DateProvider } from '../application/date-provider.js';
 import type { FolloweeRepository } from '../application/followee.repository.js';
 import type { MessageRepository } from '../application/message.repository.js';
 import { DeleteMessageUseCase } from '../application/usecases/delete-message.usecase.js';
+import type { PasswordHasher } from '../application/password-hasher.js';
 import type { UserRepository } from '../application/user.repository.js';
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
@@ -13,6 +15,7 @@ import { PostMessageUseCase } from '../application/usecases/post-message.usecase
 import { RegisterUserUseCase } from '../application/usecases/register-user.usecase.js';
 import { ReplyToMessageUseCase } from '../application/usecases/reply-to-message.usecase.js';
 import { SearchUsersUseCase } from '../application/usecases/search-users.usecase.js';
+import { SetPasswordUseCase } from '../application/usecases/set-password.usecase.js';
 import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
 import { ViewConversationUseCase } from '../application/usecases/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
@@ -28,6 +31,7 @@ import { RealDateProvider } from '../infra/real-date-provider.js';
 export const MESSAGE_REPOSITORY = Symbol('MessageRepository');
 export const FOLLOWEE_REPOSITORY = Symbol('FolloweeRepository');
 export const USER_REPOSITORY = Symbol('UserRepository');
+export const PASSWORD_HASHER = Symbol('PasswordHasher');
 export const DATE_PROVIDER = Symbol('DateProvider');
 
 const databaseUrl = (): string => {
@@ -62,13 +66,22 @@ const databaseUrl = (): string => {
       useFactory: (prisma: PrismaClient) => new PrismaUserRepository(prisma),
       inject: [PrismaClient],
     },
+    // Celui du module officiel de NestJS : il a déjà la forme de notre port.
+    { provide: PASSWORD_HASHER, useFactory: (): PasswordHasher => new ScryptPasswordHasher() },
     { provide: DATE_PROVIDER, useClass: RealDateProvider },
 
     // Les cas d'usage
     {
       provide: RegisterUserUseCase,
-      useFactory: (users: UserRepository) => new RegisterUserUseCase(users),
-      inject: [USER_REPOSITORY],
+      useFactory: (users: UserRepository, passwords: PasswordHasher) =>
+        new RegisterUserUseCase(users, passwords),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER],
+    },
+    {
+      provide: SetPasswordUseCase,
+      useFactory: (users: UserRepository, passwords: PasswordHasher) =>
+        new SetPasswordUseCase(users, passwords),
+      inject: [USER_REPOSITORY, PASSWORD_HASHER],
     },
     {
       provide: SearchUsersUseCase,
@@ -132,6 +145,7 @@ const databaseUrl = (): string => {
   ],
   exports: [
     RegisterUserUseCase,
+    SetPasswordUseCase,
     SearchUsersUseCase,
     PostMessageUseCase,
     ReplyToMessageUseCase,

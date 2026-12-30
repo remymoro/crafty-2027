@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { PasswordHasher } from '@nestjs/authentication';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
@@ -7,8 +8,10 @@ import { StubDateProvider } from '../../infra/stub-date-provider.js';
 import { startTestDatabase } from '../../infra/tests/test-database.js';
 import type { TestDatabase } from '../../infra/tests/test-database.js';
 import { ApiModule } from '../api/api.module.js';
-import { DATE_PROVIDER } from '../crafty.module.js';
+import { DATE_PROVIDER, PASSWORD_HASHER } from '../crafty.module.js';
 
+// La vraie empreinte, mais avec un calcul court pour les tests.
+const passwordHasher = new PasswordHasher({ logN: 10 });
 const now = new Date('2023-02-14T19:00:00.000Z');
 
 let database: TestDatabase;
@@ -25,6 +28,8 @@ beforeAll(async () => {
     .useValue(database.prisma)
     .overrideProvider(DATE_PROVIDER)
     .useValue(dateProvider)
+    .overrideProvider(PASSWORD_HASHER)
+    .useValue(passwordHasher)
     .compile();
   app = testingModule.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
     logger: false,
@@ -51,15 +56,33 @@ const givenMessage = (id: string, authorId: string, text: string) =>
   });
 
 describe('API (de bout en bout)', () => {
-  test('POST /register adds the user', async () => {
-    const response = await post('/register', { user: 'Charlie' });
+  test('POST /register adds the user, without storing the password itself', async () => {
+    const password = 'a long enough password';
+
+    const response = await post('/register', { user: 'Charlie', password });
 
     expect(response.statusCode).toBe(201);
-    expect(await database.prisma.user.count({ where: { name: 'Charlie' } })).toBe(1);
+    expect(response.body).toBe('');
+    const stored = await database.prisma.password.findUniqueOrThrow({
+      where: { userName: 'Charlie' },
+    });
+    expect(stored.hash).not.toContain(password);
+    expect(await passwordHasher.verify(password, stored.hash)).toBe(true);
+    expect(await passwordHasher.verify('another long password', stored.hash)).toBe(false);
   });
 
+  test.each([{ user: 'Charlie' }, { user: 'Charlie', password: 'too short' }])(
+    'POST /register answers 400 without a good password',
+    async (body) => {
+      const response = await post('/register', body);
+
+      expect(response.statusCode).toBe(400);
+      expect(await database.prisma.user.count({ where: { name: 'Charlie' } })).toBe(0);
+    },
+  );
+
   test('POST /register answers 409 when the name is taken', async () => {
-    const response = await post('/register', { user: 'ALICE' });
+    const response = await post('/register', { user: 'ALICE', password: 'a long enough password' });
 
     expect(response.statusCode).toBe(409);
   });

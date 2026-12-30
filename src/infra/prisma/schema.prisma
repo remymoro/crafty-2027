@@ -10,9 +10,17 @@ datasource db {
 model User {
   name      String    @id
   key       String    @unique // le nom en minuscules
+  password  Password?
   messages  Message[]
   followers User[]    @relation("UserFollows")
   following User[]    @relation("UserFollows")
+}
+
+// À part de User : un compte peut exister sans mot de passe.
+model Password {
+  userName String @id
+  user     User   @relation(fields: [userName], references: [name], onDelete: Cascade)
+  hash     String
 }
 
 model Message {

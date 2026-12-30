@@ -78,9 +78,12 @@ export class ApiController {
   ) {}
 
   @Post('register')
-  @RouteSchema({ body: required('user') })
-  async register(@Body() body: { user: string }): Promise<void> {
-    const result = await this.registerUserUseCase.handle({ name: body.user });
+  @RouteSchema({ body: required('user', 'password') })
+  async register(@Body() body: { user: string; password: string }): Promise<void> {
+    const result = await this.registerUserUseCase.handle({
+      name: body.user,
+      password: body.password,
+    });
     if (result.isErr()) {
       throw toHttpException(result.error);
     }
