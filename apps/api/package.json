@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run --root ../.. --project unit apps/api/"
   },
   "dependencies": {
     "@crafty/core": "*",

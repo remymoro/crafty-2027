@@ -55,7 +55,7 @@ npx nx graph
 
 ### La tâche
 
-Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, trois projets ont une tâche `test` : `infra`, `cli` et `tests`.
+Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, quatre projets ont une tâche `test` : `infra`, `api`, `cli` et `tests`.
 
 ```bash
 npx nx test @crafty/cli    # un seul projet
@@ -90,7 +90,7 @@ npx nx affected -t test              # lancer
 npx nx affected -t test --explain    # dire pourquoi, sans lancer
 ```
 
-Résultats obtenus sur ce dépôt :
+Résultats obtenus sur ce dépôt à l'étape 1, quand il y avait trois tâches `test` :
 
 | Fichier modifié | Tâches `test` concernées |
 |---|---|
@@ -109,11 +109,12 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | Départ | `main` | n° 17 | `7b49bbb` règle 8c | fusionné |
 | 1. Déplacer | `nx-1-deplacer` | n° 18 | `61a2bd0` déplacer le code, `197b5dc` expliquer Nx | fusionné |
 | 1 bis. Documenter | `docs-nx-avant-apres` | n° 19 | `a14eab4` schémas avant et après | fusionné |
-| 2. Règles | `nx-2-regles` | à venir | « Nx, étape 2 : imposer les règles de dépendances » | en cours |
-| 3. Site Angular | `nx-3-angular` | à venir | à venir | à faire |
+| 2. Règles | `nx-2-regles` | n° 20 | `6c870e1` imposer les règles de dépendances | fusionné |
+| 3a. Cookie | `nx-3a-cookie` | à venir | « Site, étape 3a : se connecter avec un cookie » | en cours |
+| 3b. Site Angular | `nx-3b-angular` | à venir | à venir | à faire |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
-Les noms des branches 3 et 4 sont prévus, elles n'existent pas encore.
+Les noms des branches 3b et 4 sont prévus, elles n'existent pas encore.
 
 ## 4. Avant et après l'étape 1
 
@@ -296,9 +297,16 @@ ESLint ne vérifie que les imports, pas le style du code.
 
 ### Étape 3 : le site Angular
 
-- Créer `apps/web`.
+**3a. Le cookie, côté API (fait)**
+
+- `POST /web/login` met le jeton dans un cookie `HttpOnly`, que le JavaScript de la page ne peut pas lire.
+- Le navigateur envoie ce cookie tout seul, même si la demande vient d'un autre site. L'API regarde donc d'où vient chaque écriture et refuse les autres sites (protection CSRF).
+- Le terminal et les autres programmes gardent `POST /login` et l'en-tête `Authorization`.
+
+**3b. Le site**
+
+- Créer `apps/web` (Node 24.15 ou plus).
 - Pages : s'inscrire, se connecter, voir le mur.
-- Garder le jeton dans un cookie `HttpOnly`, que le JavaScript de la page ne peut pas lire. L'API devra donc accepter ce cookie, avec une protection contre les requêtes envoyées depuis un autre site (CSRF).
 
 **Terminé quand** : on peut s'inscrire, se connecter et lire son mur dans le navigateur.
 
