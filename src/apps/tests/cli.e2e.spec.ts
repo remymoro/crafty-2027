@@ -5,8 +5,9 @@ import { PrismaClient } from '../../infra/prisma/generated/client.js';
 import { StubDateProvider } from '../../infra/stub-date-provider.js';
 import { startTestDatabase } from '../../infra/tests/test-database.js';
 import type { TestDatabase } from '../../infra/tests/test-database.js';
+import { StubPasswordHasher } from '../../infra/stub-password-hasher.js';
 import { createProgram } from '../cli/create-program.js';
-import { CraftyModule, DATE_PROVIDER } from '../crafty.module.js';
+import { CraftyModule, DATE_PROVIDER, PASSWORD_HASHER } from '../crafty.module.js';
 
 const now = new Date('2023-02-14T19:00:00.000Z');
 
@@ -23,6 +24,8 @@ beforeAll(async () => {
     .useValue(database.prisma)
     .overrideProvider(DATE_PROVIDER)
     .useValue(dateProvider)
+    .overrideProvider(PASSWORD_HASHER)
+    .useValue(new StubPasswordHasher())
     .compile();
 });
 
@@ -46,9 +49,37 @@ afterAll(async () => {
   await database?.stop();
 });
 
-const run = (...args: string[]) => createProgram(crafty).parseAsync(args, { from: 'user' });
+// Ce que la personne tape quand on lui demande un mot de passe.
+let typedPasswords: string[] = [];
+const askPassword = async () => typedPasswords.shift() ?? '';
+
+const run = (...args: string[]) =>
+  createProgram(crafty, askPassword).parseAsync(args, { from: 'user' });
 
 describe('Terminal (de bout en bout)', () => {
+  test('set-password stores the hash of the password', async () => {
+    typedPasswords = ['a long enough password', 'a long enough password'];
+
+    await run('set-password', 'Alice');
+
+    expect(await database.prisma.password.findMany()).toEqual([
+      { userName: 'Alice', hash: 'hash of a long enough password' },
+    ]);
+  });
+
+  test.each([
+    ['different passwords', ['a long enough password', 'another good password']],
+    ['a short password', ['short', 'short']],
+  ])('set-password refuses %s', async (_, passwords) => {
+    typedPasswords = passwords;
+
+    await run('set-password', 'Alice');
+
+    expect(console.error).toHaveBeenCalledOnce();
+    expect(process.exitCode).toBe(1);
+    expect(await database.prisma.password.count()).toBe(0);
+  });
+
   test('search shows the names found', async () => {
     await run('search', 'al');
 

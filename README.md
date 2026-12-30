@@ -28,6 +28,7 @@ npm run db:migrate   # crée les tables
 
 ```bash
 npm run crafty -- register Alice   # d'abord s'inscrire
+npm run crafty -- set-password Alice   # demande le mot de passe, sans l'afficher
 npm run crafty -- search al        # les noms qui commencent par « al »
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
@@ -46,7 +47,7 @@ npm run crafty -- delete Alice <id-du-message>
 
 | Requête | Données |
 |---|---|
-| `POST /register` | `{ "user": "Alice" }` |
+| `POST /register` | `{ "user": "Alice", "password": "..." }`, 15 caractères minimum |
 | `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
 | `POST /reply` | `{ "user": "Bob", "messageId": "...", "message": "Salut Alice" }` |
 | `GET /conversation?messageId=...` | le message (`null` s'il est supprimé) et ses réponses |
@@ -76,7 +77,7 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 | Dossier | Rôle |
 |---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `Conversation`, `User` |
+| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `Conversation`, `User`, `Password` |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |

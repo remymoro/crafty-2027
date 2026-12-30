@@ -21,6 +21,7 @@ afterEach(() => {
 describe('Terminal en cas de panne', () => {
   test.each([
     ['register', 'Alice'],
+    ['set-password', 'Alice'],
     ['search', 'al'],
     ['post', 'Alice', 'Hello'],
     ['edit', 'Alice', 'message-id', 'Edited'],
@@ -32,7 +33,7 @@ describe('Terminal en cas de panne', () => {
     ['unfollow', 'Alice', 'Bob'],
     ['wall', 'Alice'],
   ])('%s shows the error and never announces a success', async (...args) => {
-    await createProgram(brokenCrafty).parseAsync(args, { from: 'user' });
+    await createProgram(brokenCrafty, async () => 'a password').parseAsync(args, { from: 'user' });
 
     expect(console.error).toHaveBeenCalledWith('❌', failure);
     expect(console.log).not.toHaveBeenCalled();

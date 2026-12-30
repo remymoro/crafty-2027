@@ -2,6 +2,7 @@ import { MessageNotFoundError } from '../application/message-not-found.error.js'
 import { UserNotFoundError } from '../application/user-not-found.error.js';
 import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
+import { PasswordTooLongError, PasswordTooShortError } from '../domain/password.js';
 import { CannotFollowYourselfError, EmptyUserNameError } from '../domain/user.js';
 
 // Le texte montré à l'utilisateur. Le domaine donne l'erreur, apps choisit les mots.
@@ -29,6 +30,12 @@ export function errorText(error: Error): string {
   }
   if (error instanceof UserNotFoundError) {
     return "Ce compte n'existe pas";
+  }
+  if (error instanceof PasswordTooShortError) {
+    return 'Le mot de passe doit avoir au moins 15 caractères';
+  }
+  if (error instanceof PasswordTooLongError) {
+    return 'Le mot de passe dépasse 256 caractères';
   }
   return 'Action refusée';
 }

@@ -22,6 +22,26 @@ describe('PrismaUserRepository', () => {
     expect(await database.prisma.user.findMany()).toEqual([{ name: 'Alice', key: 'alice' }]);
   });
 
+  test('save() keeps the hash of the password apart from the user', async () => {
+    await repository.save(User.named('Alice'), 'the hash');
+    await repository.save(User.named('Bob'));
+
+    expect(await database.prisma.password.findMany()).toEqual([
+      { userName: 'Alice', hash: 'the hash' },
+    ]);
+  });
+
+  test('savePasswordHash() adds the hash, then replaces it', async () => {
+    await repository.save(User.named('Alice'));
+
+    await repository.savePasswordHash('Alice', 'first');
+    await repository.savePasswordHash('Alice', 'second');
+
+    expect(await database.prisma.password.findMany()).toEqual([
+      { userName: 'Alice', hash: 'second' },
+    ]);
+  });
+
   test('the database refuses the same name in another case', async () => {
     await repository.save(User.named('Alice'));
 
