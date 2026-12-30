@@ -4,6 +4,7 @@ import type { Timeline } from '@crafty/core/domain/timeline.js';
 import { writePosition } from '@crafty/shared/message-position.js';
 
 // Une page du mur. next vaut null à la fin ; sinon, on le renvoie dans ?before=
+// Le site lit cette forme : si elle change, adapter aussi apps/web/src/app/wall/wall.page.ts
 export class ApiWallPresenter implements TimelinePresenter {
   constructor(private readonly reply: FastifyReply) {}
 

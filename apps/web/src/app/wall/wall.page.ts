@@ -6,6 +6,8 @@ import { errorText } from '../error-text';
 import { Session } from '../session/session';
 import { elapsedTime } from './elapsed-time';
 
+// Ce que répond GET /wall. Recopié à la main : le site n'importe rien du serveur,
+// donc Nx ne prévient pas si l'API change cette forme (voir docs/nx.md).
 type Message = { id: string; author: string; text: string; publishedAt: string; replyTo?: string };
 type WallPart = { messages: Message[]; next: string | null };
 

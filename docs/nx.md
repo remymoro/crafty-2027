@@ -54,6 +54,25 @@ Nx lit les imports et les `package.json`, puis en déduit qui dépend de qui. Il
 npx nx graph
 ```
 
+![Le graphe affiché par Nx, avec les sept projets](images/graphe-nx.png)
+
+Comment le lire :
+
+- `api`, `cli` et `tests` sont en haut : personne ne dépend d'eux.
+- `core` est en bas : les autres projets du serveur dépendent de lui, et lui de personne.
+- `web` n'a aucune flèche, et c'est voulu. Une flèche veut dire « importe du code ». Le site n'importe rien du serveur : il parle à l'API par HTTP.
+
+Conséquence de ce dernier point :
+
+- **L'avantage** : modifier `core` ne touche pas `web`. Nx ne reteste pas le site pour rien.
+- **La limite** : si l'API change la forme d'une réponse, Nx ne dit pas que le site peut casser. Il faudra un test avec le vrai site et la vraie API pour le voir.
+
+Pour voir en couleur les projets touchés par une branche :
+
+```bash
+npx nx graph --affected
+```
+
 ### La tâche
 
 Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, cinq projets ont une tâche `test` : `infra`, `api`, `cli`, `web` et `tests`.
@@ -112,7 +131,7 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | 1 bis. Documenter | `docs-nx-avant-apres` | n° 19 | `a14eab4` schémas avant et après | fusionné |
 | 2. Règles | `nx-2-regles` | n° 20 | `6c870e1` imposer les règles de dépendances | fusionné |
 | 3a. Cookie | `nx-3a-cookie` | n° 21 | `1b00c55` se connecter avec un cookie | fusionné |
-| 3b. Site Angular | `nx-3b-angular` | à venir | « Site, étape 3b : s'inscrire, se connecter et lire son mur » | en cours |
+| 3b. Site Angular | `nx-3b-angular` | n° 22 | `a239724` s'inscrire, se connecter et lire son mur | fusionné |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
 Le nom de la branche 4 est prévu, elle n'existe pas encore.
