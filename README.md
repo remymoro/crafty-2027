@@ -60,14 +60,14 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 | Dossier | Rôle |
 |---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, temps écoulé |
+| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline` |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |
-| `src/apps` | les points d'entrée : le terminal (`cli.ts`) et l'API (`api.ts`) |
+| `src/apps` | les points d'entrée : le terminal (`cli.ts`) et l'API (`api.ts`), chacun avec son presenter |
 
 Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` → `domain`.
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 50** terminées.
+Un commit par leçon. Leçons **28 à 51** terminées.

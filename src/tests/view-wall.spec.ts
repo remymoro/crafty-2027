@@ -1,5 +1,7 @@
 import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
-import type { TimelineMessage } from '../domain/timeline.js';
+import type { TimelinePresenter } from '../application/timeline.presenter.js';
+import { DefaultTimelinePresenter } from '../apps/timeline.default.presenter.js';
+import type { TimelineLine } from '../apps/timeline.default.presenter.js';
 import { StubDateProvider } from '../infra/stub-date-provider.js';
 import { createFollowingFixture } from './following.fixture.js';
 import { messageBuilder } from './message.builder.js';
@@ -72,9 +74,14 @@ const createFixture = () => {
   const viewWallUseCase = new ViewWallUseCase(
     messaging.messageRepository,
     following.followeeRepository,
-    dateProvider,
   );
-  let wall: TimelineMessage[] = [];
+  let wall: TimelineLine[] = [];
+  const defaultTimelinePresenter = new DefaultTimelinePresenter(dateProvider);
+  const wallPresenter: TimelinePresenter = {
+    show(timeline) {
+      wall = defaultTimelinePresenter.show(timeline);
+    },
+  };
 
   return {
     messaging,
@@ -83,9 +90,9 @@ const createFixture = () => {
       dateProvider.now = now;
     },
     async whenUserSeesTheWallOf(user: string) {
-      wall = await viewWallUseCase.handle({ user });
+      await viewWallUseCase.handle({ user }, wallPresenter);
     },
-    thenUserShouldSee(expectedWall: TimelineMessage[]) {
+    thenUserShouldSee(expectedWall: TimelineLine[]) {
       expect(wall).toEqual(expectedWall);
     },
   };

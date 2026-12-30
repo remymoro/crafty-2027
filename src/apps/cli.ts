@@ -1,8 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { Command } from 'commander';
+import type { TimelinePresenter } from '../application/timeline.presenter.js';
+import type { Timeline } from '../domain/timeline.js';
+import { RealDateProvider } from '../infra/real-date-provider.js';
 import { createCrafty } from './create-crafty.js';
+import { DefaultTimelinePresenter } from './timeline.default.presenter.js';
+
+// Pour le terminal : un tableau, avec le temps écoulé.
+class CliTimelinePresenter implements TimelinePresenter {
+  constructor(private readonly defaultTimelinePresenter: DefaultTimelinePresenter) {}
+
+  show(timeline: Timeline): void {
+    console.table(this.defaultTimelinePresenter.show(timeline));
+  }
+}
 
 const crafty = createCrafty();
+const timelinePresenter = new CliTimelinePresenter(
+  new DefaultTimelinePresenter(new RealDateProvider()),
+);
 
 const program = new Command();
 program.version('1.0.0').description('Crafty social network');
@@ -40,7 +56,7 @@ program
   .argument('<user>', 'the user to view the timeline of')
   .action(async (user: string) => {
     try {
-      console.table(await crafty.viewTimeline.handle({ user }));
+      await crafty.viewTimeline.handle({ user }, timelinePresenter);
     } catch (error) {
       console.error('❌', error);
       process.exitCode = 1;
@@ -66,7 +82,7 @@ program
   .argument('<user>', 'the user to view the wall of')
   .action(async (user: string) => {
     try {
-      console.table(await crafty.viewWall.handle({ user }));
+      await crafty.viewWall.handle({ user }, timelinePresenter);
     } catch (error) {
       console.error('❌', error);
       process.exitCode = 1;

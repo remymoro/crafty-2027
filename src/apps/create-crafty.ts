@@ -29,8 +29,8 @@ export const createCrafty = () => {
     postMessage: new PostMessageUseCase(messageRepository, dateProvider),
     editMessage: new EditMessageUseCase(messageRepository),
     followUser: new FollowUserUseCase(followeeRepository),
-    viewTimeline: new ViewTimelineUseCase(messageRepository, dateProvider),
-    viewWall: new ViewWallUseCase(messageRepository, followeeRepository, dateProvider),
+    viewTimeline: new ViewTimelineUseCase(messageRepository),
+    viewWall: new ViewWallUseCase(messageRepository, followeeRepository),
     close: () => prisma.$disconnect(),
   };
 };
