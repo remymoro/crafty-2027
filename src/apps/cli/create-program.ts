@@ -7,6 +7,7 @@ import { EditMessageUseCase } from '../../application/usecases/edit-message.usec
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
 import { RegisterUserUseCase } from '../../application/usecases/register-user.usecase.js';
+import { SearchUsersUseCase } from '../../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
@@ -36,6 +37,19 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
           return;
         }
         console.log(`✅ ${user} est inscrit`);
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command('search')
+    .argument('<text>', 'the beginning of the name')
+    .action(async (search: string) => {
+      try {
+        const names = await crafty.get(SearchUsersUseCase).handle({ search });
+        console.log(names.length > 0 ? names.join('\n') : 'Aucun utilisateur');
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;

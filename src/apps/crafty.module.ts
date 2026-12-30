@@ -11,6 +11,7 @@ import { EditMessageUseCase } from '../application/usecases/edit-message.usecase
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
 import { RegisterUserUseCase } from '../application/usecases/register-user.usecase.js';
+import { SearchUsersUseCase } from '../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
@@ -68,6 +69,11 @@ const databaseUrl = (): string => {
       inject: [USER_REPOSITORY],
     },
     {
+      provide: SearchUsersUseCase,
+      useFactory: (users: UserRepository) => new SearchUsersUseCase(users),
+      inject: [USER_REPOSITORY],
+    },
+    {
       provide: PostMessageUseCase,
       useFactory: (messages: MessageRepository, users: UserRepository, dates: DateProvider) =>
         new PostMessageUseCase(messages, users, dates),
@@ -113,6 +119,7 @@ const databaseUrl = (): string => {
   ],
   exports: [
     RegisterUserUseCase,
+    SearchUsersUseCase,
     PostMessageUseCase,
     EditMessageUseCase,
     DeleteMessageUseCase,
