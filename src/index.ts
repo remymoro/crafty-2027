@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { InMemoryMessageRepository } from './message.inmemory.repository.js';
+import { FileSystemMessageRepository } from './message.filesystem.repository.js';
 import { DateProvider, PostMessageUseCase } from './post-message.usecase.js';
 
 export {
@@ -14,6 +14,7 @@ export type {
   PostMessageCommand,
 } from './post-message.usecase.js';
 export { InMemoryMessageRepository } from './message.inmemory.repository.js';
+export { FileSystemMessageRepository } from './message.filesystem.repository.js';
 
 
 class RealDateProvider implements DateProvider {
@@ -22,7 +23,7 @@ class RealDateProvider implements DateProvider {
   }
 }
 
-const messageRepository = new InMemoryMessageRepository();
+const messageRepository = new FileSystemMessageRepository();
 const postMessageUseCase = new PostMessageUseCase(messageRepository, new RealDateProvider());
 
 const program = new Command();
@@ -32,11 +33,10 @@ program
   .command('post')
   .argument('<user>', 'the current user')
   .argument('<message>', 'the message to post')
-  .action((user: string, message: string) => {
+  .action(async (user: string, message: string) => {
     try {
-      postMessageUseCase.handle({ id: 'some-id', author: user, text: message });
+      await postMessageUseCase.handle({ id: 'some-id', author: user, text: message });
       console.log('✅ Message posté');
-      console.table([messageRepository.message]);
     } catch (error) {
       console.error('❌', error);
       process.exitCode = 1;

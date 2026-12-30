@@ -24,9 +24,9 @@ const createFixture = () => {
     givenNowIs(now: Date) {
       dateProvider.now = now;
     },
-    whenUserPostsMessage(command: PostMessageCommand) {
+    async whenUserPostsMessage(command: PostMessageCommand) {
       try {
-        postMessageUseCase.handle(command);
+        await postMessageUseCase.handle(command);
       } catch (caught) {
         error = caught as Error;
       }
@@ -48,10 +48,10 @@ beforeEach(() => {
 
 describe('Feature: Posting a message', () => {
   describe('Rule: A message can contain a maximum of 280 characters', () => {
-    test('Alice can post a message on her timeline', () => {
+    test('Alice can post a message on her timeline', async () => {
       fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
 
-      fixture.whenUserPostsMessage({
+      await fixture.whenUserPostsMessage({
         id: 'message-id',
         text: 'Hello World',
         author: 'Alice',
@@ -65,10 +65,10 @@ describe('Feature: Posting a message', () => {
       });
     });
 
-    test('Alice cannot post a message of 281 characters', () => {
+    test('Alice cannot post a message of 281 characters', async () => {
       fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
 
-      fixture.whenUserPostsMessage({
+      await fixture.whenUserPostsMessage({
         id: 'message-id-3',
         text: 'a'.repeat(281),
         author: 'Alice',
@@ -79,10 +79,10 @@ describe('Feature: Posting a message', () => {
   });
 
   describe('Rule: A message cannot be empty', () => {
-    test('Alice cannot post an empty message', () => {
+    test('Alice cannot post an empty message', async () => {
       fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
 
-      fixture.whenUserPostsMessage({
+      await fixture.whenUserPostsMessage({
         id: 'message-id-1',
         text: '',
         author: 'Alice',
@@ -91,10 +91,10 @@ describe('Feature: Posting a message', () => {
       fixture.thenErrorShouldBe(EmptyMessageError);
     });
 
-    test('Alice cannot post a message containing only spaces', () => {
+    test('Alice cannot post a message containing only spaces', async () => {
       fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
 
-      fixture.whenUserPostsMessage({
+      await fixture.whenUserPostsMessage({
         id: 'message-id-2',
         text: '     ',
         author: 'Alice',

@@ -16,7 +16,7 @@ export interface DateProvider {
 }
 
 export interface MessageRepository {
-  save(message: Message): void;
+  save(message: Message): Promise<void>;
 }
 
 export class MessageTooLongError extends Error {}
@@ -28,14 +28,14 @@ export class PostMessageUseCase {
     private readonly dateProvider: DateProvider,
   ) {}
 
-  handle(command: PostMessageCommand): void {
+  async handle(command: PostMessageCommand): Promise<void> {
     if (command.text.length > 280) {
       throw new MessageTooLongError();
     }
     if (command.text.trim().length === 0) {
       throw new EmptyMessageError();
     }
-    this.messageRepository.save({
+    await this.messageRepository.save({
       id: command.id,
       text: command.text,
       author: command.author,
