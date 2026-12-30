@@ -1,0 +1,70 @@
+import { randomUUID } from 'node:crypto';
+import Fastify from 'fastify';
+import { createCrafty } from './create-crafty.js';
+
+const crafty = createCrafty();
+const api = Fastify({ logger: true });
+
+// Fastify refuse la requête (400) s'il manque un de ces champs.
+const required = (...fields: string[]) => ({
+  type: 'object',
+  required: fields,
+  properties: Object.fromEntries(fields.map((field) => [field, { type: 'string' }])),
+});
+
+api.post<{ Body: { user: string; message: string } }>(
+  '/post',
+  { schema: { body: required('user', 'message') } },
+  async (request, reply) => {
+    const { user, message } = request.body;
+    await crafty.postMessage.handle({ id: randomUUID(), author: user, text: message });
+    return reply.status(201).send();
+  },
+);
+
+api.post<{ Body: { messageId: string; message: string } }>(
+  '/edit',
+  { schema: { body: required('messageId', 'message') } },
+  async (request, reply) => {
+    const { messageId, message } = request.body;
+    await crafty.editMessage.handle({ messageId, text: message });
+    return reply.status(200).send();
+  },
+);
+
+api.post<{ Body: { user: string; followee: string } }>(
+  '/follow',
+  { schema: { body: required('user', 'followee') } },
+  async (request, reply) => {
+    const { user, followee } = request.body;
+    await crafty.followUser.handle({ user, userToFollow: followee });
+    return reply.status(201).send();
+  },
+);
+
+api.get<{ Querystring: { user: string } }>(
+  '/view',
+  { schema: { querystring: required('user') } },
+  (request) => crafty.viewTimeline.handle({ user: request.query.user }),
+);
+
+api.get<{ Querystring: { user: string } }>(
+  '/wall',
+  { schema: { querystring: required('user') } },
+  (request) => crafty.viewWall.handle({ user: request.query.user }),
+);
+
+api.addHook('onClose', () => crafty.close());
+
+// Ctrl+C : terminer les requêtes en cours et fermer la base.
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => void api.close());
+}
+
+try {
+  await api.listen({ port: 3000 });
+} catch (error) {
+  api.log.error(error);
+  await api.close();
+  process.exitCode = 1;
+}

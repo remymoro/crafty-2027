@@ -1,22 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Command } from 'commander';
-import { EditMessageUseCase } from './application/usecases/edit-message.usecase.js';
-import { FollowUserUseCase } from './application/usecases/follow-user.usecase.js';
-import { FileSystemFolloweeRepository } from './infra/followee.filesystem.repository.js';
-import { FileSystemMessageRepository } from './infra/message.filesystem.repository.js';
-import { PostMessageUseCase } from './application/usecases/post-message.usecase.js';
-import { RealDateProvider } from './infra/real-date-provider.js';
-import { ViewTimelineUseCase } from './application/usecases/view-timeline.usecase.js';
-import { ViewWallUseCase } from './application/usecases/view-wall.usecase.js';
+import { createCrafty } from './create-crafty.js';
 
-const messageRepository = new FileSystemMessageRepository();
-const followeeRepository = new FileSystemFolloweeRepository();
-const dateProvider = new RealDateProvider();
-const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
-const editMessageUseCase = new EditMessageUseCase(messageRepository);
-const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository, dateProvider);
-const followUserUseCase = new FollowUserUseCase(followeeRepository);
-const viewWallUseCase = new ViewWallUseCase(messageRepository, followeeRepository, dateProvider);
+const crafty = createCrafty();
 
 const program = new Command();
 program.version('1.0.0').description('Crafty social network');
@@ -27,7 +13,7 @@ program
   .argument('<message>', 'the message to post')
   .action(async (user: string, message: string) => {
     try {
-      await postMessageUseCase.handle({ id: randomUUID(), author: user, text: message });
+      await crafty.postMessage.handle({ id: randomUUID(), author: user, text: message });
       console.log('✅ Message posté');
     } catch (error) {
       console.error('❌', error);
@@ -41,7 +27,7 @@ program
   .argument('<message>', 'the new text')
   .action(async (messageId: string, message: string) => {
     try {
-      await editMessageUseCase.handle({ messageId, text: message });
+      await crafty.editMessage.handle({ messageId, text: message });
       console.log('✅ Message modifié');
     } catch (error) {
       console.error('❌', error);
@@ -54,7 +40,7 @@ program
   .argument('<user>', 'the user to view the timeline of')
   .action(async (user: string) => {
     try {
-      console.table(await viewTimelineUseCase.handle({ user }));
+      console.table(await crafty.viewTimeline.handle({ user }));
     } catch (error) {
       console.error('❌', error);
       process.exitCode = 1;
@@ -67,7 +53,7 @@ program
   .argument('<user-to-follow>', 'the user to follow')
   .action(async (user: string, userToFollow: string) => {
     try {
-      await followUserUseCase.handle({ user, userToFollow });
+      await crafty.followUser.handle({ user, userToFollow });
       console.log(`✅ ${user} suit maintenant ${userToFollow}`);
     } catch (error) {
       console.error('❌', error);
@@ -80,11 +66,15 @@ program
   .argument('<user>', 'the user to view the wall of')
   .action(async (user: string) => {
     try {
-      console.table(await viewWallUseCase.handle({ user }));
+      console.table(await crafty.viewWall.handle({ user }));
     } catch (error) {
       console.error('❌', error);
       process.exitCode = 1;
     }
   });
 
-await program.parseAsync();
+try {
+  await program.parseAsync();
+} finally {
+  await crafty.close();
+}

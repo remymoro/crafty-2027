@@ -5,33 +5,44 @@
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 
-Un mini réseau social en ligne de commande, pour apprendre l'**architecture hexagonale** et le **TDD**.
+Un mini réseau social, dans le terminal et avec une API, pour apprendre l'**architecture hexagonale** et le **TDD**.
 
 Version personnelle, avec des outils récents, du projet Crafty du cours Udemy « Implémentation d'une architecture hexagonale de A à Z, TypeScript et Node.js ».
 
-## Lancer le projet
+## Installer
+
+Il faut Node.js 24 et Docker, qui fait tourner PostgreSQL.
 
 ```bash
 npm ci
+cp .env.example .env
+npm run db:up        # démarre PostgreSQL et attend qu'il soit prêt
+npm run db:migrate   # crée les tables
+```
+
+`npm run db:down` arrête la base, les données sont gardées.
+
+## Dans le terminal
+
+```bash
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
 npm run crafty -- wall Alice
-npm run crafty -- edit <id-du-message> "Nouveau texte"   # l'id est dans message.json
+npm run crafty -- edit <id-du-message> "Nouveau texte"
 ```
 
-Les messages sont enregistrés dans `message.json` et les abonnements dans `followees.json`, dans le dossier courant.
+## Avec l'API
 
-## Base de données (leçon 48)
+`npm run start:api` démarre l'API sur http://localhost:3000.
 
-Les repositories Prisma existent, mais la ligne de commande utilise encore les fichiers. Pour créer la base en local, avec Docker :
-
-```bash
-cp .env.example .env
-npm run db:up        # démarre PostgreSQL et attend qu'il soit prêt
-npm run db:migrate   # crée les tables
-npm run db:down      # arrête la base, les données sont gardées
-```
+| Requête | Données |
+|---|---|
+| `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
+| `POST /edit` | `{ "messageId": "...", "message": "Nouveau texte" }` |
+| `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
+| `GET /view?user=Alice` | les messages d'Alice |
+| `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 
 ## Vérifier
 
@@ -50,12 +61,12 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 |---|---|
 | `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, temps écoulé |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
-| `src/infra` | les outils concrets : fichier, mémoire, horloge (adapters) |
+| `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |
-| `src/index.ts` | la ligne de commande, qui assemble le tout |
+| `src/apps` | les points d'entrée : le terminal (`cli.ts`) et l'API (`api.ts`) |
 
-Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`.
+Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` → `domain`.
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 49** terminées.
+Un commit par leçon. Leçons **28 à 50** terminées.

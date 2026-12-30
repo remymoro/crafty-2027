@@ -16,7 +16,8 @@
     "test:watch": "vitest --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "typecheck": "tsc",
-    "crafty": "tsx src/index.ts"
+    "crafty": "tsx src/apps/cli.ts",
+    "start:api": "tsx src/apps/api.ts"
   },
   "devDependencies": {
     "@testcontainers/postgresql": "^12.2.4",
@@ -32,6 +33,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "commander": "^15.1.0",
+    "fastify": "^5.12.10",
     "pg": "^8.23.1"
   }
 }
