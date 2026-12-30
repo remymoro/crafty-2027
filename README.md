@@ -1,6 +1,7 @@
 # Crafty 2027
 
 [![CI](https://github.com/remymoro/crafty-2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/remymoro/crafty-2027/actions/workflows/ci.yml)
+[![Couverture](https://codecov.io/gh/remymoro/crafty-2027/graph/badge.svg)](https://codecov.io/gh/remymoro/crafty-2027)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)

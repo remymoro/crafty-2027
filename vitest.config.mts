@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     coverage: {
+      // text : à l'écran ; lcov : pour Codecov ; summary.txt : pour GitHub.
+      reporter: ['text', 'lcov', ['text', { file: 'summary.txt' }]],
       include: ['src/**/*.ts'],
       exclude: ['src/**/tests/**', 'src/infra/prisma/generated/**'],
     },
