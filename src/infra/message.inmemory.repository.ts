@@ -23,6 +23,12 @@ export class InMemoryMessageRepository implements MessageRepository {
       .map((message) => Message.fromData(message.data));
   }
 
+  async findReplies(messageId: string): Promise<Message[]> {
+    return [...this.messages.values()]
+      .filter((message) => message.replyTo === messageId)
+      .map((message) => Message.fromData(message.data));
+  }
+
   async getById(id: string): Promise<Message | undefined> {
     const message = this.messages.get(id);
     return message && Message.fromData(message.data);

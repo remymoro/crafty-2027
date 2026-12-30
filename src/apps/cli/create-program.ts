@@ -7,20 +7,23 @@ import { EditMessageUseCase } from '../../application/usecases/edit-message.usec
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
 import { RegisterUserUseCase } from '../../application/usecases/register-user.usecase.js';
+import { ReplyToMessageUseCase } from '../../application/usecases/reply-to-message.usecase.js';
 import { SearchUsersUseCase } from '../../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
+import { ViewConversationUseCase } from '../../application/usecases/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
 import { DATE_PROVIDER } from '../crafty.module.js';
 import { errorText } from '../error-text.js';
 import { DefaultTimelinePresenter } from '../timeline.default.presenter.js';
+import { CliConversationPresenter } from './cli.conversation.presenter.js';
 import { CliTimelinePresenter } from './cli.timeline.presenter.js';
 
 // Les commandes du terminal. main.ts les lance avec la vraie base, les tests avec une base neuve.
 export const createProgram = (crafty: INestApplicationContext): Command => {
-  const timelinePresenter = new CliTimelinePresenter(
-    new DefaultTimelinePresenter(crafty.get<DateProvider>(DATE_PROVIDER)),
-  );
+  const dateProvider = crafty.get<DateProvider>(DATE_PROVIDER);
+  const timelinePresenter = new CliTimelinePresenter(new DefaultTimelinePresenter(dateProvider));
+  const conversationPresenter = new CliConversationPresenter(dateProvider);
 
   const program = new Command();
   program.version('1.0.0').description('Crafty social network');
@@ -73,6 +76,49 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
           return;
         }
         console.log('✅ Message posté');
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command('reply')
+    .argument('<user>', 'the current user')
+    .argument('<message-id>', 'the id of the message to reply to')
+    .argument('<message>', 'the reply')
+    .action(async (user: string, messageId: string, message: string) => {
+      try {
+        const result = await crafty.get(ReplyToMessageUseCase).handle({
+          id: randomUUID(),
+          author: user,
+          text: message,
+          messageId,
+        });
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+          return;
+        }
+        console.log('✅ Réponse postée');
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command('conversation')
+    .argument('<message-id>', 'the id of the first message')
+    .action(async (messageId: string) => {
+      try {
+        const result = await crafty
+          .get(ViewConversationUseCase)
+          .handle({ messageId }, conversationPresenter);
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+        }
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;

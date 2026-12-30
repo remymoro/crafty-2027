@@ -26,12 +26,15 @@ import {
   RegisterUserUseCase,
   UserNameTakenError,
 } from '../../application/usecases/register-user.usecase.js';
+import { ReplyToMessageUseCase } from '../../application/usecases/reply-to-message.usecase.js';
 import { SearchUsersUseCase } from '../../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
+import { ViewConversationUseCase } from '../../application/usecases/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
 import { NotMessageAuthorError } from '../../domain/message.js';
 import { errorText } from '../error-text.js';
+import { ApiConversationPresenter } from './api.conversation.presenter.js';
 import { ApiTimelinePresenter } from './api.timeline.presenter.js';
 
 // Fastify refuse la requête (400) s'il manque un de ces champs.
@@ -61,6 +64,9 @@ export class ApiController {
     @Inject(RegisterUserUseCase) private readonly registerUserUseCase: RegisterUserUseCase,
     @Inject(SearchUsersUseCase) private readonly searchUsersUseCase: SearchUsersUseCase,
     @Inject(PostMessageUseCase) private readonly postMessageUseCase: PostMessageUseCase,
+    @Inject(ReplyToMessageUseCase) private readonly replyToMessageUseCase: ReplyToMessageUseCase,
+    @Inject(ViewConversationUseCase)
+    private readonly viewConversationUseCase: ViewConversationUseCase,
     @Inject(EditMessageUseCase) private readonly editMessageUseCase: EditMessageUseCase,
     @Inject(DeleteMessageUseCase) private readonly deleteMessageUseCase: DeleteMessageUseCase,
     @Inject(FollowUserUseCase) private readonly followUserUseCase: FollowUserUseCase,
@@ -92,6 +98,35 @@ export class ApiController {
       author: body.user,
       text: body.message,
     });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
+  }
+
+  @Post('reply')
+  @RouteSchema({ body: required('user', 'messageId', 'message') })
+  async reply(@Body() body: { user: string; messageId: string; message: string }): Promise<void> {
+    const result = await this.replyToMessageUseCase.handle({
+      id: randomUUID(),
+      author: body.user,
+      text: body.message,
+      messageId: body.messageId,
+    });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
+  }
+
+  @Get('conversation')
+  @RouteSchema({ querystring: required('messageId') })
+  async conversation(
+    @Query('messageId') messageId: string,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const result = await this.viewConversationUseCase.handle(
+      { messageId },
+      new ApiConversationPresenter(reply),
+    );
     if (result.isErr()) {
       throw toHttpException(result.error);
     }

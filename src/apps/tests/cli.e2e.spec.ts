@@ -71,6 +71,8 @@ describe('Terminal (de bout en bout)', () => {
   test.each([
     ['register', 'alice'],
     ['post', 'Zorro', 'Hello'],
+    ['reply', 'Alice', 'unknown', 'Hello'],
+    ['conversation', 'unknown'],
     ['view', 'Zorro'],
     ['follow', 'Alice', 'Zorro'],
     ['unfollow', 'Alice', 'Zorro'],
@@ -87,7 +89,7 @@ describe('Terminal (de bout en bout)', () => {
     await run('post', 'Alice', 'Hello');
 
     expect(await database.prisma.message.findMany()).toEqual([
-      { id: expect.any(String), authorId: 'Alice', text: 'Hello', publishedAt: now },
+      { id: expect.any(String), authorId: 'Alice', text: 'Hello', publishedAt: now, replyToId: null },
     ]);
   });
 
@@ -126,6 +128,23 @@ describe('Terminal (de bout en bout)', () => {
     expect(process.exitCode).toBe(1);
   });
 
+  test('reply, delete the message, then conversation', async () => {
+    await run('post', 'Alice', 'Hello');
+    const { id } = await database.prisma.message.findFirstOrThrow();
+    await run('reply', 'Bob', id, 'Hi Alice');
+
+    await run('conversation', id);
+    expect(console.log).toHaveBeenLastCalledWith(
+      'Alice : Hello (less than a minute ago)\n  ↳ Bob : Hi Alice (less than a minute ago)',
+    );
+
+    await run('delete', 'Alice', id);
+    await run('conversation', id);
+    expect(console.log).toHaveBeenLastCalledWith(
+      'Message supprimé\n  ↳ Bob : Hi Alice (less than a minute ago)',
+    );
+  });
+
   test('delete removes the message', async () => {
     await run('post', 'Alice', 'Hello');
     const { id } = await database.prisma.message.findFirstOrThrow();
@@ -152,7 +171,12 @@ describe('Terminal (de bout en bout)', () => {
     await run('view', 'Alice');
 
     expect(console.table).toHaveBeenCalledWith([
-      { author: 'Alice', text: 'Hello', publicationTime: 'less than a minute ago' },
+      {
+        id: expect.any(String),
+        author: 'Alice',
+        text: 'Hello',
+        publicationTime: 'less than a minute ago',
+      },
     ]);
   });
 
@@ -180,7 +204,12 @@ describe('Terminal (de bout en bout)', () => {
     await run('wall', 'Alice');
 
     expect(console.table).toHaveBeenCalledWith([
-      { author: 'Bob', text: 'Hi, it is Bob', publicationTime: 'less than a minute ago' },
+      {
+        id: expect.any(String),
+        author: 'Bob',
+        text: 'Hi, it is Bob',
+        publicationTime: 'less than a minute ago',
+      },
     ]);
   });
 });

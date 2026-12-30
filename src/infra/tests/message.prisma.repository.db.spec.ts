@@ -32,7 +32,7 @@ describe('PrismaMessageRepository', () => {
 
     // On relit avec Prisma directement, sans passer par le repository.
     expect(await database.prisma.message.findMany()).toEqual([
-      { id: 'm1', authorId: 'Alice', text: 'Hello World', publishedAt },
+      { id: 'm1', authorId: 'Alice', text: 'Hello World', publishedAt, replyToId: null },
     ]);
   });
 
@@ -42,8 +42,27 @@ describe('PrismaMessageRepository', () => {
     await repository.save(aliceMessage.withText('Edited').build());
 
     expect(await database.prisma.message.findMany()).toEqual([
-      { id: 'm1', authorId: 'Alice', text: 'Edited', publishedAt },
+      { id: 'm1', authorId: 'Alice', text: 'Edited', publishedAt, replyToId: null },
     ]);
+  });
+
+  test('findReplies() returns only the replies to this message', async () => {
+    const reply = aliceMessage.withId('m2').authoredBy('Bob').replyingTo('m1').build();
+    await repository.save(aliceMessage.build());
+    await repository.save(reply);
+    await repository.save(aliceMessage.withId('m3').replyingTo('m2').build());
+
+    expect(await repository.findReplies('m1')).toEqual([reply]);
+  });
+
+  test('delete() keeps the replies', async () => {
+    const reply = aliceMessage.withId('m2').authoredBy('Bob').replyingTo('m1').build();
+    await repository.save(aliceMessage.build());
+    await repository.save(reply);
+
+    await repository.delete('m1');
+
+    expect(await repository.findReplies('m1')).toEqual([reply]);
   });
 
   test('delete() removes only this message', async () => {

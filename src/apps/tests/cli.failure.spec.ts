@@ -24,6 +24,8 @@ describe('Terminal en cas de panne', () => {
     ['search', 'al'],
     ['post', 'Alice', 'Hello'],
     ['edit', 'Alice', 'message-id', 'Edited'],
+    ['reply', 'Bob', 'message-id', 'Hello'],
+    ['conversation', 'message-id'],
     ['delete', 'Alice', 'message-id'],
     ['view', 'Alice'],
     ['follow', 'Alice', 'Bob'],
