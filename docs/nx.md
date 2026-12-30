@@ -14,7 +14,7 @@ Un dépôt qui contient plusieurs projets s'appelle un **monorepo**. Nx aide à 
 |---|---|
 | Qui dépend de qui ? | le **graphe des projets** |
 | Faut-il relancer tous les tests à chaque fois ? | le **cache** et **affected** |
-| Comment empêcher un mauvais import ? | les **règles de dépendances** (étape 2) |
+| Comment empêcher un mauvais import ? | les **règles de dépendances** |
 
 Nx ne remplace ni npm, ni Vitest, ni NestJS. Il lance ces outils au bon moment, sur les bons projets.
 
@@ -108,12 +108,12 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 |---|---|---|---|---|
 | Départ | `main` | n° 17 | `7b49bbb` règle 8c | fusionné |
 | 1. Déplacer | `nx-1-deplacer` | n° 18 | `61a2bd0` déplacer le code, `197b5dc` expliquer Nx | fusionné |
-| 1 bis. Documenter | `docs-nx-avant-apres` | à venir | schémas avant et après | en cours |
-| 2. Règles | `nx-2-regles` | à venir | à venir | à faire |
+| 1 bis. Documenter | `docs-nx-avant-apres` | n° 19 | `a14eab4` schémas avant et après | fusionné |
+| 2. Règles | `nx-2-regles` | à venir | « Nx, étape 2 : imposer les règles de dépendances » | en cours |
 | 3. Site Angular | `nx-3-angular` | à venir | à venir | à faire |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
-Les noms des branches 2 à 4 sont prévus, elles n'existent pas encore.
+Les noms des branches 3 et 4 sont prévus, elles n'existent pas encore.
 
 ## 4. Avant et après l'étape 1
 
@@ -189,7 +189,7 @@ Toutes les flèches descendent vers `core` et la boucle a disparu : `message.bui
 | Boucle entre dossiers | `infra` ↔ `tests` | aucune |
 | Voir les liens | lire les imports | `npx nx graph` |
 | Relancer les tests rapides | tous | seulement les projets touchés, avec Nx |
-| Règles d'import | par habitude | par habitude, vérifiées à l'étape 2 |
+| Règles d'import | par habitude | par habitude, puis vérifiées depuis l'étape 2 |
 | Tests | 133 rapides, 99 avec base | les mêmes |
 
 ### Où est passé chaque dossier
@@ -249,28 +249,32 @@ crafty-2027/
 
 Nx ne crée pas l'architecture hexagonale, il la rend visible et vérifiable. L'hexagone est `libs/core`. Les adapters sont dans `libs/infra` et `apps`.
 
-Règles visées :
+Règles, vérifiées par `npm run lint` :
 
 | Projet | Peut importer |
 |---|---|
-| `core` | rien d'autre : ni projet, ni paquet npm |
+| `core` | rien d'autre : ni projet, ni paquet npm, ni module de Node |
 | `infra` | `core` |
 | `shared` | `core`, `infra` |
 | `api`, `cli` | `core`, `infra`, `shared` |
 | `web` | aucun projet du serveur : il parle à l'API par HTTP |
 | `tests` | `core`, `infra`, `shared` |
 
-`core` respecte déjà sa règle, mais rien ne l'impose encore. C'est le but de l'étape 2.
+Dans `core`, `domain` ne peut pas non plus importer `application`.
+
+La ligne `web` sera ajoutée à la vérification à l'étape 3, avec le site.
 
 ## 6. Ce que l'on va faire
 
-### Étape 2 : imposer les règles
+### Étape 2 : imposer les règles (faite)
 
-- Donner une étiquette (`tag`) à chaque projet, par exemple `type:core`.
-- Ajouter ESLint avec la règle `@nx/enforce-module-boundaries`.
-- Lancer cette vérification dans la CI.
+Chaque projet a une étiquette (`tag`) dans son `package.json` :
 
-Exemple prévu :
+```json
+"nx": { "tags": ["type:core"] }
+```
+
+`eslint.config.mjs` dit ce que chaque étiquette peut importer :
 
 ```js
 {
@@ -280,7 +284,15 @@ Exemple prévu :
 }
 ```
 
-**Terminé quand** : importer NestJS dans `core` fait échouer la CI.
+Exemple : si on importe NestJS dans `core`, la commande échoue avec ce message.
+
+```text
+A project tagged with "type:core" is not allowed to import "@nestjs/common"
+```
+
+ESLint ne vérifie que les imports, pas le style du code.
+
+**À savoir** : toujours lancer `npm run lint`, pas `npx eslint .`. La règle a besoin du graphe de Nx. Sans graphe, ESLint l'ignore et répond que tout va bien. `npm run lint` passe par Nx, qui calcule le graphe d'abord.
 
 ### Étape 3 : le site Angular
 
@@ -311,9 +323,10 @@ Image Docker, limite d'essais sur `/login`, HTTPS, mise en ligne sur le VPS et s
 | `npx nx run-many -t test` | teste tous les projets |
 | `npx nx affected -t test` | teste ce que la branche a touché |
 | `npx nx affected -t test --explain` | explique ce choix |
+| `npm run lint` | vérifie les règles de dépendances |
 | `npx nx reset` | vide le cache |
 
-La CI lance encore `npm run test:coverage` et `npm run test:db` : elle vérifie tout à chaque fois. On pourra passer à `affected` si elle devient lente.
+La CI lance `npm run lint`, `npm run test:coverage` et `npm run test:db` : elle vérifie tout à chaque fois. On pourra passer à `affected` si elle devient lente.
 
 ## 8. Documentation officielle
 

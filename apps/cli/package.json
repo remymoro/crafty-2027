@@ -4,11 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "eslint .",
     "test": "vitest run --root ../.. --project unit apps/cli/"
   },
   "dependencies": {
     "@crafty/core": "*",
     "@crafty/infra": "*",
     "@crafty/shared": "*"
+  },
+  "nx": {
+    "tags": [
+      "type:app"
+    ]
   }
 }

@@ -7,9 +7,15 @@
     "./*.js": "./src/*.ts"
   },
   "scripts": {
+    "lint": "eslint .",
     "test": "vitest run --root ../.. --project unit libs/infra/"
   },
   "dependencies": {
     "@crafty/core": "*"
+  },
+  "nx": {
+    "tags": [
+      "type:infra"
+    ]
   }
 }

@@ -6,8 +6,16 @@
   "exports": {
     "./*.js": "./src/*.ts"
   },
+  "scripts": {
+    "lint": "eslint ."
+  },
   "dependencies": {
     "@crafty/core": "*",
     "@crafty/infra": "*"
+  },
+  "nx": {
+    "tags": [
+      "type:shared"
+    ]
   }
 }
