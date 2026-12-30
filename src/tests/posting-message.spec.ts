@@ -1,10 +1,7 @@
 import { EmptyMessageError, MessageTooLongError, PostMessageUseCase } from '../post-message.usecase.js';
 import { InMemoryMessageRepository } from '../message.inmemory.repository.js';
-import type {
-  DateProvider,
-  Message,
-  PostMessageCommand,
-} from '../post-message.usecase.js';
+import type { DateProvider, PostMessageCommand } from '../post-message.usecase.js';
+import type { Message } from '../message.js';
 
 class StubDateProvider implements DateProvider {
   now!: Date;
@@ -32,7 +29,7 @@ const createFixture = () => {
       }
     },
     thenPostedMessageShouldBe(expectedMessage: Message) {
-      expect(messageRepository.message).toEqual(expectedMessage);
+      expect(messageRepository.getMessageById(expectedMessage.id)).toEqual(expectedMessage);
     },
     thenErrorShouldBe(expectedError: new () => Error) {
       expect(error).toBeInstanceOf(expectedError);

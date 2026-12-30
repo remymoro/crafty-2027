@@ -1,9 +1,5 @@
-export type Message = {
-  id: string;
-  text: string;
-  author: string;
-  publishedAt: Date;
-};
+import type { Message } from './message.js';
+import type { MessageRepository } from './message.repository.js';
 
 export type PostMessageCommand = {
   id: string;
@@ -13,10 +9,6 @@ export type PostMessageCommand = {
 
 export interface DateProvider {
   getNow(): Date;
-}
-
-export interface MessageRepository {
-  save(message: Message): Promise<void>;
 }
 
 export class MessageTooLongError extends Error {}
