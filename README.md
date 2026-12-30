@@ -1,0 +1,43 @@
+# Crafty 2027
+
+[![CI](https://github.com/remymoro/crafty-2027/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/remymoro/crafty-2027/actions/workflows/ci.yml)
+![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
+![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
+
+Un mini réseau social en ligne de commande, pour apprendre l'**architecture hexagonale** et le **TDD**.
+
+Version personnelle, avec des outils récents, du projet Crafty du cours Udemy « Implémentation d'une architecture hexagonale de A à Z, TypeScript et Node.js ».
+
+## Lancer le projet
+
+```bash
+npm ci
+npm run crafty -- post Alice "Bonjour"
+npm run crafty -- view Alice
+```
+
+Les messages sont enregistrés dans `message.json`, dans le dossier courant.
+
+## Vérifier
+
+```bash
+npm test            # les tests
+npm run typecheck   # les types
+```
+
+La CI lance ces deux vérifications à chaque push sur `main` et sur chaque pull request.
+
+## Organisation
+
+| Élément | Rôle |
+|---|---|
+| `*.usecase.ts` | les actions de l'application : poster, voir sa timeline |
+| `message.repository.ts` | le contrat de stockage (port) |
+| `message.filesystem.repository.ts` | stockage dans un fichier (adapter) |
+| `message.inmemory.repository.ts` | stockage en mémoire, pour les tests (adapter) |
+| `src/index.ts` | la ligne de commande |
+
+## Avancement
+
+Un commit par leçon. Leçons **28 à 37** terminées.
