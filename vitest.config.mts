@@ -6,7 +6,7 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     coverage: {
       include: ['src/**/*.ts'],
-      exclude: ['src/tests/**'],
+      exclude: ['src/**/tests/**'],
     },
   },
 });

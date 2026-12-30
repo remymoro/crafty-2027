@@ -15,10 +15,12 @@ Version personnelle, avec des outils récents, du projet Crafty du cours Udemy �
 npm ci
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
+npm run crafty -- follow Alice Bob
+npm run crafty -- wall Alice
 npm run crafty -- edit <id-du-message> "Nouveau texte"   # l'id est dans message.json
 ```
 
-Les messages sont enregistrés dans `message.json`, dans le dossier courant.
+Les messages sont enregistrés dans `message.json` et les abonnements dans `followees.json`, dans le dossier courant.
 
 ## Vérifier
 
@@ -44,4 +46,4 @@ Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 46** terminées.
+Un commit par leçon. Leçons **28 à 47** terminées.
