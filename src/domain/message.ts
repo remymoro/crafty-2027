@@ -4,6 +4,14 @@ export class MessageTooLongError extends Error {}
 export class EmptyMessageError extends Error {}
 export class NotMessageAuthorError extends Error {}
 
+export type MessageData = {
+  id: string;
+  author: string;
+  text: string;
+  publishedAt: Date;
+  replyTo?: string; // l'id du message auquel on répond
+};
+
 // Entité : elle a une identité (id) et protège ses données.
 export class Message {
   constructor(
@@ -11,6 +19,7 @@ export class Message {
     private readonly _author: string,
     private _text: MessageText,
     private readonly _publishedAt: Date,
+    private readonly _replyTo?: string,
   ) {}
 
   get id() {
@@ -29,6 +38,10 @@ export class Message {
     return this._publishedAt;
   }
 
+  get replyTo() {
+    return this._replyTo;
+  }
+
   editText(user: string, text: string): void {
     this.checkAuthor(user);
     this._text = MessageText.of(text);
@@ -42,18 +55,25 @@ export class Message {
   }
 
   // Sérialisation : uniquement des valeurs simples.
-  get data() {
+  get data(): MessageData {
     return {
       id: this.id,
       author: this.author,
       text: this.text,
       publishedAt: this.publishedAt,
+      replyTo: this.replyTo,
     };
   }
 
   // Désérialisation : le texte est revérifié au passage.
-  static fromData(data: Message['data']): Message {
-    return new Message(data.id, data.author, MessageText.of(data.text), data.publishedAt);
+  static fromData(data: MessageData): Message {
+    return new Message(
+      data.id,
+      data.author,
+      MessageText.of(data.text),
+      data.publishedAt,
+      data.replyTo,
+    );
   }
 }
 

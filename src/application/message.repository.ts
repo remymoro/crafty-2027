@@ -5,4 +5,5 @@ export interface MessageRepository {
   delete(id: string): Promise<void>;
   getById(id: string): Promise<Message | undefined>;
   findByAuthor(author: string): Promise<Message[]>;
+  findReplies(messageId: string): Promise<Message[]>;
 }

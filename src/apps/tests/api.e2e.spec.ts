@@ -89,7 +89,7 @@ describe('API (de bout en bout)', () => {
 
     expect(response.statusCode).toBe(201);
     expect(await database.prisma.message.findMany()).toEqual([
-      { id: expect.any(String), authorId: 'Alice', text: 'Hello', publishedAt: now },
+      { id: expect.any(String), authorId: 'Alice', text: 'Hello', publishedAt: now, replyToId: null },
     ]);
   });
 
@@ -131,6 +131,28 @@ describe('API (de bout en bout)', () => {
       messageId: 'unknown',
       message: 'Edited',
     });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  test('POST /reply then GET /conversation, even when the message is deleted', async () => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const reply = await post('/reply', { user: 'Bob', messageId: 'm1', message: 'Hi Alice' });
+    const before = await get('/conversation?messageId=m1');
+    await post('/delete', { user: 'Alice', messageId: 'm1' });
+    const after = await get('/conversation?messageId=m1');
+
+    expect(reply.statusCode).toBe(201);
+    expect(before.json()).toMatchObject({
+      message: { id: 'm1', text: 'Hello' },
+      replies: [{ author: 'Bob', text: 'Hi Alice', replyTo: 'm1' }],
+    });
+    expect(after.json()).toMatchObject({ message: null, replies: [{ author: 'Bob' }] });
+  });
+
+  test('GET /conversation answers 404 for an unknown message', async () => {
+    const response = await get('/conversation?messageId=unknown');
 
     expect(response.statusCode).toBe(404);
   });

@@ -21,4 +21,8 @@ model Message {
   authorId    String
   text        String
   publishedAt DateTime
+  // Pas de relation : la réponse garde cet id même si le message est supprimé.
+  replyToId   String?
+
+  @@index([replyToId])
 }

@@ -34,6 +34,8 @@ npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
 npm run crafty -- unfollow Alice Bob
 npm run crafty -- wall Alice
+npm run crafty -- reply Bob <id-du-message> "Salut Alice"
+npm run crafty -- conversation <id-du-message>
 npm run crafty -- edit Alice <id-du-message> "Nouveau texte"
 npm run crafty -- delete Alice <id-du-message>
 ```
@@ -46,6 +48,8 @@ npm run crafty -- delete Alice <id-du-message>
 |---|---|
 | `POST /register` | `{ "user": "Alice" }` |
 | `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
+| `POST /reply` | `{ "user": "Bob", "messageId": "...", "message": "Salut Alice" }` |
+| `GET /conversation?messageId=...` | le message (`null` s'il est supprimé) et ses réponses |
 | `POST /edit` | `{ "user": "Alice", "messageId": "...", "message": "Nouveau texte" }` |
 | `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
 | `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
@@ -71,7 +75,7 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 | Dossier | Rôle |
 |---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `User` |
+| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `Conversation`, `User` |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |

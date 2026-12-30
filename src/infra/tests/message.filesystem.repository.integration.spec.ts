@@ -55,6 +55,17 @@ describe('FileSystemMessageRepository', () => {
     expect(await fileContent()).toEqual([stored('m1', 'Alice', 'Edited message')]);
   });
 
+  test('findReplies() returns only the replies to this message', async () => {
+    await givenTheFileContains([
+      stored('m1', 'Alice', 'Test message'),
+      { ...stored('m2', 'Bob', 'A reply'), replyTo: 'm1' },
+    ]);
+
+    const replies = await repository.findReplies('m1');
+
+    expect(replies.map((reply) => reply.id)).toEqual(['m2']);
+  });
+
   test('delete() removes only this message', async () => {
     await givenTheFileContains([
       stored('m1', 'Alice', 'Test message'),

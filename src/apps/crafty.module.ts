@@ -11,8 +11,10 @@ import { EditMessageUseCase } from '../application/usecases/edit-message.usecase
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
 import { RegisterUserUseCase } from '../application/usecases/register-user.usecase.js';
+import { ReplyToMessageUseCase } from '../application/usecases/reply-to-message.usecase.js';
 import { SearchUsersUseCase } from '../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
+import { ViewConversationUseCase } from '../application/usecases/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
 import { createPrismaClient } from '../infra/prisma/create-prisma-client.js';
@@ -80,6 +82,17 @@ const databaseUrl = (): string => {
       inject: [MESSAGE_REPOSITORY, USER_REPOSITORY, DATE_PROVIDER],
     },
     {
+      provide: ReplyToMessageUseCase,
+      useFactory: (messages: MessageRepository, users: UserRepository, dates: DateProvider) =>
+        new ReplyToMessageUseCase(messages, users, dates),
+      inject: [MESSAGE_REPOSITORY, USER_REPOSITORY, DATE_PROVIDER],
+    },
+    {
+      provide: ViewConversationUseCase,
+      useFactory: (messages: MessageRepository) => new ViewConversationUseCase(messages),
+      inject: [MESSAGE_REPOSITORY],
+    },
+    {
       provide: EditMessageUseCase,
       useFactory: (messages: MessageRepository) => new EditMessageUseCase(messages),
       inject: [MESSAGE_REPOSITORY],
@@ -121,6 +134,8 @@ const databaseUrl = (): string => {
     RegisterUserUseCase,
     SearchUsersUseCase,
     PostMessageUseCase,
+    ReplyToMessageUseCase,
+    ViewConversationUseCase,
     EditMessageUseCase,
     DeleteMessageUseCase,
     FollowUserUseCase,

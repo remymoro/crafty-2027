@@ -7,6 +7,9 @@ export class CliTimelinePresenter implements TimelinePresenter {
   constructor(private readonly defaultTimelinePresenter: DefaultTimelinePresenter) {}
 
   show(timeline: Timeline): void {
-    console.table(this.defaultTimelinePresenter.show(timeline));
+    // L'id sert à répondre, modifier ou supprimer.
+    const ids = timeline.data.map((message) => message.id);
+    const lines = this.defaultTimelinePresenter.show(timeline);
+    console.table(lines.map((line, index) => ({ id: ids[index], ...line })));
   }
 }

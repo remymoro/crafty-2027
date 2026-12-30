@@ -6,11 +6,12 @@ export class PrismaMessageRepository implements MessageRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async save(message: Message): Promise<void> {
-    const { id, author, text, publishedAt } = message.data;
+    const { id, author, text, publishedAt, replyTo } = message.data;
     const row = {
       text,
       publishedAt,
       authorId: author, // la base refuse un auteur qui n'est pas inscrit
+      replyToId: replyTo ?? null,
     };
     // upsert : modifie le message s'il existe, le crée sinon.
     await this.prisma.message.upsert({
@@ -34,8 +35,19 @@ export class PrismaMessageRepository implements MessageRepository {
     const rows = await this.prisma.message.findMany({ where: { authorId: author } });
     return rows.map(toMessage);
   }
+
+  async findReplies(messageId: string): Promise<Message[]> {
+    const rows = await this.prisma.message.findMany({ where: { replyToId: messageId } });
+    return rows.map(toMessage);
+  }
 }
 
 // De la ligne de la base vers l'entité du domaine.
-const toMessage = ({ id, authorId, text, publishedAt }: MessageRow): Message =>
-  Message.fromData({ id, author: authorId, text, publishedAt });
+const toMessage = ({ id, authorId, text, publishedAt, replyToId }: MessageRow): Message =>
+  Message.fromData({
+    id,
+    author: authorId,
+    text,
+    publishedAt,
+    replyTo: replyToId ?? undefined,
+  });

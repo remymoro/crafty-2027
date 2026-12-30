@@ -17,6 +17,11 @@ export class FileSystemMessageRepository implements MessageRepository {
     return messages.filter((message) => message.author === author);
   }
 
+  async findReplies(messageId: string): Promise<Message[]> {
+    const messages = await this.getMessages();
+    return messages.filter((message) => message.replyTo === messageId);
+  }
+
   async save(message: Message): Promise<void> {
     const messages = await this.getMessages();
     const index = messages.findIndex((existing) => existing.id === message.id);

@@ -7,6 +7,10 @@ import { InMemoryUserRepository } from '../infra/user.inmemory.repository.js';
 import type { Message } from '../domain/message.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
 import type { PostMessageCommand } from '../application/usecases/post-message.usecase.js';
+import { ReplyToMessageUseCase } from '../application/usecases/reply-to-message.usecase.js';
+import type { ReplyToMessageCommand } from '../application/usecases/reply-to-message.usecase.js';
+import { ViewConversationUseCase } from '../application/usecases/view-conversation.usecase.js';
+import type { ConversationData } from '../domain/conversation.js';
 import { StubDateProvider } from '../infra/stub-date-provider.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
 import type { TimelinePresenter } from '../application/timeline.presenter.js';
@@ -23,10 +27,17 @@ export const createMessagingFixture = () => {
     userRepository,
     dateProvider,
   );
+  const replyToMessageUseCase = new ReplyToMessageUseCase(
+    messageRepository,
+    userRepository,
+    dateProvider,
+  );
+  const viewConversationUseCase = new ViewConversationUseCase(messageRepository);
   const editMessageUseCase = new EditMessageUseCase(messageRepository);
   const deleteMessageUseCase = new DeleteMessageUseCase(messageRepository);
   const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository, userRepository);
   let error: Error | undefined;
+  let conversation: ConversationData | undefined;
   let timeline: TimelineLine[] = [];
   // Un presenter pour les tests : il garde le résultat pour pouvoir le vérifier.
   const defaultTimelinePresenter = new DefaultTimelinePresenter(dateProvider);
@@ -67,6 +78,31 @@ export const createMessagingFixture = () => {
       if (result.isErr()) {
         error = result.error;
       }
+    },
+    async whenUserReplies(command: ReplyToMessageCommand) {
+      const result = await replyToMessageUseCase.handle(command);
+      if (result.isErr()) {
+        error = result.error;
+      }
+    },
+    async whenConversationIsViewed(messageId: string) {
+      const result = await viewConversationUseCase.handle(
+        { messageId },
+        {
+          show(theConversation) {
+            conversation = theConversation.data;
+          },
+        },
+      );
+      if (result.isErr()) {
+        error = result.error;
+      }
+    },
+    thenConversationShouldBe(expected: { message: Message | null; replies: Message[] }) {
+      expect(conversation).toEqual({
+        message: expected.message?.data ?? null,
+        replies: expected.replies.map((reply) => reply.data),
+      });
     },
     async whenUserDeletesMessage(command: DeleteMessageCommand) {
       const result = await deleteMessageUseCase.handle(command);
