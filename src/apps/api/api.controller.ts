@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { CurrentUser, Public } from '@nestjs/authentication';
 import {
   BadRequestException,
   Body,
@@ -71,6 +72,7 @@ export class ApiController {
     @Inject(ViewWallUseCase) private readonly viewWallUseCase: ViewWallUseCase,
   ) {}
 
+  @Public()
   @Post('register')
   @RouteSchema({ body: required('user', 'password') })
   async register(@Body() body: { user: string; password: string }): Promise<void> {
@@ -90,11 +92,14 @@ export class ApiController {
   }
 
   @Post('post')
-  @RouteSchema({ body: required('user', 'message') })
-  async post(@Body() body: { user: string; message: string }): Promise<void> {
+  @RouteSchema({ body: required('message') })
+  async post(
+    @CurrentUser('id') user: string,
+    @Body() body: { message: string },
+  ): Promise<void> {
     const result = await this.postMessageUseCase.handle({
       id: randomUUID(),
-      author: body.user,
+      author: user,
       text: body.message,
     });
     if (result.isErr()) {
@@ -103,11 +108,14 @@ export class ApiController {
   }
 
   @Post('reply')
-  @RouteSchema({ body: required('user', 'messageId', 'message') })
-  async reply(@Body() body: { user: string; messageId: string; message: string }): Promise<void> {
+  @RouteSchema({ body: required('messageId', 'message') })
+  async reply(
+    @CurrentUser('id') user: string,
+    @Body() body: { messageId: string; message: string },
+  ): Promise<void> {
     const result = await this.replyToMessageUseCase.handle({
       id: randomUUID(),
-      author: body.user,
+      author: user,
       text: body.message,
       messageId: body.messageId,
     });
@@ -116,6 +124,7 @@ export class ApiController {
     }
   }
 
+  @Public()
   @Get('conversation')
   @RouteSchema({ querystring: required('messageId') })
   async conversation(
@@ -133,10 +142,13 @@ export class ApiController {
 
   @Post('edit')
   @HttpCode(200)
-  @RouteSchema({ body: required('user', 'messageId', 'message') })
-  async edit(@Body() body: { user: string; messageId: string; message: string }): Promise<void> {
+  @RouteSchema({ body: required('messageId', 'message') })
+  async edit(
+    @CurrentUser('id') user: string,
+    @Body() body: { messageId: string; message: string },
+  ): Promise<void> {
     const result = await this.editMessageUseCase.handle({
-      user: body.user,
+      user,
       messageId: body.messageId,
       text: body.message,
     });
@@ -147,19 +159,25 @@ export class ApiController {
 
   @Post('delete')
   @HttpCode(200)
-  @RouteSchema({ body: required('user', 'messageId') })
-  async delete(@Body() body: { user: string; messageId: string }): Promise<void> {
-    const result = await this.deleteMessageUseCase.handle(body);
+  @RouteSchema({ body: required('messageId') })
+  async delete(
+    @CurrentUser('id') user: string,
+    @Body() body: { messageId: string },
+  ): Promise<void> {
+    const result = await this.deleteMessageUseCase.handle({ user, messageId: body.messageId });
     if (result.isErr()) {
       throw toHttpException(result.error);
     }
   }
 
   @Post('follow')
-  @RouteSchema({ body: required('user', 'followee') })
-  async follow(@Body() body: { user: string; followee: string }): Promise<void> {
+  @RouteSchema({ body: required('followee') })
+  async follow(
+    @CurrentUser('id') user: string,
+    @Body() body: { followee: string },
+  ): Promise<void> {
     const result = await this.followUserUseCase.handle({
-      user: body.user,
+      user,
       userToFollow: body.followee,
     });
     if (result.isErr()) {
@@ -169,10 +187,13 @@ export class ApiController {
 
   @Post('unfollow')
   @HttpCode(200)
-  @RouteSchema({ body: required('user', 'followee') })
-  async unfollow(@Body() body: { user: string; followee: string }): Promise<void> {
+  @RouteSchema({ body: required('followee') })
+  async unfollow(
+    @CurrentUser('id') user: string,
+    @Body() body: { followee: string },
+  ): Promise<void> {
     const result = await this.unfollowUserUseCase.handle({
-      user: body.user,
+      user,
       userToUnfollow: body.followee,
     });
     if (result.isErr()) {
@@ -180,6 +201,7 @@ export class ApiController {
     }
   }
 
+  @Public()
   @Get('view')
   @RouteSchema({ querystring: required('user') })
   async view(@Query('user') user: string, @Res() reply: FastifyReply): Promise<void> {
@@ -189,6 +211,7 @@ export class ApiController {
     }
   }
 
+  @Public()
   @Get('wall')
   @RouteSchema({ querystring: required('user') })
   async wall(

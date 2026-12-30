@@ -3,7 +3,9 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
+import { Session } from '../../domain/session.js';
 import { PrismaClient } from '../../infra/prisma/generated/client.js';
+import { PrismaSessionRepository } from '../../infra/prisma/session.prisma.repository.js';
 import { StubDateProvider } from '../../infra/stub-date-provider.js';
 import { startTestDatabase } from '../../infra/tests/test-database.js';
 import type { TestDatabase } from '../../infra/tests/test-database.js';
@@ -16,9 +18,11 @@ const now = new Date('2023-02-14T19:00:00.000Z');
 
 let database: TestDatabase;
 let app: NestFastifyApplication;
+let sessions: PrismaSessionRepository;
 
 beforeAll(async () => {
   database = await startTestDatabase();
+  sessions = new PrismaSessionRepository(database.prisma);
   const dateProvider = new StubDateProvider();
   dateProvider.now = now;
 
@@ -49,6 +53,20 @@ afterAll(async () => {
 
 const post = (url: string, payload: object) => app.inject({ method: 'POST', url, payload });
 const get = (url: string) => app.inject({ method: 'GET', url });
+
+// Une vraie session, sans repasser par le mot de passe à chaque test.
+const headersOf = async (name: string) => {
+  const token = `token-of-${name}`;
+  if (!(await sessions.getByToken(token))) {
+    await sessions.save(token, Session.start(name, now));
+  }
+  return { authorization: `Bearer ${token}` };
+};
+
+const postAs = async (name: string, url: string, payload: object) =>
+  app.inject({ method: 'POST', url, payload, headers: await headersOf(name) });
+const getAs = async (name: string, url: string) =>
+  app.inject({ method: 'GET', url, headers: await headersOf(name) });
 
 const givenMessage = (id: string, authorId: string, text: string) =>
   database.prisma.message.create({
@@ -127,16 +145,51 @@ describe('API (de bout en bout)', () => {
   });
 
   test('GET /users returns the names found', async () => {
-    const response = await get('/users?search=al');
+    const response = await getAs('Alice', '/users?search=al');
 
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual(['Alice']);
   });
 
-  test('POST /post answers 404 when the user is not registered', async () => {
-    const response = await post('/post', { user: 'Zorro', message: 'Hello' });
+  test("Bob cannot post in Alice's name", async () => {
+    const response = await postAs('Bob', '/post', { user: 'Alice', message: 'I am Alice' });
 
-    expect(response.statusCode).toBe(404);
+    expect(response.statusCode).toBe(201);
+    expect(await database.prisma.message.findMany()).toMatchObject([{ authorId: 'Bob' }]);
+  });
+
+  test.each([
+    ['POST', '/post', { message: 'Hello' }],
+    ['POST', '/reply', { messageId: 'm1', message: 'Hello' }],
+    ['POST', '/edit', { messageId: 'm1', message: 'Edited' }],
+    ['POST', '/delete', { messageId: 'm1' }],
+    ['POST', '/follow', { followee: 'Bob' }],
+    ['POST', '/unfollow', { followee: 'Bob' }],
+    ['POST', '/logout', undefined],
+    ['GET', '/me', undefined],
+    ['GET', '/users?search=al', undefined],
+  ] as const)('%s %s answers 401 without a token, and changes nothing', async (method, url, payload) => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const response = await app.inject({ method, url, payload });
+
+    expect(response.statusCode).toBe(401);
+    expect(response.headers['www-authenticate']).toBe('Bearer');
+    expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm1', text: 'Hello' }]);
+  });
+
+  test('An expired token answers 401', async () => {
+    const token = 'expired-token';
+    await sessions.save(token, new Session('Alice', now));
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/post',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { message: 'Hello' },
+    });
+
+    expect(response.statusCode).toBe(401);
     expect(await database.prisma.message.count()).toBe(0);
   });
 
@@ -147,7 +200,7 @@ describe('API (de bout en bout)', () => {
   });
 
   test('POST /post saves the message', async () => {
-    const response = await post('/post', { user: 'Alice', message: 'Hello' });
+    const response = await postAs('Alice', '/post', { message: 'Hello' });
 
     expect(response.statusCode).toBe(201);
     expect(await database.prisma.message.findMany()).toEqual([
@@ -156,7 +209,7 @@ describe('API (de bout en bout)', () => {
   });
 
   test('POST /post answers 400 to an empty message and saves nothing', async () => {
-    const response = await post('/post', { user: 'Alice', message: '' });
+    const response = await postAs('Alice', '/post', { message: '' });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ message: 'Le message est vide' });
@@ -164,7 +217,7 @@ describe('API (de bout en bout)', () => {
   });
 
   test('POST /post answers 400 when a field is missing', async () => {
-    const response = await post('/post', { user: 'Alice' });
+    const response = await postAs('Alice', '/post', {});
 
     expect(response.statusCode).toBe(400);
   });
@@ -172,7 +225,7 @@ describe('API (de bout en bout)', () => {
   test('POST /edit changes the text', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 
-    const response = await post('/edit', { user: 'Alice', messageId: 'm1', message: 'Edited' });
+    const response = await postAs('Alice', '/edit', { messageId: 'm1', message: 'Edited' });
 
     expect(response.statusCode).toBe(200);
     expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm1', text: 'Edited' }]);
@@ -181,15 +234,14 @@ describe('API (de bout en bout)', () => {
   test('POST /edit answers 403 to another user and changes nothing', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 
-    const response = await post('/edit', { user: 'Bob', messageId: 'm1', message: 'Hacked' });
+    const response = await postAs('Bob', '/edit', { messageId: 'm1', message: 'Hacked' });
 
     expect(response.statusCode).toBe(403);
     expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm1', text: 'Hello' }]);
   });
 
   test('POST /edit answers 404 when the message does not exist', async () => {
-    const response = await post('/edit', {
-      user: 'Alice',
+    const response = await postAs('Alice', '/edit', {
       messageId: 'unknown',
       message: 'Edited',
     });
@@ -200,9 +252,9 @@ describe('API (de bout en bout)', () => {
   test('POST /reply then GET /conversation, even when the message is deleted', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 
-    const reply = await post('/reply', { user: 'Bob', messageId: 'm1', message: 'Hi Alice' });
+    const reply = await postAs('Bob', '/reply', { messageId: 'm1', message: 'Hi Alice' });
     const before = await get('/conversation?messageId=m1');
-    await post('/delete', { user: 'Alice', messageId: 'm1' });
+    await postAs('Alice', '/delete', { messageId: 'm1' });
     const after = await get('/conversation?messageId=m1');
 
     expect(reply.statusCode).toBe(201);
@@ -222,7 +274,7 @@ describe('API (de bout en bout)', () => {
   test('POST /delete removes the message', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 
-    const response = await post('/delete', { user: 'Alice', messageId: 'm1' });
+    const response = await postAs('Alice', '/delete', { messageId: 'm1' });
 
     expect(response.statusCode).toBe(200);
     expect(await database.prisma.message.count()).toBe(0);
@@ -231,7 +283,7 @@ describe('API (de bout en bout)', () => {
   test('POST /delete answers 403 to another user and keeps the message', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 
-    const response = await post('/delete', { user: 'Bob', messageId: 'm1' });
+    const response = await postAs('Bob', '/delete', { messageId: 'm1' });
 
     expect(response.statusCode).toBe(403);
     expect(await database.prisma.message.count()).toBe(1);
@@ -249,7 +301,7 @@ describe('API (de bout en bout)', () => {
   });
 
   test('POST /follow answers 400 when a user follows himself', async () => {
-    const response = await post('/follow', { user: 'Alice', followee: 'Alice' });
+    const response = await postAs('Alice', '/follow', { followee: 'Alice' });
 
     expect(response.statusCode).toBe(400);
     expect((await get('/wall?user=Alice')).json()).toEqual({ messages: [], next: null });
@@ -257,9 +309,9 @@ describe('API (de bout en bout)', () => {
 
   test('POST /unfollow removes the messages from the wall but keeps them', async () => {
     await givenMessage('m1', 'Bob', 'Hi, it is Bob');
-    await post('/follow', { user: 'Alice', followee: 'Bob' });
+    await postAs('Alice', '/follow', { followee: 'Bob' });
 
-    const response = await post('/unfollow', { user: 'Alice', followee: 'Bob' });
+    const response = await postAs('Alice', '/unfollow', { followee: 'Bob' });
 
     expect(response.statusCode).toBe(200);
     expect((await get('/wall?user=Alice')).json()).toEqual({ messages: [], next: null });
@@ -289,7 +341,7 @@ describe('API (de bout en bout)', () => {
   test('POST /follow then GET /wall shows the messages of the followee', async () => {
     await givenMessage('m1', 'Bob', 'Hi, it is Bob');
 
-    const followResponse = await post('/follow', { user: 'Alice', followee: 'Bob' });
+    const followResponse = await postAs('Alice', '/follow', { followee: 'Bob' });
     const wallResponse = await get('/wall?user=Alice');
 
     expect(followResponse.statusCode).toBe(201);
