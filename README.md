@@ -94,6 +94,8 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 
 Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet.
 
+Pour comprendre Nx, le plan et l'architecture cible : [docs/nx.md](docs/nx.md).
+
 ```bash
 npx nx graph              # voir les projets et leurs liens
 npx nx run-many -t test   # les tests rapides, projet par projet, avec un cache
