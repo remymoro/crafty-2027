@@ -73,6 +73,13 @@ describe('Terminal (de bout en bout)', () => {
     expect(await database.prisma.message.findMany()).toMatchObject([{ id, text: 'Edited' }]);
   });
 
+  test('edit refuses an unknown message', async () => {
+    await run('edit', 'unknown', 'Edited');
+
+    expect(console.error).toHaveBeenCalledWith('❌', "Ce message n'existe pas");
+    expect(process.exitCode).toBe(1);
+  });
+
   test('view shows the elapsed time', async () => {
     await run('post', 'Alice', 'Hello');
 
