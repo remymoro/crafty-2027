@@ -1,6 +1,7 @@
 import type { MessageRepository } from '../message.repository.js';
 
 export type EditMessageCommand = {
+  user: string; // qui demande la modification
   messageId: string;
   text: string;
 };
@@ -15,7 +16,7 @@ export class EditMessageUseCase {
     if (!message) {
       throw new MessageNotFoundError();
     }
-    message.editText(command.text);
+    message.editText(command.user, command.text);
     await this.messageRepository.save(message);
   }
 }

@@ -17,7 +17,7 @@ npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
 npm run crafty -- wall Alice
-npm run crafty -- edit <id-du-message> "Nouveau texte"   # l'id est dans message.json
+npm run crafty -- edit Alice <id-du-message> "Nouveau texte"   # l'id est dans message.json
 ```
 
 Les messages sont enregistrés dans `message.json` et les abonnements dans `followees.json`, dans le dossier courant.

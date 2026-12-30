@@ -1,5 +1,6 @@
 export class MessageTooLongError extends Error {}
 export class EmptyMessageError extends Error {}
+export class NotMessageAuthorError extends Error {}
 
 // Entité : elle a une identité (id) et protège ses données.
 export class Message {
@@ -26,7 +27,10 @@ export class Message {
     return this._publishedAt;
   }
 
-  editText(text: string): void {
+  editText(user: string, text: string): void {
+    if (user !== this._author) {
+      throw new NotMessageAuthorError();
+    }
     this._text = MessageText.of(text);
   }
 

@@ -37,11 +37,12 @@ program
 
 program
   .command('edit')
+  .argument('<user>', 'the current user')
   .argument('<message-id>', 'the id of the message to edit')
   .argument('<message>', 'the new text')
-  .action(async (messageId: string, message: string) => {
+  .action(async (user: string, messageId: string, message: string) => {
     try {
-      await editMessageUseCase.handle({ messageId, text: message });
+      await editMessageUseCase.handle({ user, messageId, text: message });
       console.log('✅ Message modifié');
     } catch (error) {
       console.error('❌', error);

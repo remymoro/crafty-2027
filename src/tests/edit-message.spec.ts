@@ -1,5 +1,5 @@
 import { MessageNotFoundError } from '../application/usecases/edit-message.usecase.js';
-import { EmptyMessageError, MessageTooLongError } from '../domain/message.js';
+import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';
 import type { MessagingFixture } from './messaging.fixture.js';
@@ -20,7 +20,7 @@ describe('Feature: Editing a message', () => {
     test('Alice can edit her message', async () => {
       fixture.givenTheFollowingMessagesExist([originalMessage.withText('Hello Wrld').build()]);
 
-      await fixture.whenUserEditsMessage({ messageId: 'message-id', text: 'Hello World' });
+      await fixture.whenUserEditsMessage({ user: 'Alice', messageId: 'message-id', text: 'Hello World' });
 
       await fixture.thenMessageShouldBe(originalMessage.build());
     });
@@ -28,7 +28,7 @@ describe('Feature: Editing a message', () => {
     test('Alice cannot edit her message to 281 characters', async () => {
       fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
 
-      await fixture.whenUserEditsMessage({ messageId: 'message-id', text: 'a'.repeat(281) });
+      await fixture.whenUserEditsMessage({ user: 'Alice', messageId: 'message-id', text: 'a'.repeat(281) });
 
       await fixture.thenMessageShouldBe(originalMessage.build());
       fixture.thenErrorShouldBe(MessageTooLongError);
@@ -39,10 +39,25 @@ describe('Feature: Editing a message', () => {
     test.each(['', '     '])('Alice cannot edit her message to "%s"', async (text) => {
       fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
 
-      await fixture.whenUserEditsMessage({ messageId: 'message-id', text });
+      await fixture.whenUserEditsMessage({ user: 'Alice', messageId: 'message-id', text });
 
       await fixture.thenMessageShouldBe(originalMessage.build());
       fixture.thenErrorShouldBe(EmptyMessageError);
+    });
+  });
+
+  describe('Rule: Only the author can edit a message', () => {
+    test("Bob cannot edit Alice's message", async () => {
+      fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
+
+      await fixture.whenUserEditsMessage({
+        user: 'Bob',
+        messageId: 'message-id',
+        text: 'Hacked by Bob',
+      });
+
+      fixture.thenErrorShouldBe(NotMessageAuthorError);
+      await fixture.thenMessageShouldBe(originalMessage.build());
     });
   });
 
@@ -51,14 +66,14 @@ describe('Feature: Editing a message', () => {
       const otherMessage = originalMessage.withId('other-id').withText('Another message').build();
       fixture.givenTheFollowingMessagesExist([otherMessage, originalMessage.build()]);
 
-      await fixture.whenUserEditsMessage({ messageId: 'message-id', text: 'Edited' });
+      await fixture.whenUserEditsMessage({ user: 'Alice', messageId: 'message-id', text: 'Edited' });
 
       await fixture.thenMessageShouldBe(originalMessage.withText('Edited').build());
       await fixture.thenMessageShouldBe(otherMessage);
     });
 
     test('Alice cannot edit an unknown message', async () => {
-      await fixture.whenUserEditsMessage({ messageId: 'unknown', text: 'Hello' });
+      await fixture.whenUserEditsMessage({ user: 'Alice', messageId: 'unknown', text: 'Hello' });
 
       fixture.thenErrorShouldBe(MessageNotFoundError);
     });
