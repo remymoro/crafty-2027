@@ -30,6 +30,23 @@ describe('Feature: Posting a message', () => {
       );
     });
 
+    test('Alice can post a message of exactly 280 characters', async () => {
+      const now = new Date('2023-01-19T19:00:00.000Z');
+      const text = 'a'.repeat(280);
+      fixture.givenNowIs(now);
+
+      await fixture.whenUserPostsMessage({ id: 'message-id', text, author: 'Alice' });
+
+      await fixture.thenMessageShouldBe(
+        messageBuilder()
+          .withId('message-id')
+          .authoredBy('Alice')
+          .withText(text)
+          .publishedAt(now)
+          .build(),
+      );
+    });
+
     test('Alice cannot post a message of 281 characters', async () => {
       fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
 

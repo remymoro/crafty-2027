@@ -47,6 +47,16 @@ describe('Feature: Editing a message', () => {
   });
 
   describe('Rule: Only an existing message can be edited', () => {
+    test('Editing a message leaves the other messages unchanged', async () => {
+      const otherMessage = originalMessage.withId('other-id').withText('Another message').build();
+      fixture.givenTheFollowingMessagesExist([otherMessage, originalMessage.build()]);
+
+      await fixture.whenUserEditsMessage({ messageId: 'message-id', text: 'Edited' });
+
+      await fixture.thenMessageShouldBe(originalMessage.withText('Edited').build());
+      await fixture.thenMessageShouldBe(otherMessage);
+    });
+
     test('Alice cannot edit an unknown message', async () => {
       await fixture.whenUserEditsMessage({ messageId: 'unknown', text: 'Hello' });
 
