@@ -2,21 +2,6 @@ import { Command } from 'commander';
 import { FileSystemMessageRepository } from './message.filesystem.repository.js';
 import { DateProvider, PostMessageUseCase } from './post-message.usecase.js';
 
-export {
-  EmptyMessageError,
-  MessageTooLongError,
-  PostMessageUseCase,
-} from './post-message.usecase.js';
-export type {
-  DateProvider,
-  PostMessageCommand,
-} from './post-message.usecase.js';
-export type { Message } from './message.js';
-export type { MessageRepository } from './message.repository.js';
-export { InMemoryMessageRepository } from './message.inmemory.repository.js';
-export { FileSystemMessageRepository } from './message.filesystem.repository.js';
-
-
 class RealDateProvider implements DateProvider {
   getNow(): Date {
     return new Date();

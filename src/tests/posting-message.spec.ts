@@ -1,15 +1,8 @@
 import { EmptyMessageError, MessageTooLongError, PostMessageUseCase } from '../post-message.usecase.js';
 import { InMemoryMessageRepository } from '../message.inmemory.repository.js';
-import type { DateProvider, PostMessageCommand } from '../post-message.usecase.js';
+import { StubDateProvider } from '../stub-date-provider.js';
+import type { PostMessageCommand } from '../post-message.usecase.js';
 import type { Message } from '../message.js';
-
-class StubDateProvider implements DateProvider {
-  now!: Date;
-
-  getNow(): Date {
-    return this.now;
-  }
-}
 
 const createFixture = () => {
   let error: Error | undefined;
