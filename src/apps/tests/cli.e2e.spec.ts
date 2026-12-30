@@ -121,6 +121,13 @@ describe('Terminal (de bout en bout)', () => {
     ]);
   });
 
+  test('follow refuses to follow oneself', async () => {
+    await run('follow', 'Alice', 'Alice');
+
+    expect(console.error).toHaveBeenCalledWith('❌', 'On ne peut pas se suivre soi-même');
+    expect(process.exitCode).toBe(1);
+  });
+
   test('follow then wall shows the messages of the followee', async () => {
     await run('post', 'Bob', 'Hi, it is Bob');
 

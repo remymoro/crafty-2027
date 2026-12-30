@@ -133,6 +133,13 @@ describe('API (de bout en bout)', () => {
     ]);
   });
 
+  test('POST /follow answers 400 when a user follows himself', async () => {
+    const response = await post('/follow', { user: 'Alice', followee: 'Alice' });
+
+    expect(response.statusCode).toBe(400);
+    expect(await database.prisma.user.count()).toBe(0);
+  });
+
   test('POST /follow then GET /wall shows the messages of the followee', async () => {
     await givenMessage('m1', 'Bob', 'Hi, it is Bob');
 

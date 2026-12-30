@@ -95,7 +95,13 @@ export class ApiController {
   @Post('follow')
   @RouteSchema({ body: required('user', 'followee') })
   async follow(@Body() body: { user: string; followee: string }): Promise<void> {
-    await this.followUserUseCase.handle({ user: body.user, userToFollow: body.followee });
+    const result = await this.followUserUseCase.handle({
+      user: body.user,
+      userToFollow: body.followee,
+    });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
   }
 
   @Get('view')

@@ -48,7 +48,7 @@ npm run crafty -- delete Alice <id-du-message>
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 
-Réponses : `400` si le message est vide ou trop long, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message n'existe pas.
+Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message n'existe pas.
 
 ## Vérifier
 
