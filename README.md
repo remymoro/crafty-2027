@@ -57,14 +57,17 @@ npm run crafty -- delete Alice <id-du-message>
 | `POST /follow` | `{ "followee": "Bob" }` |
 | `POST /unfollow` | `{ "followee": "Bob" }` |
 | `POST /login` | `{ "user": "Alice", "password": "..." }`, renvoie `{ token, expiresAt }` |
-| `POST /logout` | ferme la session, avec l'en-tête `Authorization: Bearer <jeton>` |
+| `POST /web/login` | même demande, pour le site : le jeton part dans un cookie que la page ne peut pas lire |
+| `POST /logout` | ferme la session, avec l'en-tête `Authorization: Bearer <jeton>` ou le cookie |
 | `GET /me` | qui est connecté, avec le même en-tête |
 | `GET /users?search=al` | les noms qui commencent par « al » |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies, par 20 : `{ messages, next }` |
 | `GET /wall?user=Alice&before=...` | la suite, avec la valeur de `next` |
 
-Pour publier, répondre, modifier, supprimer, suivre ou chercher, il faut le jeton donné par `/login`, dans l'en-tête `Authorization: Bearer <jeton>`. Lire et s'inscrire restent publics.
+Pour publier, répondre, modifier, supprimer, suivre ou chercher, il faut le jeton donné par `/login`, dans l'en-tête `Authorization: Bearer <jeton>`, ou le cookie donné par `/web/login`. Lire et s'inscrire restent publics.
+
+Avec le cookie, l'API refuse (403) toute écriture demandée par un autre site.
 
 Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message ou le compte n'existe pas, `409` si le nom est déjà pris, `401` si on n'est pas connecté ou si le mot de passe est faux.
 

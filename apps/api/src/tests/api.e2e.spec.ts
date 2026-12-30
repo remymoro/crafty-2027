@@ -117,6 +117,94 @@ describe('API (de bout en bout)', () => {
     expect(after.statusCode).toBe(401);
   });
 
+  describe('with a cookie, for the web site', () => {
+    const sameOrigin = { 'sec-fetch-site': 'same-origin' };
+    const crossSite = { 'sec-fetch-site': 'cross-site' };
+    const credentials = { user: 'Charlie', password: 'a long enough password' };
+    const send = (method: 'GET' | 'POST', url: string, headers: object, payload?: object) =>
+      app.inject({ method, url, headers: { ...headers }, ...(payload && { payload }) });
+    const cookieOf = async (name: string) => {
+      const { authorization } = await headersOf(name);
+      return { cookie: `__Host-crafty=${authorization.replace('Bearer ', '')}` };
+    };
+
+    test('logs in, stays connected, then logs out', async () => {
+      await post('/register', credentials);
+
+      const login = await send('POST', '/web/login', sameOrigin, credentials);
+      const setCookie = String(login.headers['set-cookie']);
+      const headers = { ...sameOrigin, cookie: setCookie.split(';')[0]! };
+      const me = await send('GET', '/me', headers);
+      const logout = await send('POST', '/logout', headers);
+      const after = await send('GET', '/me', headers);
+
+      expect(login.statusCode).toBe(204);
+      expect(login.body).toBe(''); // le jeton n'est que dans le cookie
+      expect(login.headers['cache-control']).toBe('no-store');
+      expect(setCookie).toContain('HttpOnly; Secure; SameSite=Lax');
+      expect(setCookie).toContain('Expires=Tue, 21 Feb 2023 19:00:00 GMT');
+      expect(me.json()).toEqual({ user: 'Charlie' });
+      expect(logout.statusCode).toBe(204);
+      expect(String(logout.headers['set-cookie'])).toContain('Expires=Thu, 01 Jan 1970');
+      expect(after.statusCode).toBe(401);
+    });
+
+    test('answers 401 without a cookie for a wrong password', async () => {
+      await post('/register', credentials);
+
+      const response = await send('POST', '/web/login', sameOrigin, {
+        ...credentials,
+        password: 'another good password',
+      });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.headers['set-cookie']).toBeUndefined();
+    });
+
+    test('another site cannot log somebody in', async () => {
+      await post('/register', credentials);
+
+      const response = await send('POST', '/web/login', crossSite, credentials);
+
+      expect(response.statusCode).toBe(403);
+      expect(response.headers['set-cookie']).toBeUndefined();
+    });
+
+    test('posts a message from our site only', async () => {
+      const cookie = await cookieOf('Alice');
+
+      const refused = await send('POST', '/post', { ...cookie, ...crossSite }, { message: 'Piège' });
+      const unknown = await send('POST', '/post', cookie, { message: 'Piège' });
+      const accepted = await send('POST', '/post', { ...cookie, ...sameOrigin }, { message: 'Bonjour' });
+
+      expect([refused.statusCode, unknown.statusCode]).toEqual([403, 403]);
+      expect(accepted.statusCode).toBe(201);
+      const messages = await database.prisma.message.findMany();
+      expect(messages.map(({ authorId, text }) => [authorId, text])).toEqual([['Alice', 'Bonjour']]);
+    });
+
+    test('an old cookie does not close the public pages', async () => {
+      const old = { ...sameOrigin, cookie: '__Host-crafty=forgotten' };
+
+      const wall = await send('GET', '/wall?user=Alice', old);
+      const register = await send('POST', '/register', old, credentials);
+      const login = await send('POST', '/web/login', old, credentials);
+      const me = await send('GET', '/me', old);
+
+      expect([wall.statusCode, register.statusCode, login.statusCode]).toEqual([200, 201, 204]);
+      expect(me.statusCode).toBe(401);
+    });
+
+    test('the Authorization header wins over the cookie', async () => {
+      const response = await send('GET', '/me', {
+        ...(await cookieOf('Alice')),
+        ...(await headersOf('Bob')),
+      });
+
+      expect(response.json()).toEqual({ user: 'Bob' });
+    });
+  });
+
   test('POST /login gives the same answer for a wrong password and an unknown user', async () => {
     await post('/register', { user: 'Charlie', password: 'a long enough password' });
 
