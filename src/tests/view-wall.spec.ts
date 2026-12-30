@@ -74,6 +74,7 @@ const createFixture = () => {
   const viewWallUseCase = new ViewWallUseCase(
     messaging.messageRepository,
     following.followeeRepository,
+    messaging.userRepository,
   );
   let wall: TimelineLine[] = [];
   const defaultTimelinePresenter = new DefaultTimelinePresenter(dateProvider);

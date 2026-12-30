@@ -10,8 +10,7 @@ export class PrismaMessageRepository implements MessageRepository {
     const row = {
       text,
       publishedAt,
-      // L'auteur est créé dans la table User s'il n'existe pas encore.
-      author: { connectOrCreate: { where: { name: author }, create: { name: author } } },
+      authorId: author, // la base refuse un auteur qui n'est pas inscrit
     };
     // upsert : modifie le message s'il existe, le crée sinon.
     await this.prisma.message.upsert({

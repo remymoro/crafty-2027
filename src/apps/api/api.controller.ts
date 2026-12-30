@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   ForbiddenException,
   Get,
@@ -16,10 +17,15 @@ import type { HttpException } from '@nestjs/common';
 import { RouteSchema } from '@nestjs/platform-fastify';
 import type { FastifyReply } from 'fastify';
 import { MessageNotFoundError } from '../../application/message-not-found.error.js';
+import { UserNotFoundError } from '../../application/user-not-found.error.js';
 import { DeleteMessageUseCase } from '../../application/usecases/delete-message.usecase.js';
 import { EditMessageUseCase } from '../../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
+import {
+  RegisterUserUseCase,
+  UserNameTakenError,
+} from '../../application/usecases/register-user.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
@@ -36,11 +42,14 @@ const required = (...fields: string[]) => ({
 
 // Une erreur attendue : la requête est fausse, le serveur va bien.
 const toHttpException = (error: Error): HttpException => {
-  if (error instanceof MessageNotFoundError) {
+  if (error instanceof MessageNotFoundError || error instanceof UserNotFoundError) {
     return new NotFoundException(errorText(error));
   }
   if (error instanceof NotMessageAuthorError) {
     return new ForbiddenException(errorText(error));
+  }
+  if (error instanceof UserNameTakenError) {
+    return new ConflictException(errorText(error));
   }
   return new BadRequestException(errorText(error));
 };
@@ -48,6 +57,7 @@ const toHttpException = (error: Error): HttpException => {
 @Controller()
 export class ApiController {
   constructor(
+    @Inject(RegisterUserUseCase) private readonly registerUserUseCase: RegisterUserUseCase,
     @Inject(PostMessageUseCase) private readonly postMessageUseCase: PostMessageUseCase,
     @Inject(EditMessageUseCase) private readonly editMessageUseCase: EditMessageUseCase,
     @Inject(DeleteMessageUseCase) private readonly deleteMessageUseCase: DeleteMessageUseCase,
@@ -56,6 +66,15 @@ export class ApiController {
     @Inject(ViewTimelineUseCase) private readonly viewTimelineUseCase: ViewTimelineUseCase,
     @Inject(ViewWallUseCase) private readonly viewWallUseCase: ViewWallUseCase,
   ) {}
+
+  @Post('register')
+  @RouteSchema({ body: required('user') })
+  async register(@Body() body: { user: string }): Promise<void> {
+    const result = await this.registerUserUseCase.handle({ name: body.user });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
+  }
 
   @Post('post')
   @RouteSchema({ body: required('user', 'message') })
@@ -110,18 +129,30 @@ export class ApiController {
   @HttpCode(200)
   @RouteSchema({ body: required('user', 'followee') })
   async unfollow(@Body() body: { user: string; followee: string }): Promise<void> {
-    await this.unfollowUserUseCase.handle({ user: body.user, userToUnfollow: body.followee });
+    const result = await this.unfollowUserUseCase.handle({
+      user: body.user,
+      userToUnfollow: body.followee,
+    });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
   }
 
   @Get('view')
   @RouteSchema({ querystring: required('user') })
   async view(@Query('user') user: string, @Res() reply: FastifyReply): Promise<void> {
-    await this.viewTimelineUseCase.handle({ user }, new ApiTimelinePresenter(reply));
+    const result = await this.viewTimelineUseCase.handle({ user }, new ApiTimelinePresenter(reply));
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
   }
 
   @Get('wall')
   @RouteSchema({ querystring: required('user') })
   async wall(@Query('user') user: string, @Res() reply: FastifyReply): Promise<void> {
-    await this.viewWallUseCase.handle({ user }, new ApiTimelinePresenter(reply));
+    const result = await this.viewWallUseCase.handle({ user }, new ApiTimelinePresenter(reply));
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
   }
 }

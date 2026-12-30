@@ -16,6 +16,12 @@ export const startTestDatabase = async () => {
 
   return {
     prisma,
+    // Des utilisateurs déjà inscrits.
+    async givenUsers(...names: string[]) {
+      await prisma.user.createMany({
+        data: names.map((name) => ({ name, key: name.toLowerCase() })),
+      });
+    },
     async clear() {
       // Les messages d'abord : ils dépendent des utilisateurs.
       await prisma.message.deleteMany();

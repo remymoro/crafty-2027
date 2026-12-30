@@ -9,6 +9,7 @@ datasource db {
 
 model User {
   name      String    @id
+  key       String    @unique // le nom en minuscules
   messages  Message[]
   followers User[]    @relation("UserFollows")
   following User[]    @relation("UserFollows")

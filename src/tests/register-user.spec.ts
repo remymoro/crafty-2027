@@ -1,0 +1,39 @@
+import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
+import { EmptyUserNameError } from '../domain/user.js';
+import { createFollowingFixture } from './following.fixture.js';
+
+describe('Feature: Registering a user', () => {
+  test('Alice can register', async () => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenUserRegisters({ name: 'Alice' });
+
+    await fixture.thenUserShouldExist('Alice');
+  });
+
+  test('The spaces around the name are removed', async () => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenUserRegisters({ name: '  Alice ' });
+
+    await fixture.thenUserShouldExist('Alice');
+  });
+
+  test.each(['', '   '])('The name "%s" is refused', async (name) => {
+    const fixture = createFollowingFixture();
+
+    await fixture.whenUserRegisters({ name });
+
+    fixture.thenErrorShouldBe(EmptyUserNameError);
+  });
+
+  test.each(['Alice', 'alice', ' ALICE '])('"%s" is refused when Alice exists', async (name) => {
+    const fixture = createFollowingFixture();
+    fixture.givenUsersExist('Alice');
+
+    await fixture.whenUserRegisters({ name });
+
+    fixture.thenErrorShouldBe(UserNameTakenError);
+    await fixture.thenUserShouldExist('Alice');
+  });
+});

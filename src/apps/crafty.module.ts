@@ -6,9 +6,11 @@ import type { DateProvider } from '../application/date-provider.js';
 import type { FolloweeRepository } from '../application/followee.repository.js';
 import type { MessageRepository } from '../application/message.repository.js';
 import { DeleteMessageUseCase } from '../application/usecases/delete-message.usecase.js';
+import type { UserRepository } from '../application/user.repository.js';
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
+import { RegisterUserUseCase } from '../application/usecases/register-user.usecase.js';
 import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
@@ -16,11 +18,13 @@ import { createPrismaClient } from '../infra/prisma/create-prisma-client.js';
 import { PrismaFolloweeRepository } from '../infra/prisma/followee.prisma.repository.js';
 import { PrismaClient } from '../infra/prisma/generated/client.js';
 import { PrismaMessageRepository } from '../infra/prisma/message.prisma.repository.js';
+import { PrismaUserRepository } from '../infra/prisma/user.prisma.repository.js';
 import { RealDateProvider } from '../infra/real-date-provider.js';
 
 // Une interface disparaît à l'exécution : NestJS a besoin d'un nom pour retrouver chaque port.
 export const MESSAGE_REPOSITORY = Symbol('MessageRepository');
 export const FOLLOWEE_REPOSITORY = Symbol('FolloweeRepository');
+export const USER_REPOSITORY = Symbol('UserRepository');
 export const DATE_PROVIDER = Symbol('DateProvider');
 
 const databaseUrl = (): string => {
@@ -50,14 +54,24 @@ const databaseUrl = (): string => {
       useFactory: (prisma: PrismaClient) => new PrismaFolloweeRepository(prisma),
       inject: [PrismaClient],
     },
+    {
+      provide: USER_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaUserRepository(prisma),
+      inject: [PrismaClient],
+    },
     { provide: DATE_PROVIDER, useClass: RealDateProvider },
 
     // Les cas d'usage
     {
+      provide: RegisterUserUseCase,
+      useFactory: (users: UserRepository) => new RegisterUserUseCase(users),
+      inject: [USER_REPOSITORY],
+    },
+    {
       provide: PostMessageUseCase,
-      useFactory: (messages: MessageRepository, dates: DateProvider) =>
-        new PostMessageUseCase(messages, dates),
-      inject: [MESSAGE_REPOSITORY, DATE_PROVIDER],
+      useFactory: (messages: MessageRepository, users: UserRepository, dates: DateProvider) =>
+        new PostMessageUseCase(messages, users, dates),
+      inject: [MESSAGE_REPOSITORY, USER_REPOSITORY, DATE_PROVIDER],
     },
     {
       provide: EditMessageUseCase,
@@ -71,27 +85,34 @@ const databaseUrl = (): string => {
     },
     {
       provide: FollowUserUseCase,
-      useFactory: (followees: FolloweeRepository) => new FollowUserUseCase(followees),
-      inject: [FOLLOWEE_REPOSITORY],
+      useFactory: (followees: FolloweeRepository, users: UserRepository) =>
+        new FollowUserUseCase(followees, users),
+      inject: [FOLLOWEE_REPOSITORY, USER_REPOSITORY],
     },
     {
       provide: UnfollowUserUseCase,
-      useFactory: (followees: FolloweeRepository) => new UnfollowUserUseCase(followees),
-      inject: [FOLLOWEE_REPOSITORY],
+      useFactory: (followees: FolloweeRepository, users: UserRepository) =>
+        new UnfollowUserUseCase(followees, users),
+      inject: [FOLLOWEE_REPOSITORY, USER_REPOSITORY],
     },
     {
       provide: ViewTimelineUseCase,
-      useFactory: (messages: MessageRepository) => new ViewTimelineUseCase(messages),
-      inject: [MESSAGE_REPOSITORY],
+      useFactory: (messages: MessageRepository, users: UserRepository) =>
+        new ViewTimelineUseCase(messages, users),
+      inject: [MESSAGE_REPOSITORY, USER_REPOSITORY],
     },
     {
       provide: ViewWallUseCase,
-      useFactory: (messages: MessageRepository, followees: FolloweeRepository) =>
-        new ViewWallUseCase(messages, followees),
-      inject: [MESSAGE_REPOSITORY, FOLLOWEE_REPOSITORY],
+      useFactory: (
+        messages: MessageRepository,
+        followees: FolloweeRepository,
+        users: UserRepository,
+      ) => new ViewWallUseCase(messages, followees, users),
+      inject: [MESSAGE_REPOSITORY, FOLLOWEE_REPOSITORY, USER_REPOSITORY],
     },
   ],
   exports: [
+    RegisterUserUseCase,
     PostMessageUseCase,
     EditMessageUseCase,
     DeleteMessageUseCase,

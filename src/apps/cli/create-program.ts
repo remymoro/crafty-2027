@@ -6,6 +6,7 @@ import { DeleteMessageUseCase } from '../../application/usecases/delete-message.
 import { EditMessageUseCase } from '../../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
+import { RegisterUserUseCase } from '../../application/usecases/register-user.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
@@ -22,6 +23,24 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
 
   const program = new Command();
   program.version('1.0.0').description('Crafty social network');
+
+  program
+    .command('register')
+    .argument('<user>', 'the name of the new user')
+    .action(async (user: string) => {
+      try {
+        const result = await crafty.get(RegisterUserUseCase).handle({ name: user });
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+          return;
+        }
+        console.log(`✅ ${user} est inscrit`);
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
 
   program
     .command('post')
@@ -94,7 +113,11 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
     .argument('<user>', 'the user to view the timeline of')
     .action(async (user: string) => {
       try {
-        await crafty.get(ViewTimelineUseCase).handle({ user }, timelinePresenter);
+        const result = await crafty.get(ViewTimelineUseCase).handle({ user }, timelinePresenter);
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+        }
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;
@@ -126,7 +149,12 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
     .argument('<user-to-unfollow>', 'the user to unfollow')
     .action(async (user: string, userToUnfollow: string) => {
       try {
-        await crafty.get(UnfollowUserUseCase).handle({ user, userToUnfollow });
+        const result = await crafty.get(UnfollowUserUseCase).handle({ user, userToUnfollow });
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+          return;
+        }
         console.log(`✅ ${user} ne suit plus ${userToUnfollow}`);
       } catch (error) {
         console.error('❌', error);
@@ -139,7 +167,11 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
     .argument('<user>', 'the user to view the wall of')
     .action(async (user: string) => {
       try {
-        await crafty.get(ViewWallUseCase).handle({ user }, timelinePresenter);
+        const result = await crafty.get(ViewWallUseCase).handle({ user }, timelinePresenter);
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+        }
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;

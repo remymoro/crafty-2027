@@ -28,6 +28,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await database.clear();
+  await database.givenUsers('Alice', 'Bob');
   // On garde ce que le terminal aurait affiché.
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -48,6 +49,28 @@ afterAll(async () => {
 const run = (...args: string[]) => createProgram(crafty).parseAsync(args, { from: 'user' });
 
 describe('Terminal (de bout en bout)', () => {
+  test('register then post', async () => {
+    await run('register', 'Charlie');
+    await run('post', 'Charlie', 'Hello');
+
+    expect(await database.prisma.message.findMany()).toMatchObject([{ authorId: 'Charlie' }]);
+  });
+
+  test.each([
+    ['register', 'alice'],
+    ['post', 'Zorro', 'Hello'],
+    ['view', 'Zorro'],
+    ['follow', 'Alice', 'Zorro'],
+    ['unfollow', 'Alice', 'Zorro'],
+    ['wall', 'Zorro'],
+  ])('%s is refused for %s', async (...args) => {
+    await run(...args);
+
+    expect(console.error).toHaveBeenCalledOnce();
+    expect(console.table).not.toHaveBeenCalled();
+    expect(process.exitCode).toBe(1);
+  });
+
   test('post saves the message', async () => {
     await run('post', 'Alice', 'Hello');
 

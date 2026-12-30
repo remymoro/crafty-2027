@@ -1,3 +1,4 @@
+import { UserNotFoundError } from '../application/user-not-found.error.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';
 
@@ -36,4 +37,27 @@ test('Alice sees her messages from newest to oldest', async () => {
     { author: 'Alice', text: 'How are you all?', publicationTime: '1 minute ago' },
     { author: 'Alice', text: 'My first message', publicationTime: '3 minutes ago' },
   ]);
+});
+
+test('"alice" shows the messages of Alice', async () => {
+  const fixture = createMessagingFixture();
+  const now = new Date('2023-02-07T16:30:00.000Z');
+  fixture.givenTheFollowingMessagesExist([
+    messageBuilder().authoredBy('Alice').withText('Hello').publishedAt(now).build(),
+  ]);
+  fixture.givenNowIs(now);
+
+  await fixture.whenUserSeesTheTimelineOf('alice');
+
+  fixture.thenUserShouldSee([
+    { author: 'Alice', text: 'Hello', publicationTime: 'less than a minute ago' },
+  ]);
+});
+
+test('The timeline of an unregistered user cannot be seen', async () => {
+  const fixture = createMessagingFixture();
+
+  await fixture.whenUserSeesTheTimelineOf('Zorro');
+
+  fixture.thenErrorShouldBe(UserNotFoundError);
 });

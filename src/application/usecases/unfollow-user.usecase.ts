@@ -1,4 +1,8 @@
 import type { FolloweeRepository } from '../followee.repository.js';
+import { Err, Ok } from '../result.js';
+import type { Result } from '../result.js';
+import { UserNotFoundError } from '../user-not-found.error.js';
+import type { UserRepository } from '../user.repository.js';
 
 export type UnfollowUserCommand = {
   user: string;
@@ -6,13 +10,23 @@ export type UnfollowUserCommand = {
 };
 
 export class UnfollowUserUseCase {
-  constructor(private readonly followeeRepository: FolloweeRepository) {}
+  constructor(
+    private readonly followeeRepository: FolloweeRepository,
+    private readonly userRepository: UserRepository,
+  ) {}
 
-  // Pas de Result : si on ne suivait pas cette personne, il n'y a rien à refuser.
-  async handle(command: UnfollowUserCommand): Promise<void> {
+  async handle(command: UnfollowUserCommand): Promise<Result<void, UserNotFoundError>> {
+    const user = await this.userRepository.getByName(command.user);
+    const userToUnfollow = await this.userRepository.getByName(command.userToUnfollow);
+    if (!user || !userToUnfollow) {
+      return Err.of(new UserNotFoundError());
+    }
+
+    // Si on ne suivait pas cette personne, rien ne change : ce n'est pas une erreur.
     await this.followeeRepository.deleteFollowee({
-      user: command.user,
-      followee: command.userToUnfollow,
+      user: user.name,
+      followee: userToUnfollow.name,
     });
+    return Ok.of(undefined);
   }
 }

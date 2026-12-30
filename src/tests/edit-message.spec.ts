@@ -59,6 +59,18 @@ describe('Feature: Editing a message', () => {
   });
 
   describe('Rule: Only the author can edit a message', () => {
+    test('"alice" is Alice, she can edit', async () => {
+      fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
+
+      await fixture.whenUserEditsMessage({
+        user: 'alice',
+        messageId: 'message-id',
+        text: 'Edited',
+      });
+
+      await fixture.thenMessageShouldBe(originalMessage.withText('Edited').build());
+    });
+
     test("Bob cannot edit Alice's message", async () => {
       fixture.givenTheFollowingMessagesExist([originalMessage.build()]);
 

@@ -27,6 +27,7 @@ npm run db:migrate   # crée les tables
 ## Dans le terminal
 
 ```bash
+npm run crafty -- register Alice   # d'abord s'inscrire
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
@@ -42,6 +43,7 @@ npm run crafty -- delete Alice <id-du-message>
 
 | Requête | Données |
 |---|---|
+| `POST /register` | `{ "user": "Alice" }` |
 | `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
 | `POST /edit` | `{ "user": "Alice", "messageId": "...", "message": "Nouveau texte" }` |
 | `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
@@ -50,7 +52,7 @@ npm run crafty -- delete Alice <id-du-message>
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 
-Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message n'existe pas.
+Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message ou le compte n'existe pas, `409` si le nom est déjà pris.
 
 ## Vérifier
 
@@ -67,7 +69,7 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 | Dossier | Rôle |
 |---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline` |
+| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `User` |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |

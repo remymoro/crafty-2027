@@ -3,6 +3,8 @@ import type { DateProvider } from '../date-provider.js';
 import type { MessageRepository } from '../message.repository.js';
 import { Err, Ok } from '../result.js';
 import type { Result } from '../result.js';
+import { UserNotFoundError } from '../user-not-found.error.js';
+import type { UserRepository } from '../user.repository.js';
 
 export type PostMessageCommand = {
   id: string;
@@ -13,17 +15,23 @@ export type PostMessageCommand = {
 export class PostMessageUseCase {
   constructor(
     private readonly messageRepository: MessageRepository,
+    private readonly userRepository: UserRepository,
     private readonly dateProvider: DateProvider,
   ) {}
 
   async handle(
     command: PostMessageCommand,
-  ): Promise<Result<void, EmptyMessageError | MessageTooLongError>> {
+  ): Promise<Result<void, UserNotFoundError | EmptyMessageError | MessageTooLongError>> {
+    const author = await this.userRepository.getByName(command.author);
+    if (!author) {
+      return Err.of(new UserNotFoundError());
+    }
+
     let message: Message;
     try {
       message = Message.fromData({
         id: command.id,
-        author: command.author,
+        author: author.name,
         text: command.text,
         publishedAt: this.dateProvider.getNow(),
       });

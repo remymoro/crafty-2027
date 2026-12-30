@@ -1,3 +1,5 @@
+import { userKey } from './user.js';
+
 export class MessageTooLongError extends Error {}
 export class EmptyMessageError extends Error {}
 export class NotMessageAuthorError extends Error {}
@@ -34,7 +36,7 @@ export class Message {
 
   // Règle : seul l'auteur peut modifier ou supprimer son message.
   checkAuthor(user: string): void {
-    if (user !== this._author) {
+    if (userKey(user) !== userKey(this._author)) {
       throw new NotMessageAuthorError();
     }
   }
