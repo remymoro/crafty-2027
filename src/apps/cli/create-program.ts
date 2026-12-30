@@ -106,7 +106,12 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
     .argument('<user-to-follow>', 'the user to follow')
     .action(async (user: string, userToFollow: string) => {
       try {
-        await crafty.get(FollowUserUseCase).handle({ user, userToFollow });
+        const result = await crafty.get(FollowUserUseCase).handle({ user, userToFollow });
+        if (result.isErr()) {
+          console.error('❌', errorText(result.error));
+          process.exitCode = 1;
+          return;
+        }
         console.log(`✅ ${user} suit maintenant ${userToFollow}`);
       } catch (error) {
         console.error('❌', error);

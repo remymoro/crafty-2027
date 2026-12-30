@@ -7,6 +7,7 @@ type UserFollowees = { user: string; followees: string[] };
 export const createFollowingFixture = () => {
   const followeeRepository = new InMemoryFolloweeRepository();
   const followUserUseCase = new FollowUserUseCase(followeeRepository);
+  let error: Error | undefined;
 
   return {
     followeeRepository,
@@ -14,7 +15,13 @@ export const createFollowingFixture = () => {
       followeeRepository.givenExistingFollowees(followees.map((followee) => ({ user, followee })));
     },
     async whenUserFollows(command: FollowUserCommand) {
-      await followUserUseCase.handle(command);
+      const result = await followUserUseCase.handle(command);
+      if (result.isErr()) {
+        error = result.error;
+      }
+    },
+    thenErrorShouldBe(expectedError: new () => Error) {
+      expect(error).toBeInstanceOf(expectedError);
     },
     async thenUserFolloweesAre({ user, followees }: UserFollowees) {
       expect(await followeeRepository.getFolloweesOf(user)).toEqual(followees);

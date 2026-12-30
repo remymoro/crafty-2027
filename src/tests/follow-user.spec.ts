@@ -1,3 +1,4 @@
+import { CannotFollowYourselfError } from '../application/usecases/follow-user.usecase.js';
 import { createFollowingFixture } from './following.fixture.js';
 
 describe('Feature: Following a user', () => {
@@ -16,5 +17,15 @@ describe('Feature: Following a user', () => {
     await fixture.whenUserFollows({ user: 'Alice', userToFollow: 'Bob' });
 
     await fixture.thenUserFolloweesAre({ user: 'Alice', followees: ['Bob'] });
+  });
+
+  test('Alice cannot follow herself', async () => {
+    const fixture = createFollowingFixture();
+    fixture.givenUserFollowees({ user: 'Alice', followees: ['Charlie'] });
+
+    await fixture.whenUserFollows({ user: 'Alice', userToFollow: 'Alice' });
+
+    fixture.thenErrorShouldBe(CannotFollowYourselfError);
+    await fixture.thenUserFolloweesAre({ user: 'Alice', followees: ['Charlie'] });
   });
 });
