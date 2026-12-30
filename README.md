@@ -44,4 +44,4 @@ Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 43** terminées.
+Un commit par leçon. Leçons **28 à 45** terminées.
