@@ -23,11 +23,12 @@ Les messages sont enregistrés dans `message.json`, dans le dossier courant.
 ## Vérifier
 
 ```bash
-npm test            # les tests
-npm run typecheck   # les types
+npm test                # les tests
+npm run typecheck       # les types
+npm run test:coverage   # la couverture de tests
 ```
 
-La CI lance ces deux vérifications à chaque push sur `main` et sur chaque pull request.
+La CI vérifie les types et lance les tests à chaque push sur `main` et sur chaque pull request.
 
 ## Organisation
 
