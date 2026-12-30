@@ -45,6 +45,8 @@ npm run crafty -- edit <id-du-message> "Nouveau texte"
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 
+Réponses : `400` si le message est vide ou trop long, `404` si le message à modifier n'existe pas.
+
 ## Vérifier
 
 ```bash
@@ -70,4 +72,4 @@ Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` �
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 51** terminées.
+Un commit par leçon. Leçons **28 à 52** terminées.

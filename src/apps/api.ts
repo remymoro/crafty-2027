@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import Fastify from 'fastify';
 import type { FastifyReply } from 'fastify';
+import { MessageNotFoundError } from '../application/usecases/edit-message.usecase.js';
 import type { TimelinePresenter } from '../application/timeline.presenter.js';
 import type { Timeline } from '../domain/timeline.js';
 import { createCrafty } from './create-crafty.js';
+import { errorText } from './error-text.js';
 
 // Pour l'API : du JSON brut. Le client choisira comment afficher la date.
 class ApiTimelinePresenter implements TimelinePresenter {
@@ -13,6 +15,12 @@ class ApiTimelinePresenter implements TimelinePresenter {
     this.reply.status(200).send(timeline.data);
   }
 }
+
+// Une erreur attendue : la requête est fausse, le serveur va bien.
+const sendExpectedError = (reply: FastifyReply, error: Error) => {
+  const statusCode = error instanceof MessageNotFoundError ? 404 : 400;
+  return reply.status(statusCode).send({ statusCode, message: errorText(error) });
+};
 
 const crafty = createCrafty();
 const api = Fastify({ logger: true });
@@ -29,7 +37,10 @@ api.post<{ Body: { user: string; message: string } }>(
   { schema: { body: required('user', 'message') } },
   async (request, reply) => {
     const { user, message } = request.body;
-    await crafty.postMessage.handle({ id: randomUUID(), author: user, text: message });
+    const result = await crafty.postMessage.handle({ id: randomUUID(), author: user, text: message });
+    if (result.isErr()) {
+      return sendExpectedError(reply, result.error);
+    }
     return reply.status(201).send();
   },
 );
@@ -39,7 +50,10 @@ api.post<{ Body: { messageId: string; message: string } }>(
   { schema: { body: required('messageId', 'message') } },
   async (request, reply) => {
     const { messageId, message } = request.body;
-    await crafty.editMessage.handle({ messageId, text: message });
+    const result = await crafty.editMessage.handle({ messageId, text: message });
+    if (result.isErr()) {
+      return sendExpectedError(reply, result.error);
+    }
     return reply.status(200).send();
   },
 );

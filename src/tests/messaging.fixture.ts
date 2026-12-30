@@ -36,20 +36,18 @@ export const createMessagingFixture = () => {
       dateProvider.now = now;
     },
     async whenUserPostsMessage(command: PostMessageCommand) {
-      try {
-        await postMessageUseCase.handle(command);
-      } catch (caught) {
-        error = caught as Error;
+      const result = await postMessageUseCase.handle(command);
+      if (result.isErr()) {
+        error = result.error;
       }
     },
     async whenUserSeesTheTimelineOf(user: string) {
       await viewTimelineUseCase.handle({ user }, timelinePresenter);
     },
     async whenUserEditsMessage(command: EditMessageCommand) {
-      try {
-        await editMessageUseCase.handle(command);
-      } catch (caught) {
-        error = caught as Error;
+      const result = await editMessageUseCase.handle(command);
+      if (result.isErr()) {
+        error = result.error;
       }
     },
     async thenMessageShouldBe(expectedMessage: Message) {

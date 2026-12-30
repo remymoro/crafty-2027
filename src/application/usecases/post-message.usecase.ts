@@ -1,6 +1,8 @@
-import { Message } from '../../domain/message.js';
+import { EmptyMessageError, Message, MessageTooLongError } from '../../domain/message.js';
 import type { DateProvider } from '../date-provider.js';
 import type { MessageRepository } from '../message.repository.js';
+import { Err, Ok } from '../result.js';
+import type { Result } from '../result.js';
 
 export type PostMessageCommand = {
   id: string;
@@ -14,14 +16,26 @@ export class PostMessageUseCase {
     private readonly dateProvider: DateProvider,
   ) {}
 
-  async handle(command: PostMessageCommand): Promise<void> {
-    await this.messageRepository.save(
-      Message.fromData({
+  async handle(
+    command: PostMessageCommand,
+  ): Promise<Result<void, EmptyMessageError | MessageTooLongError>> {
+    let message: Message;
+    try {
+      message = Message.fromData({
         id: command.id,
         author: command.author,
         text: command.text,
         publishedAt: this.dateProvider.getNow(),
-      }),
-    );
+      });
+    } catch (error) {
+      if (error instanceof EmptyMessageError || error instanceof MessageTooLongError) {
+        return Err.of(error);
+      }
+      throw error;
+    }
+
+    // Une panne de la base reste une exception : ce n'est pas une erreur attendue.
+    await this.messageRepository.save(message);
+    return Ok.of(undefined);
   }
 }

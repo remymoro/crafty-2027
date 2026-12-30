@@ -1,0 +1,16 @@
+import { MessageNotFoundError } from '../application/usecases/edit-message.usecase.js';
+import { EmptyMessageError, MessageTooLongError } from '../domain/message.js';
+
+// Le texte montré à l'utilisateur. Le domaine donne l'erreur, apps choisit les mots.
+export function errorText(error: Error): string {
+  if (error instanceof EmptyMessageError) {
+    return 'Le message est vide';
+  }
+  if (error instanceof MessageTooLongError) {
+    return 'Le message dépasse 280 caractères';
+  }
+  if (error instanceof MessageNotFoundError) {
+    return "Ce message n'existe pas";
+  }
+  return 'Action refusée';
+}
