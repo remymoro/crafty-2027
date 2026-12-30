@@ -16,10 +16,11 @@
     "test:watch": "vitest --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "typecheck": "tsc",
-    "crafty": "tsx src/apps/cli.ts",
+    "crafty": "tsx src/apps/cli/main.ts",
     "start:api": "tsx src/apps/api/main.ts"
   },
   "devDependencies": {
+    "@nestjs/testing": "^12.8.0",
     "@testcontainers/postgresql": "^12.2.4",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",

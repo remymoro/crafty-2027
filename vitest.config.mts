@@ -15,15 +15,15 @@ export default defineConfig({
           name: 'unit',
           globals: true,
           include: ['src/**/*.spec.ts'],
-          exclude: ['src/**/*.db.spec.ts'],
+          exclude: ['src/**/*.db.spec.ts', 'src/**/*.e2e.spec.ts'],
         },
       },
       {
-        // Une vraie base dans Docker : plus lents à démarrer.
+        // Une vraie base dans Docker : intégration (db) et bout en bout (e2e).
         test: {
           name: 'db',
           globals: true,
-          include: ['src/**/*.db.spec.ts'],
+          include: ['src/**/*.db.spec.ts', 'src/**/*.e2e.spec.ts'],
           hookTimeout: 120_000,
         },
       },

@@ -1,3 +1,4 @@
+import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
 import { EmptyMessageError, MessageTooLongError } from '../domain/message.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';
@@ -83,6 +84,21 @@ describe('Feature: Posting a message', () => {
       });
 
       fixture.thenErrorShouldBe(EmptyMessageError);
+    });
+  });
+
+  describe('Rule: A technical failure is not an expected error', () => {
+    test('The failure is thrown, not hidden in a Result', async () => {
+      const brokenClock = {
+        getNow(): Date {
+          throw new Error('Clock failure');
+        },
+      };
+      const useCase = new PostMessageUseCase(fixture.messageRepository, brokenClock);
+
+      const posting = useCase.handle({ id: 'message-id', text: 'Hello', author: 'Alice' });
+
+      await expect(posting).rejects.toThrow('Clock failure');
     });
   });
 });

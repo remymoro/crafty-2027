@@ -1,0 +1,115 @@
+import 'reflect-metadata';
+import { FastifyAdapter } from '@nestjs/platform-fastify';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { Test } from '@nestjs/testing';
+import { PrismaClient } from '../../infra/prisma/generated/client.js';
+import { StubDateProvider } from '../../infra/stub-date-provider.js';
+import { startTestDatabase } from '../../infra/tests/test-database.js';
+import type { TestDatabase } from '../../infra/tests/test-database.js';
+import { ApiModule } from '../api/api.module.js';
+import { DATE_PROVIDER } from '../crafty.module.js';
+
+const now = new Date('2023-02-14T19:00:00.000Z');
+
+let database: TestDatabase;
+let app: NestFastifyApplication;
+
+beforeAll(async () => {
+  database = await startTestDatabase();
+  const dateProvider = new StubDateProvider();
+  dateProvider.now = now;
+
+  // La vraie application. On remplace seulement la base et l'heure.
+  const testingModule = await Test.createTestingModule({ imports: [ApiModule] })
+    .overrideProvider(PrismaClient)
+    .useValue(database.prisma)
+    .overrideProvider(DATE_PROVIDER)
+    .useValue(dateProvider)
+    .compile();
+  app = testingModule.createNestApplication<NestFastifyApplication>(new FastifyAdapter(), {
+    logger: false,
+  });
+  await app.init();
+});
+
+beforeEach(() => database.clear());
+
+afterAll(async () => {
+  await app?.close();
+  await database?.stop();
+});
+
+const post = (url: string, payload: object) => app.inject({ method: 'POST', url, payload });
+const get = (url: string) => app.inject({ method: 'GET', url });
+
+const givenMessage = (id: string, authorId: string, text: string) =>
+  database.prisma.message.create({
+    data: {
+      id,
+      text,
+      publishedAt: now,
+      author: { connectOrCreate: { where: { name: authorId }, create: { name: authorId } } },
+    },
+  });
+
+describe('API (de bout en bout)', () => {
+  test('POST /post saves the message', async () => {
+    const response = await post('/post', { user: 'Alice', message: 'Hello' });
+
+    expect(response.statusCode).toBe(201);
+    expect(await database.prisma.message.findMany()).toEqual([
+      { id: expect.any(String), authorId: 'Alice', text: 'Hello', publishedAt: now },
+    ]);
+  });
+
+  test('POST /post answers 400 to an empty message and saves nothing', async () => {
+    const response = await post('/post', { user: 'Alice', message: '' });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ message: 'Le message est vide' });
+    expect(await database.prisma.message.count()).toBe(0);
+  });
+
+  test('POST /post answers 400 when a field is missing', async () => {
+    const response = await post('/post', { user: 'Alice' });
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  test('POST /edit changes the text', async () => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const response = await post('/edit', { messageId: 'm1', message: 'Edited' });
+
+    expect(response.statusCode).toBe(200);
+    expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm1', text: 'Edited' }]);
+  });
+
+  test('POST /edit answers 404 when the message does not exist', async () => {
+    const response = await post('/edit', { messageId: 'unknown', message: 'Edited' });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  test('GET /view returns the messages as raw JSON', async () => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const response = await get('/view?user=Alice');
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual([
+      { id: 'm1', author: 'Alice', text: 'Hello', publishedAt: now.toISOString() },
+    ]);
+  });
+
+  test('POST /follow then GET /wall shows the messages of the followee', async () => {
+    await givenMessage('m1', 'Bob', 'Hi, it is Bob');
+
+    const followResponse = await post('/follow', { user: 'Alice', followee: 'Bob' });
+    const wallResponse = await get('/wall?user=Alice');
+
+    expect(followResponse.statusCode).toBe(201);
+    expect(wallResponse.statusCode).toBe(200);
+    expect(wallResponse.json()).toMatchObject([{ id: 'm1', author: 'Bob' }]);
+  });
+});

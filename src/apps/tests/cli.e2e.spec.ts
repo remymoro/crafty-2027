@@ -1,0 +1,96 @@
+import 'reflect-metadata';
+import { Test } from '@nestjs/testing';
+import type { TestingModule } from '@nestjs/testing';
+import { PrismaClient } from '../../infra/prisma/generated/client.js';
+import { StubDateProvider } from '../../infra/stub-date-provider.js';
+import { startTestDatabase } from '../../infra/tests/test-database.js';
+import type { TestDatabase } from '../../infra/tests/test-database.js';
+import { createProgram } from '../cli/create-program.js';
+import { CraftyModule, DATE_PROVIDER } from '../crafty.module.js';
+
+const now = new Date('2023-02-14T19:00:00.000Z');
+
+let database: TestDatabase;
+let crafty: TestingModule;
+
+beforeAll(async () => {
+  database = await startTestDatabase();
+  const dateProvider = new StubDateProvider();
+  dateProvider.now = now;
+
+  crafty = await Test.createTestingModule({ imports: [CraftyModule] })
+    .overrideProvider(PrismaClient)
+    .useValue(database.prisma)
+    .overrideProvider(DATE_PROVIDER)
+    .useValue(dateProvider)
+    .compile();
+});
+
+beforeEach(async () => {
+  await database.clear();
+  // On garde ce que le terminal aurait affiché.
+  vi.spyOn(console, 'log').mockImplementation(() => {});
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'table').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  // Sinon, une commande refusée exprès ferait échouer tous les tests.
+  process.exitCode = undefined;
+});
+
+afterAll(async () => {
+  await crafty?.close();
+  await database?.stop();
+});
+
+const run = (...args: string[]) => createProgram(crafty).parseAsync(args, { from: 'user' });
+
+describe('Terminal (de bout en bout)', () => {
+  test('post saves the message', async () => {
+    await run('post', 'Alice', 'Hello');
+
+    expect(await database.prisma.message.findMany()).toEqual([
+      { id: expect.any(String), authorId: 'Alice', text: 'Hello', publishedAt: now },
+    ]);
+  });
+
+  test('post refuses an empty message', async () => {
+    await run('post', 'Alice', '');
+
+    expect(console.error).toHaveBeenCalledWith('❌', 'Le message est vide');
+    expect(process.exitCode).toBe(1);
+    expect(await database.prisma.message.count()).toBe(0);
+  });
+
+  test('edit changes the text', async () => {
+    await run('post', 'Alice', 'Hello');
+    const { id } = await database.prisma.message.findFirstOrThrow();
+
+    await run('edit', id, 'Edited');
+
+    expect(await database.prisma.message.findMany()).toMatchObject([{ id, text: 'Edited' }]);
+  });
+
+  test('view shows the elapsed time', async () => {
+    await run('post', 'Alice', 'Hello');
+
+    await run('view', 'Alice');
+
+    expect(console.table).toHaveBeenCalledWith([
+      { author: 'Alice', text: 'Hello', publicationTime: 'less than a minute ago' },
+    ]);
+  });
+
+  test('follow then wall shows the messages of the followee', async () => {
+    await run('post', 'Bob', 'Hi, it is Bob');
+
+    await run('follow', 'Alice', 'Bob');
+    await run('wall', 'Alice');
+
+    expect(console.table).toHaveBeenCalledWith([
+      { author: 'Bob', text: 'Hi, it is Bob', publicationTime: 'less than a minute ago' },
+    ]);
+  });
+});
