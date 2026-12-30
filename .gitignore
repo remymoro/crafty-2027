@@ -4,5 +4,6 @@ dist
 message.json
 followees.json
 .env
-src/infra/prisma/generated
+libs/infra/src/prisma/generated
+.nx
 coverage

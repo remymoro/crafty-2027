@@ -3,6 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "libs/*",
+    "tests"
+  ],
   "engines": {
     "node": "^22.13.0 || >=24.0.0"
   },
@@ -17,8 +22,8 @@
     "test:watch": "vitest --project unit",
     "test:coverage": "vitest run --project unit --coverage",
     "typecheck": "tsc",
-    "crafty": "tsx src/apps/cli/main.ts",
-    "start:api": "tsx src/apps/api/main.ts"
+    "crafty": "tsx apps/cli/src/main.ts",
+    "start:api": "tsx apps/api/src/main.ts"
   },
   "devDependencies": {
     "@nestjs/testing": "^12.8.0",
@@ -26,6 +31,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "~5.1.2",
+    "nx": "^24.2.1",
     "prisma": "^7.10.1",
     "tsx": "^4.23.18",
     "typescript": "~6.0.3",

@@ -5,6 +5,7 @@
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![Nx 24](https://img.shields.io/badge/Nx-24-143055?logo=nx&logoColor=white)
 ![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 
 Un mini réseau social, dans le terminal et avec une API, pour apprendre l'**architecture hexagonale** et le **TDD**.
@@ -80,15 +81,24 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 ## Organisation
 
-| Dossier | Rôle |
-|---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `Conversation`, `User`, `Password`, `Session` |
-| `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
-| `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
-| `src/tests` | les tests, la fixture et le builder |
-| `src/apps` | les points d'entrée : le terminal (`cli/`) et l'API NestJS (`api/`), assemblés par `crafty.module.ts` |
+Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https://nx.dev).
 
-Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` → `domain`.
+| Projet | Rôle |
+|---|---|
+| `libs/core` | `domain` : les règles métier (`Message`, `Timeline`, `Conversation`, `User`, `Password`, `Session`) ; `application` : les cas d'usage et les ports |
+| `libs/infra` | les outils concrets : Prisma, fichier, mémoire, horloge, jetons (adapters) |
+| `libs/shared` | ce que le terminal et l'API partagent : `crafty.module.ts`, les textes d'erreur, l'affichage de la timeline |
+| `apps/api` | l'API NestJS |
+| `apps/cli` | le terminal |
+| `tests` | les tests des cas d'usage, avec leurs fixtures |
+
+Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet.
+
+```bash
+npx nx graph              # voir les projets et leurs liens
+npx nx run-many -t test   # les tests rapides, projet par projet, avec un cache
+npx nx affected -t test   # seulement ceux que la branche peut avoir touchés
+```
 
 ## Avancement
 
