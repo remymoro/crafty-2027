@@ -1,4 +1,4 @@
-import { Password, PasswordTooLongError, PasswordTooShortError } from '@crafty/core/domain/authentication/password.js';
+import { Password, PasswordTooLongError, PasswordTooShortError } from './password.js';
 
 test.each(['a'.repeat(15), 'a'.repeat(256), 'une phrase facile à retenir', '🔒'.repeat(15)])(
   'A password of 15 to 256 characters is accepted, without other rules',

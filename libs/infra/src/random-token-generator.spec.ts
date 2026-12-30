@@ -1,4 +1,4 @@
-import { RandomTokenGenerator } from '@crafty/infra/random-token-generator.js';
+import { RandomTokenGenerator } from './random-token-generator.js';
 
 test('Tokens are long, different, and safe in a header', () => {
   const generator = new RandomTokenGenerator();

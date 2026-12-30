@@ -75,7 +75,7 @@ npx nx graph --affected
 
 ### La tâche
 
-Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, cinq projets ont une tâche `test` : `infra`, `api`, `cli`, `web` et `tests`.
+Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, les sept projets ont une tâche `test`.
 
 ```bash
 npx nx test @crafty/cli    # un seul projet
@@ -314,6 +314,17 @@ Chaque thème garde ensemble ses cas d'usage, ses ports et ses erreurs. Il n'y a
 L'inscription est dans `authentication`, car elle demande un mot de passe. Dans `users`, elle créerait une boucle. `npm run lint` vérifie ce tableau.
 
 `web` peut seulement utiliser les paquets Angular et `rxjs`.
+
+### Où ranger un test
+
+| Le test vérifie… | Place |
+|---|---|
+| une seule classe ou fonction | à côté du fichier, par exemple `password.spec.ts` |
+| un cas d'usage, avec sa fixture | `tests/src/<thème>/` |
+| la lecture ou l'écriture dans un fichier ou une base | `libs/infra/src/tests/` |
+| toute l'API ou tout le terminal | `apps/<projet>/src/tests/` |
+
+Les tests des cas d'usage ne sont pas dans `core` : ils utilisent les faux dépôts d'`infra`, et `core` ne peut pas importer `infra`.
 
 ## 6. Ce que l'on va faire
 

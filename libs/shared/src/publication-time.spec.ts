@@ -1,4 +1,4 @@
-import { publicationTime } from '@crafty/shared/publication-time.js';
+import { publicationTime } from './publication-time.js';
 
 describe('publicationTime', () => {
   test('returns "less than a minute ago" under one minute', () => {
