@@ -4,6 +4,7 @@
 [![Couverture](https://codecov.io/gh/remymoro/crafty-2027/graph/badge.svg)](https://codecov.io/gh/remymoro/crafty-2027)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
 ![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 
 Un mini réseau social, dans le terminal et avec une API, pour apprendre l'**architecture hexagonale** et le **TDD**.
@@ -66,10 +67,10 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |
-| `src/apps` | les points d'entrée : le terminal (`cli.ts`) et l'API (`api.ts`), chacun avec son presenter |
+| `src/apps` | les points d'entrée : le terminal (`cli.ts`) et l'API NestJS (`api/`), assemblés par `crafty.module.ts` |
 
 Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` → `domain`.
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 52** terminées.
+Un commit par leçon. Leçons **28 à 53** terminées.

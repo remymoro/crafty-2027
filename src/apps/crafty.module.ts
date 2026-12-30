@@ -1,0 +1,98 @@
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
+import { Inject, Module } from '@nestjs/common';
+import type { OnApplicationShutdown } from '@nestjs/common';
+import type { DateProvider } from '../application/date-provider.js';
+import type { FolloweeRepository } from '../application/followee.repository.js';
+import type { MessageRepository } from '../application/message.repository.js';
+import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
+import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
+import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
+import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
+import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
+import { createPrismaClient } from '../infra/prisma/create-prisma-client.js';
+import { PrismaFolloweeRepository } from '../infra/prisma/followee.prisma.repository.js';
+import { PrismaClient } from '../infra/prisma/generated/client.js';
+import { PrismaMessageRepository } from '../infra/prisma/message.prisma.repository.js';
+import { RealDateProvider } from '../infra/real-date-provider.js';
+
+// Une interface disparaît à l'exécution : NestJS a besoin d'un nom pour retrouver chaque port.
+export const MESSAGE_REPOSITORY = Symbol('MessageRepository');
+export const FOLLOWEE_REPOSITORY = Symbol('FolloweeRepository');
+export const DATE_PROVIDER = Symbol('DateProvider');
+
+const databaseUrl = (): string => {
+  if (existsSync('.env')) {
+    loadEnvFile();
+  }
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error('DATABASE_URL est absente : copie .env.example dans un fichier .env');
+  }
+  return url;
+};
+
+// Assemble les cas d'usage avec les vrais outils. Le terminal et l'API s'en servent tous les deux.
+// Seul ce fichier relie NestJS au cœur : domain et application ne connaissent pas NestJS.
+@Module({
+  providers: [
+    // Les outils derrière les ports
+    { provide: PrismaClient, useFactory: () => createPrismaClient(databaseUrl()) },
+    {
+      provide: MESSAGE_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaMessageRepository(prisma),
+      inject: [PrismaClient],
+    },
+    {
+      provide: FOLLOWEE_REPOSITORY,
+      useFactory: (prisma: PrismaClient) => new PrismaFolloweeRepository(prisma),
+      inject: [PrismaClient],
+    },
+    { provide: DATE_PROVIDER, useClass: RealDateProvider },
+
+    // Les cas d'usage
+    {
+      provide: PostMessageUseCase,
+      useFactory: (messages: MessageRepository, dates: DateProvider) =>
+        new PostMessageUseCase(messages, dates),
+      inject: [MESSAGE_REPOSITORY, DATE_PROVIDER],
+    },
+    {
+      provide: EditMessageUseCase,
+      useFactory: (messages: MessageRepository) => new EditMessageUseCase(messages),
+      inject: [MESSAGE_REPOSITORY],
+    },
+    {
+      provide: FollowUserUseCase,
+      useFactory: (followees: FolloweeRepository) => new FollowUserUseCase(followees),
+      inject: [FOLLOWEE_REPOSITORY],
+    },
+    {
+      provide: ViewTimelineUseCase,
+      useFactory: (messages: MessageRepository) => new ViewTimelineUseCase(messages),
+      inject: [MESSAGE_REPOSITORY],
+    },
+    {
+      provide: ViewWallUseCase,
+      useFactory: (messages: MessageRepository, followees: FolloweeRepository) =>
+        new ViewWallUseCase(messages, followees),
+      inject: [MESSAGE_REPOSITORY, FOLLOWEE_REPOSITORY],
+    },
+  ],
+  exports: [
+    PostMessageUseCase,
+    EditMessageUseCase,
+    FollowUserUseCase,
+    ViewTimelineUseCase,
+    ViewWallUseCase,
+    DATE_PROVIDER,
+  ],
+})
+export class CraftyModule implements OnApplicationShutdown {
+  constructor(@Inject(PrismaClient) private readonly prisma: PrismaClient) {}
+
+  // Après la dernière requête : fermer la base.
+  async onApplicationShutdown(): Promise<void> {
+    await this.prisma.$disconnect();
+  }
+}
