@@ -52,7 +52,7 @@ Réponses : `400` si le message est vide ou trop long, `404` si le message à mo
 
 ```bash
 npm test                # les tests
-npm run test:db         # les tests avec une vraie base (Docker doit être lancé)
+npm run test:db         # intégration et bout en bout, avec une vraie base (Docker doit être lancé)
 npm run typecheck       # les types
 npm run test:coverage   # la couverture de tests
 ```
@@ -67,10 +67,10 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |
-| `src/apps` | les points d'entrée : le terminal (`cli.ts`) et l'API NestJS (`api/`), assemblés par `crafty.module.ts` |
+| `src/apps` | les points d'entrée : le terminal (`cli/`) et l'API NestJS (`api/`), assemblés par `crafty.module.ts` |
 
 Les dépendances vont vers l'intérieur : `apps` → `infra` → `application` → `domain`.
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 53** terminées.
+Un commit par leçon. Leçons **28 à 54** terminées.
