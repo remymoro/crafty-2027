@@ -37,6 +37,14 @@ describe('FileSystemFolloweeRepository', () => {
     expect(await fileContent()).toEqual({ Alice: ['Bob', 'Charlie'], Bob: ['Charlie'] });
   });
 
+  test('deleteFollowee() removes only this followee', async () => {
+    await givenTheFileContains({ Alice: ['Bob', 'Charlie'], Bob: ['Charlie'] });
+
+    await repository.deleteFollowee({ user: 'Alice', followee: 'Charlie' });
+
+    expect(await fileContent()).toEqual({ Alice: ['Bob'], Bob: ['Charlie'] });
+  });
+
   test('getFolloweesOf() returns the followees of this user', async () => {
     await givenTheFileContains({ Alice: ['Bob', 'Charlie'], Bob: ['Charlie'] });
 

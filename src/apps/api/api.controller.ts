@@ -20,6 +20,7 @@ import { DeleteMessageUseCase } from '../../application/usecases/delete-message.
 import { EditMessageUseCase } from '../../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
+import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
 import { NotMessageAuthorError } from '../../domain/message.js';
@@ -51,6 +52,7 @@ export class ApiController {
     @Inject(EditMessageUseCase) private readonly editMessageUseCase: EditMessageUseCase,
     @Inject(DeleteMessageUseCase) private readonly deleteMessageUseCase: DeleteMessageUseCase,
     @Inject(FollowUserUseCase) private readonly followUserUseCase: FollowUserUseCase,
+    @Inject(UnfollowUserUseCase) private readonly unfollowUserUseCase: UnfollowUserUseCase,
     @Inject(ViewTimelineUseCase) private readonly viewTimelineUseCase: ViewTimelineUseCase,
     @Inject(ViewWallUseCase) private readonly viewWallUseCase: ViewWallUseCase,
   ) {}
@@ -102,6 +104,13 @@ export class ApiController {
     if (result.isErr()) {
       throw toHttpException(result.error);
     }
+  }
+
+  @Post('unfollow')
+  @HttpCode(200)
+  @RouteSchema({ body: required('user', 'followee') })
+  async unfollow(@Body() body: { user: string; followee: string }): Promise<void> {
+    await this.unfollowUserUseCase.handle({ user: body.user, userToUnfollow: body.followee });
   }
 
   @Get('view')

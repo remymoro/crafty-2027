@@ -7,6 +7,11 @@ export class InMemoryFolloweeRepository implements FolloweeRepository {
     this.addFollowee(followee);
   }
 
+  async deleteFollowee({ user, followee }: Followee): Promise<void> {
+    const followees = this.followeesByUser.get(user) ?? [];
+    this.followeesByUser.set(user, followees.filter((name) => name !== followee));
+  }
+
   givenExistingFollowees(followees: Followee[]): void {
     followees.forEach((followee) => this.addFollowee(followee));
   }

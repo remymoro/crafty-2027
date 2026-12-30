@@ -16,6 +16,17 @@ export class PrismaFolloweeRepository implements FolloweeRepository {
     ]);
   }
 
+  async deleteFollowee({ user, followee }: Followee): Promise<void> {
+    // update échoue si l'utilisateur n'existe pas : dans ce cas, il ne suit personne.
+    if (!(await this.prisma.user.findUnique({ where: { name: user } }))) {
+      return;
+    }
+    await this.prisma.user.update({
+      where: { name: user },
+      data: { following: { disconnect: { name: followee } } },
+    });
+  }
+
   async getFolloweesOf(user: string): Promise<string[]> {
     const row = await this.prisma.user.findUnique({
       where: { name: user },

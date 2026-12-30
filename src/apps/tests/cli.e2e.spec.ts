@@ -128,6 +128,16 @@ describe('Terminal (de bout en bout)', () => {
     expect(process.exitCode).toBe(1);
   });
 
+  test('unfollow removes the messages from the wall', async () => {
+    await run('post', 'Bob', 'Hi, it is Bob');
+    await run('follow', 'Alice', 'Bob');
+
+    await run('unfollow', 'Alice', 'Bob');
+    await run('wall', 'Alice');
+
+    expect(console.table).toHaveBeenCalledWith([]);
+  });
+
   test('follow then wall shows the messages of the followee', async () => {
     await run('post', 'Bob', 'Hi, it is Bob');
 

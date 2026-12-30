@@ -30,6 +30,7 @@ npm run db:migrate   # crée les tables
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
+npm run crafty -- unfollow Alice Bob
 npm run crafty -- wall Alice
 npm run crafty -- edit Alice <id-du-message> "Nouveau texte"
 npm run crafty -- delete Alice <id-du-message>
@@ -45,6 +46,7 @@ npm run crafty -- delete Alice <id-du-message>
 | `POST /edit` | `{ "user": "Alice", "messageId": "...", "message": "Nouveau texte" }` |
 | `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
 | `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
+| `POST /unfollow` | `{ "user": "Alice", "followee": "Bob" }` |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 

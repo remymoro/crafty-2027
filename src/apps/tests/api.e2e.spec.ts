@@ -140,6 +140,17 @@ describe('API (de bout en bout)', () => {
     expect(await database.prisma.user.count()).toBe(0);
   });
 
+  test('POST /unfollow removes the messages from the wall but keeps them', async () => {
+    await givenMessage('m1', 'Bob', 'Hi, it is Bob');
+    await post('/follow', { user: 'Alice', followee: 'Bob' });
+
+    const response = await post('/unfollow', { user: 'Alice', followee: 'Bob' });
+
+    expect(response.statusCode).toBe(200);
+    expect((await get('/wall?user=Alice')).json()).toEqual([]);
+    expect((await get('/view?user=Bob')).json()).toMatchObject([{ id: 'm1' }]);
+  });
+
   test('POST /follow then GET /wall shows the messages of the followee', async () => {
     await givenMessage('m1', 'Bob', 'Hi, it is Bob');
 

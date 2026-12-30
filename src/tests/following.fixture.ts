@@ -1,5 +1,7 @@
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
 import type { FollowUserCommand } from '../application/usecases/follow-user.usecase.js';
+import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
+import type { UnfollowUserCommand } from '../application/usecases/unfollow-user.usecase.js';
 import { InMemoryFolloweeRepository } from '../infra/followee.inmemory.repository.js';
 
 type UserFollowees = { user: string; followees: string[] };
@@ -7,6 +9,7 @@ type UserFollowees = { user: string; followees: string[] };
 export const createFollowingFixture = () => {
   const followeeRepository = new InMemoryFolloweeRepository();
   const followUserUseCase = new FollowUserUseCase(followeeRepository);
+  const unfollowUserUseCase = new UnfollowUserUseCase(followeeRepository);
   let error: Error | undefined;
 
   return {
@@ -19,6 +22,9 @@ export const createFollowingFixture = () => {
       if (result.isErr()) {
         error = result.error;
       }
+    },
+    async whenUserUnfollows(command: UnfollowUserCommand) {
+      await unfollowUserUseCase.handle(command);
     },
     thenErrorShouldBe(expectedError: new () => Error) {
       expect(error).toBeInstanceOf(expectedError);
