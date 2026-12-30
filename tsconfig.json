@@ -8,5 +8,6 @@
     "skipLibCheck": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["apps", "libs", "tests"]
+  "include": ["apps", "libs", "tests"],
+  "exclude": ["**/node_modules", "apps/web"]
 }

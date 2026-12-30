@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run test:web
+      - run: npm run build:web
       - run: npm run test:coverage
       - name: Afficher la couverture dans le résumé
         run: |

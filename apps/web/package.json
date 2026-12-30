@@ -1,0 +1,17 @@
+{
+  "name": "@crafty/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test"
+  },
+  "nx": {
+    "tags": [
+      "type:web"
+    ]
+  }
+}

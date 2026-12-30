@@ -1,0 +1,27 @@
+<h1>Mon mur</h1>
+
+<ul>
+  @for (message of messages(); track message.id) {
+    <li>
+      <span class="tape">{{ message.author }}</span>
+      <p class="text">{{ message.text }}</p>
+      <p class="when">
+        <time [attr.datetime]="message.publishedAt">{{ when(message) }}</time>
+        @if (message.replyTo) {
+          <span>, en réponse à un message</span>
+        }
+      </p>
+    </li>
+  }
+</ul>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  <button type="button" [disabled]="loading()" (click)="load()">Réessayer</button>
+} @else if (loading()) {
+  <p role="status">Chargement du mur…</p>
+} @else if (messages().length === 0) {
+  <p class="empty">Ton mur est vide. Tes messages et ceux des personnes que tu suis s'afficheront ici.</p>
+} @else if (next()) {
+  <button type="button" (click)="load()">Voir les messages plus anciens</button>
+}

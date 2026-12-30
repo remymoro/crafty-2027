@@ -1,0 +1,15 @@
+<header>
+  <a class="brand" routerLink="/mur">Crafty</a>
+  @if (user(); as name) {
+    <p class="who">
+      <span class="tape">{{ name }}</span>
+      <button type="button" class="quiet" (click)="logout()">Se déconnecter</button>
+    </p>
+  }
+</header>
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+<main>
+  <router-outlet />
+</main>

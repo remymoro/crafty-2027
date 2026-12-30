@@ -7,3 +7,4 @@ followees.json
 libs/infra/src/prisma/generated
 .nx
 coverage
+.angular

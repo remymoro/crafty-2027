@@ -9,7 +9,7 @@
     "tests"
   ],
   "engines": {
-    "node": "^22.13.0 || >=24.0.0"
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "postinstall": "prisma generate",
@@ -24,9 +24,15 @@
     "typecheck": "tsc",
     "lint": "nx run-many -t lint",
     "crafty": "tsx apps/cli/src/main.ts",
+    "start:web": "npm start --workspace @crafty/web",
+    "test:web": "nx test @crafty/web",
+    "build:web": "nx build @crafty/web",
     "start:api": "tsx apps/api/src/main.ts"
   },
   "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@nestjs/testing": "^12.8.0",
     "@nx/devkit": "^24.2.1",
     "@nx/eslint-plugin": "^24.2.1",
@@ -35,6 +41,7 @@
     "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "~5.1.2",
     "eslint": "^10.17.0",
+    "jsdom": "^31.3.0",
     "nx": "^24.2.1",
     "prisma": "^7.10.1",
     "tsx": "^4.23.18",
@@ -43,6 +50,13 @@
     "vitest": "~5.1.2"
   },
   "dependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
     "@nestjs/authentication": "^1.1.0",
     "@nestjs/common": "^12.8.0",
     "@nestjs/core": "^12.8.0",
@@ -53,6 +67,7 @@
     "fastify": "^5.12.10",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1"
   }
 }

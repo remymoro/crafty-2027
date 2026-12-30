@@ -1,0 +1,38 @@
+ul {
+  display: grid;
+  gap: 2.25rem;
+  margin: 0 0 2.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Le ruban dépasse du papier, comme s'il le tenait au mur. */
+li {
+  min-width: 0;
+  padding: 0 1.5rem 1.1rem;
+  background: var(--paper);
+}
+
+li .tape {
+  margin: -0.8rem 0 0 -2rem;
+}
+
+.text {
+  margin: 0.9rem 0 0.6rem;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.when {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.empty {
+  max-width: 32ch;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+}
