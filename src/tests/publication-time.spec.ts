@@ -1,4 +1,4 @@
-import { publicationTime } from '../domain/publication-time.js';
+import { publicationTime } from '../apps/publication-time.js';
 
 describe('publicationTime', () => {
   test('returns "less than a minute ago" under one minute', () => {

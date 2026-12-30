@@ -1,26 +1,12 @@
 import type { Message } from './message.js';
-import { publicationTime } from './publication-time.js';
 
-export type TimelineMessage = {
-  author: string;
-  text: string;
-  publicationTime: string;
-};
-
-// Une liste de messages prête à afficher, du plus récent au plus ancien.
+// Des messages triés du plus récent au plus ancien, sans mise en forme.
 export class Timeline {
-  constructor(
-    private readonly messages: Message[],
-    private readonly now: Date,
-  ) {}
+  constructor(private readonly messages: Message[]) {}
 
-  get data(): TimelineMessage[] {
+  get data(): Message['data'][] {
     return this.messages
       .toSorted((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
-      .map((message) => ({
-        author: message.author,
-        text: message.text,
-        publicationTime: publicationTime(this.now, message.publishedAt),
-      }));
+      .map((message) => message.data);
   }
 }

@@ -6,7 +6,9 @@ import { PostMessageUseCase } from '../application/usecases/post-message.usecase
 import type { PostMessageCommand } from '../application/usecases/post-message.usecase.js';
 import { StubDateProvider } from '../infra/stub-date-provider.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
-import type { TimelineMessage } from '../domain/timeline.js';
+import type { TimelinePresenter } from '../application/timeline.presenter.js';
+import { DefaultTimelinePresenter } from '../apps/timeline.default.presenter.js';
+import type { TimelineLine } from '../apps/timeline.default.presenter.js';
 
 // Toutes les étapes (given / when / then) de la messagerie, à un seul endroit.
 export const createMessagingFixture = () => {
@@ -14,9 +16,16 @@ export const createMessagingFixture = () => {
   const dateProvider = new StubDateProvider();
   const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
   const editMessageUseCase = new EditMessageUseCase(messageRepository);
-  const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository, dateProvider);
+  const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository);
   let error: Error | undefined;
-  let timeline: TimelineMessage[] = [];
+  let timeline: TimelineLine[] = [];
+  // Un presenter pour les tests : il garde le résultat pour pouvoir le vérifier.
+  const defaultTimelinePresenter = new DefaultTimelinePresenter(dateProvider);
+  const timelinePresenter: TimelinePresenter = {
+    show(theTimeline) {
+      timeline = defaultTimelinePresenter.show(theTimeline);
+    },
+  };
 
   return {
     messageRepository,
@@ -34,7 +43,7 @@ export const createMessagingFixture = () => {
       }
     },
     async whenUserSeesTheTimelineOf(user: string) {
-      timeline = await viewTimelineUseCase.handle({ user });
+      await viewTimelineUseCase.handle({ user }, timelinePresenter);
     },
     async whenUserEditsMessage(command: EditMessageCommand) {
       try {
@@ -49,7 +58,7 @@ export const createMessagingFixture = () => {
     thenErrorShouldBe(expectedError: new () => Error) {
       expect(error).toBeInstanceOf(expectedError);
     },
-    thenUserShouldSee(expectedTimeline: TimelineMessage[]) {
+    thenUserShouldSee(expectedTimeline: TimelineLine[]) {
       expect(timeline).toEqual(expectedTimeline);
     },
   };

@@ -1,17 +1,13 @@
 import { Timeline } from '../../domain/timeline.js';
-import type { TimelineMessage } from '../../domain/timeline.js';
-import type { DateProvider } from '../date-provider.js';
 import type { MessageRepository } from '../message.repository.js';
+import type { TimelinePresenter } from '../timeline.presenter.js';
 
 export class ViewTimelineUseCase {
-  constructor(
-    private readonly messageRepository: MessageRepository,
-    private readonly dateProvider: DateProvider,
-  ) {}
+  constructor(private readonly messageRepository: MessageRepository) {}
 
-  async handle({ user }: { user: string }): Promise<TimelineMessage[]> {
+  async handle({ user }: { user: string }, timelinePresenter: TimelinePresenter): Promise<void> {
     const messages = await this.messageRepository.findByAuthor(user);
 
-    return new Timeline(messages, this.dateProvider.getNow()).data;
+    timelinePresenter.show(new Timeline(messages));
   }
 }

@@ -1,6 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import Fastify from 'fastify';
+import type { FastifyReply } from 'fastify';
+import type { TimelinePresenter } from '../application/timeline.presenter.js';
+import type { Timeline } from '../domain/timeline.js';
 import { createCrafty } from './create-crafty.js';
+
+// Pour l'API : du JSON brut. Le client choisira comment afficher la date.
+class ApiTimelinePresenter implements TimelinePresenter {
+  constructor(private readonly reply: FastifyReply) {}
+
+  show(timeline: Timeline): void {
+    this.reply.status(200).send(timeline.data);
+  }
+}
 
 const crafty = createCrafty();
 const api = Fastify({ logger: true });
@@ -45,13 +57,19 @@ api.post<{ Body: { user: string; followee: string } }>(
 api.get<{ Querystring: { user: string } }>(
   '/view',
   { schema: { querystring: required('user') } },
-  (request) => crafty.viewTimeline.handle({ user: request.query.user }),
+  async (request, reply) => {
+    await crafty.viewTimeline.handle({ user: request.query.user }, new ApiTimelinePresenter(reply));
+    return reply;
+  },
 );
 
 api.get<{ Querystring: { user: string } }>(
   '/wall',
   { schema: { querystring: required('user') } },
-  (request) => crafty.viewWall.handle({ user: request.query.user }),
+  async (request, reply) => {
+    await crafty.viewWall.handle({ user: request.query.user }, new ApiTimelinePresenter(reply));
+    return reply;
+  },
 );
 
 api.addHook('onClose', () => crafty.close());
