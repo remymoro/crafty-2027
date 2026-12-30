@@ -28,6 +28,7 @@ npm run db:migrate   # crée les tables
 
 ```bash
 npm run crafty -- register Alice   # d'abord s'inscrire
+npm run crafty -- search al        # les noms qui commencent par « al »
 npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
@@ -49,6 +50,7 @@ npm run crafty -- delete Alice <id-du-message>
 | `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
 | `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
 | `POST /unfollow` | `{ "user": "Alice", "followee": "Bob" }` |
+| `GET /users?search=al` | les noms qui commencent par « al » |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 

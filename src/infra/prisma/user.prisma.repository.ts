@@ -14,4 +14,14 @@ export class PrismaUserRepository implements UserRepository {
     const row = await this.prisma.user.findUnique({ where: { key: userKey(name) } });
     return row ? User.named(row.name) : undefined;
   }
+
+  async findByNameStart(start: string): Promise<User[]> {
+    // Pour PostgreSQL, % et _ veulent dire « n'importe quoi » : on les lit comme du texte.
+    const text = userKey(start).replace(/[\\%_]/g, '\\$&');
+    const rows = await this.prisma.user.findMany({
+      where: { key: { startsWith: text } },
+      orderBy: { key: 'asc' },
+    });
+    return rows.map((row) => User.named(row.name));
+  }
 }

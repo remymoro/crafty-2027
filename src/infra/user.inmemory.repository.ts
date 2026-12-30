@@ -12,6 +12,12 @@ export class InMemoryUserRepository implements UserRepository {
     return this.users.get(userKey(name));
   }
 
+  async findByNameStart(start: string): Promise<User[]> {
+    return [...this.users.values()]
+      .filter((user) => user.key.startsWith(userKey(start)))
+      .toSorted((a, b) => a.key.localeCompare(b.key));
+  }
+
   givenExistingUsers(...names: string[]): void {
     names.map((name) => User.named(name)).forEach((user) => this.users.set(user.key, user));
   }

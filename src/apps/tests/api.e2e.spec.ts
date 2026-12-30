@@ -64,6 +64,13 @@ describe('API (de bout en bout)', () => {
     expect(response.statusCode).toBe(409);
   });
 
+  test('GET /users returns the names found', async () => {
+    const response = await get('/users?search=al');
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual(['Alice']);
+  });
+
   test('POST /post answers 404 when the user is not registered', async () => {
     const response = await post('/post', { user: 'Zorro', message: 'Hello' });
 

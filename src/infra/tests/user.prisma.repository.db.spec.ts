@@ -34,6 +34,28 @@ describe('PrismaUserRepository', () => {
     expect((await repository.getByName(' élodie '))?.name).toBe('Élodie');
   });
 
+  test('findByNameStart() ignores the case and sorts by name', async () => {
+    await database.givenUsers('Bob', 'Alice', 'albert', 'Chantal');
+
+    const users = await repository.findByNameStart('AL');
+
+    expect(users.map((user) => user.name)).toEqual(['albert', 'Alice']);
+  });
+
+  test('findByNameStart() finds a name containing special characters', async () => {
+    await database.givenUsers('a_b%c\\d', 'axb');
+
+    const users = await repository.findByNameStart('a_b%c\\');
+
+    expect(users.map((user) => user.name)).toEqual(['a_b%c\\d']);
+  });
+
+  test.each(['%', '_', '\\'])('findByNameStart() reads "%s" as a plain character', async (search) => {
+    await database.givenUsers('Alice');
+
+    expect(await repository.findByNameStart(search)).toEqual([]);
+  });
+
   test('getByName() returns undefined for an unknown user', async () => {
     expect(await repository.getByName('Nobody')).toBeUndefined();
   });

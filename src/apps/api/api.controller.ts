@@ -26,6 +26,7 @@ import {
   RegisterUserUseCase,
   UserNameTakenError,
 } from '../../application/usecases/register-user.usecase.js';
+import { SearchUsersUseCase } from '../../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
@@ -58,6 +59,7 @@ const toHttpException = (error: Error): HttpException => {
 export class ApiController {
   constructor(
     @Inject(RegisterUserUseCase) private readonly registerUserUseCase: RegisterUserUseCase,
+    @Inject(SearchUsersUseCase) private readonly searchUsersUseCase: SearchUsersUseCase,
     @Inject(PostMessageUseCase) private readonly postMessageUseCase: PostMessageUseCase,
     @Inject(EditMessageUseCase) private readonly editMessageUseCase: EditMessageUseCase,
     @Inject(DeleteMessageUseCase) private readonly deleteMessageUseCase: DeleteMessageUseCase,
@@ -74,6 +76,12 @@ export class ApiController {
     if (result.isErr()) {
       throw toHttpException(result.error);
     }
+  }
+
+  @Get('users')
+  @RouteSchema({ querystring: required('search') })
+  users(@Query('search') search: string): Promise<string[]> {
+    return this.searchUsersUseCase.handle({ search });
   }
 
   @Post('post')

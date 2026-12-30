@@ -2,6 +2,7 @@ import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.j
 import type { FollowUserCommand } from '../application/usecases/follow-user.usecase.js';
 import { RegisterUserUseCase } from '../application/usecases/register-user.usecase.js';
 import type { RegisterUserCommand } from '../application/usecases/register-user.usecase.js';
+import { SearchUsersUseCase } from '../application/usecases/search-users.usecase.js';
 import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
 import type { UnfollowUserCommand } from '../application/usecases/unfollow-user.usecase.js';
 import { InMemoryFolloweeRepository } from '../infra/followee.inmemory.repository.js';
@@ -15,7 +16,9 @@ export const createFollowingFixture = () => {
   const registerUserUseCase = new RegisterUserUseCase(userRepository);
   const followUserUseCase = new FollowUserUseCase(followeeRepository, userRepository);
   const unfollowUserUseCase = new UnfollowUserUseCase(followeeRepository, userRepository);
+  const searchUsersUseCase = new SearchUsersUseCase(userRepository);
   let error: Error | undefined;
+  let usersFound: string[] = [];
 
   return {
     followeeRepository,
@@ -43,6 +46,12 @@ export const createFollowingFixture = () => {
       if (result.isErr()) {
         error = result.error;
       }
+    },
+    async whenUsersAreSearched(search: string) {
+      usersFound = await searchUsersUseCase.handle({ search });
+    },
+    thenUsersFoundAre(names: string[]) {
+      expect(usersFound).toEqual(names);
     },
     thenErrorShouldBe(expectedError: new () => Error) {
       expect(error).toBeInstanceOf(expectedError);

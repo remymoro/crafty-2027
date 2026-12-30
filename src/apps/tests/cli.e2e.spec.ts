@@ -49,6 +49,18 @@ afterAll(async () => {
 const run = (...args: string[]) => createProgram(crafty).parseAsync(args, { from: 'user' });
 
 describe('Terminal (de bout en bout)', () => {
+  test('search shows the names found', async () => {
+    await run('search', 'al');
+
+    expect(console.log).toHaveBeenCalledWith('Alice');
+  });
+
+  test('search says when nobody is found', async () => {
+    await run('search', 'zo');
+
+    expect(console.log).toHaveBeenCalledWith('Aucun utilisateur');
+  });
+
   test('register then post', async () => {
     await run('register', 'Charlie');
     await run('post', 'Charlie', 'Hello');
