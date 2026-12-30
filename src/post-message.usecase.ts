@@ -19,6 +19,7 @@ export interface MessageRepository {
   save(message: Message): void;
 }
 
+export class MessageTooLongError extends Error {}
 
 export class PostMessageUseCase {
   constructor(
@@ -27,6 +28,9 @@ export class PostMessageUseCase {
   ) {}
 
   handle(command: PostMessageCommand): void {
+    if (command.text.length > 280) {
+      throw new MessageTooLongError();
+    }
     this.messageRepository.save({
       id: command.id,
       text: command.text,

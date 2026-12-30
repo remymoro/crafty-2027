@@ -1,4 +1,4 @@
-import { PostMessageUseCase } from '../post-message.usecase.js';
+import { MessageTooLongError, PostMessageUseCase } from '../post-message.usecase.js';
 import type {
   DateProvider,
   Message,
@@ -38,6 +38,20 @@ describe('Feature: Posting a message', () => {
         publishedAt: new Date('2023-01-19T19:00:00.000Z'),
       });
     });
+
+    test('Alice cannot post a message of 281 characters', () => {
+      givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
+
+      const longMessage = 'a'.repeat(281);
+
+      whenUserPostsMessage({
+        id: 'message-id-3',
+        text: longMessage,
+        author: 'Alice',
+      });
+
+      thenErrorShouldBe(MessageTooLongError);
+    });
   });
 });
 
@@ -51,10 +65,21 @@ function givenNowIs(now: Date) {
   dateProvider.now = now;
 }
 
-function whenUserPostsMessage(command: PostMessageCommand) {
-  postMessageUseCase.handle(command);
-}
-
 function thenPostedMessageShouldBe(expectedMessage: Message) {
   expect(message).toEqual(expectedMessage);
+}
+
+
+let error: Error | undefined;
+
+function whenUserPostsMessage(command: PostMessageCommand) {
+  try {
+    postMessageUseCase.handle(command);
+  } catch (err) {
+    error = err as Error;
+  }
+}
+
+function thenErrorShouldBe(expectedError: new (...args: any[]) => Error) {
+  expect(error).toBeInstanceOf(expectedError);
 }
