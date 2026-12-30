@@ -1,7 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { MessageText } from './message.js';
-import type { Message } from './message.js';
+import { Message } from './message.js';
 import type { MessageRepository } from './message.repository.js';
 
 export class FileSystemMessageRepository implements MessageRepository {
@@ -26,12 +25,11 @@ export class FileSystemMessageRepository implements MessageRepository {
     } else {
       messages[index] = message; // message modifié : on le remplace
     }
-    await writeFile(this.filePath, JSON.stringify(
-      // Dans le fichier, le texte reste une simple chaîne.
-      messages.map((m) => ({ ...m, text: m.text.value })),
-      null,
-      2,
-    ), 'utf8');
+    await writeFile(
+      this.filePath,
+      JSON.stringify(messages.map((m) => m.data), null, 2),
+      'utf8',
+    );
   }
 
   private async getMessages(): Promise<Message[]> {
@@ -47,11 +45,9 @@ export class FileSystemMessageRepository implements MessageRepository {
     }
 
     // JSON ne connaît pas le type Date : publishedAt est relu comme du texte.
-    const messages = JSON.parse(data) as (Omit<Message, 'text' | 'publishedAt'> & { text: string; publishedAt: string })[];
-    return messages.map((message) => ({
-      ...message,
-      text: MessageText.of(message.text),
-      publishedAt: new Date(message.publishedAt),
-    }));
+    const messages = JSON.parse(data) as (Omit<Message['data'], 'publishedAt'> & {
+      publishedAt: string;
+    })[];
+    return messages.map((m) => Message.fromData({ ...m, publishedAt: new Date(m.publishedAt) }));
   }
 }

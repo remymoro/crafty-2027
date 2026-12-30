@@ -1,5 +1,4 @@
-import { MessageText } from '../message.js';
-import type { Message } from '../message.js';
+import { Message } from '../message.js';
 
 // Fabrique un message de test : on ne précise que ce qui compte pour le test.
 export const messageBuilder = ({
@@ -15,6 +14,6 @@ export const messageBuilder = ({
     authoredBy: (author: string) => messageBuilder({ ...props, author }),
     withText: (text: string) => messageBuilder({ ...props, text }),
     publishedAt: (publishedAt: Date) => messageBuilder({ ...props, publishedAt }),
-    build: (): Message => ({ ...props, text: MessageText.of(props.text) }),
+    build: (): Message => Message.fromData(props),
   };
 };

@@ -1,4 +1,4 @@
-import { MessageText } from './message.js';
+import { Message } from './message.js';
 import type { MessageRepository } from './message.repository.js';
 
 export type PostMessageCommand = {
@@ -18,13 +18,14 @@ export class PostMessageUseCase {
   ) {}
 
   async handle(command: PostMessageCommand): Promise<void> {
-    const text = MessageText.of(command.text);
-    await this.messageRepository.save({
-      id: command.id,
-      text,
-      author: command.author,
-      publishedAt: this.dateProvider.getNow(), 
-    });
+    await this.messageRepository.save(
+      Message.fromData({
+        id: command.id,
+        author: command.author,
+        text: command.text,
+        publishedAt: this.dateProvider.getNow(),
+      }),
+    );
   }
 }   
     

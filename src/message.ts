@@ -1,12 +1,50 @@
 export class MessageTooLongError extends Error {}
 export class EmptyMessageError extends Error {}
 
-export type Message = {
-  id: string;
-  text: MessageText;
-  author: string;
-  publishedAt: Date;
-};
+// Entité : elle a une identité (id) et protège ses données.
+export class Message {
+  constructor(
+    private readonly _id: string,
+    private readonly _author: string,
+    private _text: MessageText,
+    private readonly _publishedAt: Date,
+  ) {}
+
+  get id() {
+    return this._id;
+  }
+
+  get author() {
+    return this._author;
+  }
+
+  get text() {
+    return this._text.value;
+  }
+
+  get publishedAt() {
+    return this._publishedAt;
+  }
+
+  editText(text: string): void {
+    this._text = MessageText.of(text);
+  }
+
+  // Sérialisation : uniquement des valeurs simples.
+  get data() {
+    return {
+      id: this.id,
+      author: this.author,
+      text: this.text,
+      publishedAt: this.publishedAt,
+    };
+  }
+
+  // Désérialisation : le texte est revérifié au passage.
+  static fromData(data: Message['data']): Message {
+    return new Message(data.id, data.author, MessageText.of(data.text), data.publishedAt);
+  }
+}
 
 // Value object : s'il existe, le texte est forcément valide.
 export class MessageText {

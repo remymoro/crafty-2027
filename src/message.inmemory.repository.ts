@@ -1,4 +1,4 @@
-import type { Message } from './message.js';
+import { Message } from './message.js';
 import type { MessageRepository } from './message.repository.js';
 
 export class InMemoryMessageRepository implements MessageRepository {
@@ -16,11 +16,11 @@ export class InMemoryMessageRepository implements MessageRepository {
     // Des copies, comme le ferait un vrai stockage.
     return [...this.messages.values()]
       .filter((message) => message.author === author)
-      .map((message) => ({ ...message }));
+      .map((message) => Message.fromData(message.data));
   }
 
   async getById(id: string): Promise<Message | undefined> {
     const message = this.messages.get(id);
-    return message && { ...message };
+    return message && Message.fromData(message.data);
   }
 }
