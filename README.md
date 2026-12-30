@@ -55,12 +55,15 @@ npm run crafty -- delete Alice <id-du-message>
 | `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
 | `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
 | `POST /unfollow` | `{ "user": "Alice", "followee": "Bob" }` |
+| `POST /login` | `{ "user": "Alice", "password": "..." }`, renvoie `{ token, expiresAt }` |
+| `POST /logout` | ferme la session, avec l'en-tête `Authorization: Bearer <jeton>` |
+| `GET /me` | qui est connecté, avec le même en-tête |
 | `GET /users?search=al` | les noms qui commencent par « al » |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies, par 20 : `{ messages, next }` |
 | `GET /wall?user=Alice&before=...` | la suite, avec la valeur de `next` |
 
-Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message ou le compte n'existe pas, `409` si le nom est déjà pris.
+Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message ou le compte n'existe pas, `409` si le nom est déjà pris, `401` si on n'est pas connecté ou si le mot de passe est faux.
 
 ## Vérifier
 
@@ -77,7 +80,7 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 | Dossier | Rôle |
 |---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `Conversation`, `User`, `Password` |
+| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, `Conversation`, `User`, `Password`, `Session` |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : Prisma, fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |

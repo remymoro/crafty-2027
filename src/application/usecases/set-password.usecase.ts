@@ -2,6 +2,7 @@ import { Password, PasswordTooLongError, PasswordTooShortError } from '../../dom
 import type { PasswordHasher } from '../password-hasher.js';
 import { Err, Ok } from '../result.js';
 import type { Result } from '../result.js';
+import type { SessionRepository } from '../session.repository.js';
 import { UserNotFoundError } from '../user-not-found.error.js';
 import type { UserRepository } from '../user.repository.js';
 
@@ -14,6 +15,7 @@ export type SetPasswordCommand = {
 export class SetPasswordUseCase {
   constructor(
     private readonly userRepository: UserRepository,
+    private readonly sessionRepository: SessionRepository,
     private readonly passwordHasher: PasswordHasher,
   ) {}
 
@@ -37,6 +39,8 @@ export class SetPasswordUseCase {
 
     const passwordHash = await this.passwordHasher.hash(password.value);
     await this.userRepository.savePasswordHash(user.name, passwordHash);
+    // Si quelqu'un avait volé l'ancien mot de passe, il est déconnecté.
+    await this.sessionRepository.deleteAllOf(user.name);
     return Ok.of(undefined);
   }
 }

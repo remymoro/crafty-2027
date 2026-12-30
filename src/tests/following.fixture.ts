@@ -8,6 +8,7 @@ import { SearchUsersUseCase } from '../application/usecases/search-users.usecase
 import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
 import type { UnfollowUserCommand } from '../application/usecases/unfollow-user.usecase.js';
 import { InMemoryFolloweeRepository } from '../infra/followee.inmemory.repository.js';
+import { InMemorySessionRepository } from '../infra/session.inmemory.repository.js';
 import { StubPasswordHasher } from '../infra/stub-password-hasher.js';
 import { InMemoryUserRepository } from '../infra/user.inmemory.repository.js';
 
@@ -18,7 +19,11 @@ export const createFollowingFixture = () => {
   const userRepository = new InMemoryUserRepository();
   const passwordHasher = new StubPasswordHasher();
   const registerUserUseCase = new RegisterUserUseCase(userRepository, passwordHasher);
-  const setPasswordUseCase = new SetPasswordUseCase(userRepository, passwordHasher);
+  const setPasswordUseCase = new SetPasswordUseCase(
+    userRepository,
+    new InMemorySessionRepository(),
+    passwordHasher,
+  );
   const followUserUseCase = new FollowUserUseCase(followeeRepository, userRepository);
   const unfollowUserUseCase = new UnfollowUserUseCase(followeeRepository, userRepository);
   const searchUsersUseCase = new SearchUsersUseCase(userRepository);

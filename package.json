@@ -12,6 +12,7 @@
     "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",
     "test": "vitest run --project unit",
+    "pretest:db": "prisma generate",
     "test:db": "vitest run --project db",
     "test:watch": "vitest --project unit",
     "test:coverage": "vitest run --project unit --coverage",

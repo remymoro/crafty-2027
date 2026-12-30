@@ -11,6 +11,7 @@ model User {
   name      String    @id
   key       String    @unique // le nom en minuscules
   password  Password?
+  sessions  Session[]
   messages  Message[]
   followers User[]    @relation("UserFollows")
   following User[]    @relation("UserFollows")
@@ -21,6 +22,15 @@ model Password {
   userName String @id
   user     User   @relation(fields: [userName], references: [name], onDelete: Cascade)
   hash     String
+}
+
+model Session {
+  tokenHash String   @id // l'empreinte du jeton, jamais le jeton
+  user      User     @relation(fields: [userName], references: [name], onDelete: Cascade)
+  userName  String
+  expiresAt DateTime
+
+  @@index([userName])
 }
 
 model Message {

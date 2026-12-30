@@ -38,13 +38,7 @@ import { ApiConversationPresenter } from './api.conversation.presenter.js';
 import { POSITION_ERROR_TEXT, readPosition } from '../message-position.js';
 import { ApiTimelinePresenter } from './api.timeline.presenter.js';
 import { ApiWallPresenter } from './api.wall.presenter.js';
-
-// Fastify refuse la requête (400) s'il manque un de ces champs.
-const required = (...fields: string[]) => ({
-  type: 'object',
-  required: fields,
-  properties: Object.fromEntries(fields.map((field) => [field, { type: 'string' }])),
-});
+import { required } from './required-fields.js';
 
 // Une erreur attendue : la requête est fausse, le serveur va bien.
 const toHttpException = (error: Error): HttpException => {
