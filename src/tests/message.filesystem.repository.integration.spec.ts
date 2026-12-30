@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FileSystemMessageRepository } from '../message.filesystem.repository.js';
+import { FileSystemMessageRepository } from '../infra/message.filesystem.repository.js';
 import { messageBuilder } from './message.builder.js';
 
 // Test d'intégration : on lit et on écrit de vrais fichiers, dans un dossier temporaire.

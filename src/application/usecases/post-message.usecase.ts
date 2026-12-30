@@ -1,15 +1,12 @@
-import { Message } from './message.js';
-import type { MessageRepository } from './message.repository.js';
+import { Message } from '../../domain/message.js';
+import type { DateProvider } from '../date-provider.js';
+import type { MessageRepository } from '../message.repository.js';
 
 export type PostMessageCommand = {
   id: string;
   text: string;
   author: string;
 };
-
-export interface DateProvider {
-  getNow(): Date;
-}
 
 export class PostMessageUseCase {
   constructor(
@@ -27,5 +24,4 @@ export class PostMessageUseCase {
       }),
     );
   }
-}   
-    
+}

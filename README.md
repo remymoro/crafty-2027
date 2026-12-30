@@ -32,14 +32,16 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 ## Organisation
 
-| Élément | Rôle |
+| Dossier | Rôle |
 |---|---|
-| `*.usecase.ts` | les actions de l'application : poster, modifier, voir sa timeline |
-| `message.repository.ts` | le contrat de stockage (port) |
-| `message.filesystem.repository.ts` | stockage dans un fichier (adapter) |
-| `message.inmemory.repository.ts` | stockage en mémoire, pour les tests (adapter) |
-| `src/index.ts` | la ligne de commande |
+| `src/domain` | les règles métier : `Message`, `MessageText`, temps écoulé |
+| `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
+| `src/infra` | les outils concrets : fichier, mémoire, horloge (adapters) |
+| `src/tests` | les tests, la fixture et le builder |
+| `src/index.ts` | la ligne de commande, qui assemble le tout |
+
+Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`.
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 42** terminées.
+Un commit par leçon. Leçons **28 à 43** terminées.

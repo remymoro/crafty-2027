@@ -1,15 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { Command } from 'commander';
-import { EditMessageUseCase } from './edit-message.usecase.js';
-import { FileSystemMessageRepository } from './message.filesystem.repository.js';
-import { DateProvider, PostMessageUseCase } from './post-message.usecase.js';
-import { ViewTimelineUseCase } from './view-timeline.usecase.js';
-
-class RealDateProvider implements DateProvider {
-  getNow(): Date {
-    return new Date();
-  }
-}
+import { EditMessageUseCase } from './application/usecases/edit-message.usecase.js';
+import { FileSystemMessageRepository } from './infra/message.filesystem.repository.js';
+import { PostMessageUseCase } from './application/usecases/post-message.usecase.js';
+import { RealDateProvider } from './infra/real-date-provider.js';
+import { ViewTimelineUseCase } from './application/usecases/view-timeline.usecase.js';
 
 const messageRepository = new FileSystemMessageRepository();
 const dateProvider = new RealDateProvider();

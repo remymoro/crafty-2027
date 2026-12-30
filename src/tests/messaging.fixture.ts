@@ -1,12 +1,12 @@
-import { EditMessageUseCase } from '../edit-message.usecase.js';
-import type { EditMessageCommand } from '../edit-message.usecase.js';
-import { InMemoryMessageRepository } from '../message.inmemory.repository.js';
-import type { Message } from '../message.js';
-import { PostMessageUseCase } from '../post-message.usecase.js';
-import type { PostMessageCommand } from '../post-message.usecase.js';
-import { StubDateProvider } from '../stub-date-provider.js';
-import { ViewTimelineUseCase } from '../view-timeline.usecase.js';
-import type { TimelineMessage } from '../view-timeline.usecase.js';
+import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
+import type { EditMessageCommand } from '../application/usecases/edit-message.usecase.js';
+import { InMemoryMessageRepository } from '../infra/message.inmemory.repository.js';
+import type { Message } from '../domain/message.js';
+import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
+import type { PostMessageCommand } from '../application/usecases/post-message.usecase.js';
+import { StubDateProvider } from '../infra/stub-date-provider.js';
+import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
+import type { TimelineMessage } from '../application/usecases/view-timeline.usecase.js';
 
 // Toutes les étapes (given / when / then) de la messagerie, à un seul endroit.
 export const createMessagingFixture = () => {

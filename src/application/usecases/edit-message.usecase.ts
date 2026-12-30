@@ -1,4 +1,4 @@
-import type { MessageRepository } from './message.repository.js';
+import type { MessageRepository } from '../message.repository.js';
 
 export type EditMessageCommand = {
   messageId: string;

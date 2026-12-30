@@ -1,4 +1,4 @@
-import type { Message } from './message.js';
+import type { Message } from '../domain/message.js';
 
 export interface MessageRepository {
   save(message: Message): Promise<void>;

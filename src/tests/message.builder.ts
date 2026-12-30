@@ -1,4 +1,4 @@
-import { Message } from '../message.js';
+import { Message } from '../domain/message.js';
 
 // Fabrique un message de test : on ne précise que ce qui compte pour le test.
 export const messageBuilder = ({

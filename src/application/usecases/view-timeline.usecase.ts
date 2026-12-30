@@ -1,6 +1,6 @@
-import type { MessageRepository } from './message.repository.js';
-import type { DateProvider } from './post-message.usecase.js';
-import { publicationTime } from './publication-time.js';
+import type { MessageRepository } from '../message.repository.js';
+import type { DateProvider } from '../date-provider.js';
+import { publicationTime } from '../../domain/publication-time.js';
 
 export type TimelineMessage = {
   author: string;

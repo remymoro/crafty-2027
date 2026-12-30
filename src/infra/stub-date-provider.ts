@@ -1,4 +1,4 @@
-import type { DateProvider } from './post-message.usecase.js';
+import type { DateProvider } from '../application/date-provider.js';
 
 export class StubDateProvider implements DateProvider {
   now!: Date;

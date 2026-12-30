@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Message } from './message.js';
-import type { MessageRepository } from './message.repository.js';
+import { Message } from '../domain/message.js';
+import type { MessageRepository } from '../application/message.repository.js';
 
 export class FileSystemMessageRepository implements MessageRepository {
   // Le chemin est paramétrable : les tests utilisent leur propre fichier.
