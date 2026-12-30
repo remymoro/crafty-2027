@@ -2,7 +2,7 @@ import { MessageNotFoundError } from '@crafty/core/application/messaging/message
 import { UserNotFoundError } from '@crafty/core/application/users/user-not-found.error.js';
 import { InvalidCredentialsError } from '@crafty/core/application/authentication/login.usecase.js';
 import { UserNameTakenError } from '@crafty/core/application/authentication/register-user.usecase.js';
-import { errorText } from '@crafty/shared/error-text.js';
+import { errorText } from './error-text.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '@crafty/core/domain/messaging/message.js';
 import { PasswordTooLongError, PasswordTooShortError } from '@crafty/core/domain/authentication/password.js';
 import { CannotFollowYourselfError, EmptyUserNameError } from '@crafty/core/domain/users/user.js';

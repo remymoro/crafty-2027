@@ -1,4 +1,4 @@
-import { readPosition, writePosition } from '@crafty/shared/message-position.js';
+import { readPosition, writePosition } from './message-position.js';
 
 test('A position is written as text, then read back', () => {
   const position = { publishedAt: new Date('2023-02-09T15:00:00.000Z'), id: 'an_id' };

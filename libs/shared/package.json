@@ -7,7 +7,8 @@
     "./*.js": "./src/*.ts"
   },
   "scripts": {
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run --root ../.. --project unit libs/shared/"
   },
   "dependencies": {
     "@crafty/core": "*",

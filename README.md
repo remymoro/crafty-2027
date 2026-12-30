@@ -104,7 +104,7 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 | `apps/api` | l'API NestJS |
 | `apps/cli` | le terminal |
 | `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur |
-| `tests` | les tests des cas d'usage, avec leurs fixtures |
+| `tests` | les tests des cas d'usage, avec leurs fixtures ; les petits tests sont à côté de leur fichier |
 
 Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet. `npm run lint` le vérifie, aussi dans la CI.
 
