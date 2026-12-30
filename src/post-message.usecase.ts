@@ -11,13 +11,28 @@ export type PostMessageCommand = {
   author: string;
 };
 
+export interface DateProvider {
+  getNow(): Date;
+}
+
+export interface MessageRepository {
+  save(message: Message): void;
+}
+
+
 export class PostMessageUseCase {
-  handle(command: PostMessageCommand): Message {
-    return {
+  constructor(
+    private readonly messageRepository: MessageRepository,
+    private readonly dateProvider: DateProvider,
+  ) {}
+
+  handle(command: PostMessageCommand): void {
+    this.messageRepository.save({
       id: command.id,
       text: command.text,
       author: command.author,
-      publishedAt: new Date(),
-    };
+      publishedAt: this.dateProvider.getNow(), 
+    });
   }
-}
+}   
+    

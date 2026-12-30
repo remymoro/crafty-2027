@@ -1,4 +1,24 @@
 import { PostMessageUseCase } from '../post-message.usecase.js';
+import type {
+  DateProvider,
+  Message,
+  MessageRepository,
+  PostMessageCommand,
+} from '../post-message.usecase.js';
+
+class InMemoryMessageRepository implements MessageRepository {
+  save(msg: Message): void {
+    message = msg;
+  }
+}
+
+class StubDateProvider implements DateProvider {
+  now!: Date;
+
+  getNow(): Date {
+    return this.now;
+  }
+}
 
 describe('Feature: Posting a message', () => {
   describe('Rule: A message can contain a maximum of 280 characters', () => {
@@ -21,35 +41,20 @@ describe('Feature: Posting a message', () => {
   });
 });
 
-// Leçon 29 : à toi de relier ces trois étapes.
+let message: Message;
 
-
-
-let message: {
-  id: string;
-  text: string;
-  author: string;
-  publishedAt: Date;
-};
-
+const messageRepository = new InMemoryMessageRepository();
+const dateProvider = new StubDateProvider();
+const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
 
 function givenNowIs(now: Date) {
-  vi.setSystemTime(now);
+  dateProvider.now = now;
 }
 
-function whenUserPostsMessage(command: {
-  id: string;
-  text: string;
-  author: string;
-}) {
-   message = new PostMessageUseCase().handle(command);
+function whenUserPostsMessage(command: PostMessageCommand) {
+  postMessageUseCase.handle(command);
 }
 
-function thenPostedMessageShouldBe(expectedMessage: {
-  id: string;
-  text: string;
-  author: string;
-  publishedAt: Date;
-}) {
+function thenPostedMessageShouldBe(expectedMessage: Message) {
   expect(message).toEqual(expectedMessage);
 }
