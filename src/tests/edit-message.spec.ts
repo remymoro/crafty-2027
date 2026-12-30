@@ -1,5 +1,5 @@
 import { MessageNotFoundError } from '../edit-message.usecase.js';
-import { EmptyMessageError, MessageTooLongError } from '../post-message.usecase.js';
+import { EmptyMessageError, MessageTooLongError } from '../message.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';
 import type { MessagingFixture } from './messaging.fixture.js';

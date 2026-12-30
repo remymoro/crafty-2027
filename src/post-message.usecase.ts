@@ -1,4 +1,4 @@
-import type { Message } from './message.js';
+import { MessageText } from './message.js';
 import type { MessageRepository } from './message.repository.js';
 
 export type PostMessageCommand = {
@@ -11,9 +11,6 @@ export interface DateProvider {
   getNow(): Date;
 }
 
-export class MessageTooLongError extends Error {}
-export class EmptyMessageError extends Error {}
-
 export class PostMessageUseCase {
   constructor(
     private readonly messageRepository: MessageRepository,
@@ -21,15 +18,10 @@ export class PostMessageUseCase {
   ) {}
 
   async handle(command: PostMessageCommand): Promise<void> {
-    if (command.text.length > 280) {
-      throw new MessageTooLongError();
-    }
-    if (command.text.trim().length === 0) {
-      throw new EmptyMessageError();
-    }
+    const text = MessageText.of(command.text);
     await this.messageRepository.save({
       id: command.id,
-      text: command.text,
+      text,
       author: command.author,
       publishedAt: this.dateProvider.getNow(), 
     });

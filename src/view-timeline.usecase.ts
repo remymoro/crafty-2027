@@ -22,7 +22,7 @@ export class ViewTimelineUseCase {
       .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
       .map((message) => ({
         author: message.author,
-        text: message.text,
+        text: message.text.value,
         publicationTime: publicationTime(now, message.publishedAt),
       }));
   }
