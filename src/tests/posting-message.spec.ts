@@ -21,13 +21,32 @@ describe('Feature: Posting a message', () => {
 
 // Leçon 29 : à toi de relier ces trois étapes.
 
-function givenNowIs(now: Date) {}
+
+
+let message: {
+  id: string;
+  text: string;
+  author: string;
+  publishedAt: Date;
+};
+
+
+function givenNowIs(now: Date) {
+  vi.setSystemTime(now);
+}
 
 function whenUserPostsMessage(command: {
   id: string;
   text: string;
   author: string;
-}) {}
+}) {
+  message = {
+    id: command.id,
+    text: command.text,
+    author: command.author,
+    publishedAt: new Date(),
+  };
+}
 
 function thenPostedMessageShouldBe(expectedMessage: {
   id: string;
@@ -35,5 +54,5 @@ function thenPostedMessageShouldBe(expectedMessage: {
   author: string;
   publishedAt: Date;
 }) {
-  expect(true).toBe(false);
+  expect(message).toEqual(expectedMessage);
 }
