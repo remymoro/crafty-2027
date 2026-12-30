@@ -22,7 +22,7 @@ Nx ne remplace ni npm, ni Vitest, ni NestJS. Il lance ces outils au bon moment, 
 
 ### Le projet
 
-Un projet est un dossier qui contient un `package.json`. Crafty en a sept :
+Un projet est un dossier qui contient un `package.json`. Crafty en a huit :
 
 | Dossier | Nom | Rôle |
 |---|---|---|
@@ -32,6 +32,7 @@ Un projet est un dossier qui contient un `package.json`. Crafty en a sept :
 | `apps/api` | `@crafty/api` | l'API NestJS |
 | `apps/cli` | `@crafty/cli` | le terminal |
 | `apps/web` | `@crafty/web` | le site Angular |
+| `apps/web-e2e` | `@crafty/web-e2e` | tests du site dans un vrai navigateur |
 | `tests` | `@crafty/tests` | tests des cas d'usage |
 
 `apps` contient ce qu'on démarre. `libs` contient ce qu'on importe.
@@ -54,7 +55,7 @@ Nx lit les imports et les `package.json`, puis en déduit qui dépend de qui. Il
 npx nx graph
 ```
 
-![Le graphe affiché par Nx, avec les sept projets](images/graphe-nx.png)
+![Le graphe affiché par Nx, avant l'ajout de web-e2e](images/graphe-nx.png)
 
 Comment le lire :
 
@@ -65,7 +66,7 @@ Comment le lire :
 Conséquence de ce dernier point :
 
 - **L'avantage** : modifier `core` ne touche pas `web`. Nx ne reteste pas le site pour rien.
-- **La limite** : si l'API change la forme d'une réponse, Nx ne dit pas que le site peut casser. Il faudra un test avec le vrai site et la vraie API pour le voir.
+- **La limite** : si l'API change la forme d'une réponse, Nx ne dit pas que le site peut casser. Ce sont les tests de `apps/web-e2e` qui le voient, avec le vrai site et la vraie API.
 
 Pour voir en couleur les projets touchés par une branche :
 
@@ -75,7 +76,7 @@ npx nx graph --affected
 
 ### La tâche
 
-Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, les sept projets ont une tâche `test`.
+Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, tous les projets ont une tâche `test`, sauf `web-e2e`, qui a une tâche `e2e`.
 
 ```bash
 npx nx test @crafty/cli    # un seul projet
@@ -133,7 +134,8 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | 3a. Cookie | `nx-3a-cookie` | n° 21 | `1b00c55` se connecter avec un cookie | fusionné |
 | 3b. Site Angular | `nx-3b-angular` | n° 22 | `a239724` s'inscrire, se connecter et lire son mur | fusionné |
 | Rangement | `ranger-par-theme-2` | n° 26 | `3d667b0` par thème, `979123c` petits tests à côté de leur fichier | fusionné |
-| Session du site | `site-session-hexagonale` | à venir | « Site : la session en application, infrastructure et présentation » | en cours |
+| Session du site | `site-session-hexagonale` | n° 27 | `f482ca8` application, infrastructure et présentation | fusionné |
+| Tests du site | `site-playwright` | à venir | « Site : tests dans un vrai navigateur avec Playwright » | en cours |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
 Le nom de la branche 4 est prévu, elle n'existe pas encore.
@@ -338,8 +340,15 @@ Le mur reste en un seul dossier : il lit une page de messages et l'affiche, il n
 | un cas d'usage, avec sa fixture | `tests/src/<thème>/` |
 | la lecture ou l'écriture dans un fichier ou une base | `libs/infra/src/tests/` |
 | toute l'API ou tout le terminal | `apps/<projet>/src/tests/` |
+| le site, l'API et la base ensemble, dans un navigateur | `apps/web-e2e/src/` |
 
 Les tests des cas d'usage ne sont pas dans `core` : ils utilisent les faux dépôts d'`infra`, et `core` ne peut pas importer `infra`.
+
+### Les tests dans un vrai navigateur
+
+`npm run test:site` démarre une base neuve dans Docker, l'API et le site, puis Playwright clique comme un utilisateur. Les ports sont 3300 et 4300 : la base de travail n'est jamais touchée.
+
+Ces tests ne passent pas par le cache de Nx, comme les tests avec PostgreSQL. `implicitDependencies` dit à Nx que `web-e2e` dépend du site et de l'API, car il n'y a pas d'import pour le deviner.
 
 ## 6. Ce que l'on va faire
 
@@ -411,7 +420,8 @@ Image Docker, limite d'essais sur `/login`, HTTPS, mise en ligne sur le VPS et s
 | `npx nx affected -t test --explain` | explique ce choix |
 | `npm run lint` | vérifie les règles de dépendances |
 | `npm run start:web` | démarre le site sur http://localhost:4200 |
-| `npm run test:web` | teste le site |
+| `npm run test:web` | teste le site, avec une fausse API |
+| `npm run test:site` | teste le site dans un navigateur, avec la vraie API |
 | `npm run build:web` | prépare le site pour la mise en ligne |
 | `npx nx reset` | vide le cache |
 

@@ -1,0 +1,22 @@
+{
+  "name": "@crafty/web-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@crafty/infra": "*"
+  },
+  "nx": {
+    "tags": [
+      "type:test"
+    ],
+    "implicitDependencies": [
+      "@crafty/api",
+      "@crafty/web"
+    ]
+  }
+}
