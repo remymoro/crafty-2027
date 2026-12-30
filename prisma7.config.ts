@@ -7,7 +7,7 @@ if (existsSync('.env')) {
 }
 
 export default defineConfig({
-  schema: 'src/infra/prisma/schema.prisma',
-  migrations: { path: 'src/infra/prisma/migrations' },
+  schema: 'libs/infra/src/prisma/schema.prisma',
+  migrations: { path: 'libs/infra/src/prisma/migrations' },
   datasource: { url: process.env.DATABASE_URL ?? '' },
 });

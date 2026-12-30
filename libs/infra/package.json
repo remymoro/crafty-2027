@@ -1,0 +1,15 @@
+{
+  "name": "@crafty/infra",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*.js": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. --project unit libs/infra/"
+  },
+  "dependencies": {
+    "@crafty/core": "*"
+  }
+}
