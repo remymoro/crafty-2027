@@ -8,3 +8,5 @@ libs/infra/src/prisma/generated
 .nx
 coverage
 .angular
+test-results
+playwright-report

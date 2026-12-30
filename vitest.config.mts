@@ -6,7 +6,7 @@ export default defineConfig({
       // text : à l'écran ; lcov : pour Codecov ; summary.txt : pour GitHub.
       reporter: ['text', 'lcov', ['text', { file: 'summary.txt' }]],
       include: ['apps/**/*.ts', 'libs/**/*.ts'],
-      exclude: ['apps/web/**', '**/tests/**', '**/testing/**', '**/*.spec.ts', 'libs/infra/src/prisma/generated/**'],
+      exclude: ['apps/web/**', 'apps/web-e2e/**', '**/tests/**', '**/testing/**', '**/*.spec.ts', 'libs/infra/src/prisma/generated/**'],
     },
     projects: [
       {

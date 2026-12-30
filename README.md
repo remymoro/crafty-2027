@@ -90,7 +90,14 @@ npm run start:api   # dans un premier terminal
 npm run start:web   # dans un second, puis ouvrir http://localhost:4200
 ```
 
-Le site appelle l'API avec des adresses qui commencent par `/api`. En développement, `apps/web/proxy.conf.json` les envoie vers le port 3000.
+Le site appelle l'API avec des adresses qui commencent par `/api`. En développement, `apps/web/proxy.conf.mjs` les envoie vers le port 3000.
+
+Pour tester le site dans un vrai navigateur, avec la vraie API et une base neuve (Docker doit être démarré) :
+
+```bash
+npx playwright install --with-deps chromium   # une seule fois
+npm run test:site
+```
 
 ## Organisation
 
@@ -104,6 +111,7 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 | `apps/api` | l'API NestJS |
 | `apps/cli` | le terminal |
 | `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur |
+| `apps/web-e2e` | les tests du site dans un vrai navigateur (Playwright) |
 | `tests` | les tests des cas d'usage, avec leurs fixtures ; les petits tests sont à côté de leur fichier |
 
 Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet. `npm run lint` le vérifie, aussi dans la CI.

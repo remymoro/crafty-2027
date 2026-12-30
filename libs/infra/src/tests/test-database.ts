@@ -15,6 +15,7 @@ export const startTestDatabase = async () => {
   const prisma = createPrismaClient(databaseUrl);
 
   return {
+    url: databaseUrl,
     prisma,
     // Des utilisateurs déjà inscrits.
     async givenUsers(...names: string[]) {

@@ -28,7 +28,7 @@ const sansAutreTheme = (theme) => ({
 // ESLint ne vérifie ici qu'une chose : qui a le droit d'importer quoi.
 // Les étiquettes (type:core, type:app…) sont dans le package.json de chaque projet.
 export default [
-  { ignores: ['**/node_modules', '**/generated', 'coverage', '**/dist', '**/.angular', '.nx'] },
+  { ignores: ['**/node_modules', '**/generated', 'coverage', '**/dist', '**/.angular', '**/playwright-report', '**/test-results', '.nx'] },
   {
     files: ['**/*.ts'],
     languageOptions: { parser: tseslint.parser },

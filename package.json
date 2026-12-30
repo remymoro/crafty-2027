@@ -26,6 +26,7 @@
     "crafty": "tsx apps/cli/src/main.ts",
     "start:web": "npm start --workspace @crafty/web",
     "test:web": "nx test @crafty/web",
+    "test:site": "npm run e2e --workspace @crafty/web-e2e",
     "build:web": "nx build @crafty/web",
     "start:api": "tsx apps/api/src/main.ts"
   },
@@ -36,6 +37,7 @@
     "@nestjs/testing": "^12.8.0",
     "@nx/devkit": "^24.2.1",
     "@nx/eslint-plugin": "^24.2.1",
+    "@playwright/test": "^1.66.1",
     "@testcontainers/postgresql": "^12.2.4",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.1",

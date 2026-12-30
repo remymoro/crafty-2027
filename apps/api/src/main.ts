@@ -8,4 +8,4 @@ const app = await NestFactory.create<NestFastifyApplication>(ApiModule, new Fast
 
 // Ctrl+C : terminer les requêtes en cours et fermer la base.
 app.enableShutdownHooks();
-await app.listen(3000);
+await app.listen(Number(process.env.PORT ?? 3000));
