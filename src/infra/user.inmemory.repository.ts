@@ -1,0 +1,18 @@
+import type { UserRepository } from '../application/user.repository.js';
+import { User, userKey } from '../domain/user.js';
+
+export class InMemoryUserRepository implements UserRepository {
+  private readonly users = new Map<string, User>();
+
+  async save(user: User): Promise<void> {
+    this.users.set(user.key, user);
+  }
+
+  async getByName(name: string): Promise<User | undefined> {
+    return this.users.get(userKey(name));
+  }
+
+  givenExistingUsers(...names: string[]): void {
+    names.map((name) => User.named(name)).forEach((user) => this.users.set(user.key, user));
+  }
+}

@@ -1,27 +1,40 @@
+import { CannotFollowYourselfError } from '../../domain/user.js';
 import type { FolloweeRepository } from '../followee.repository.js';
 import { Err, Ok } from '../result.js';
 import type { Result } from '../result.js';
+import { UserNotFoundError } from '../user-not-found.error.js';
+import type { UserRepository } from '../user.repository.js';
 
 export type FollowUserCommand = {
   user: string;
   userToFollow: string;
 };
 
-export class CannotFollowYourselfError extends Error {}
-
 export class FollowUserUseCase {
-  constructor(private readonly followeeRepository: FolloweeRepository) {}
+  constructor(
+    private readonly followeeRepository: FolloweeRepository,
+    private readonly userRepository: UserRepository,
+  ) {}
 
-  async handle(command: FollowUserCommand): Promise<Result<void, CannotFollowYourselfError>> {
-    // Règle : on ne peut pas se suivre soi-même.
-    if (command.user === command.userToFollow) {
-      return Err.of(new CannotFollowYourselfError());
+  async handle(
+    command: FollowUserCommand,
+  ): Promise<Result<void, UserNotFoundError | CannotFollowYourselfError>> {
+    const user = await this.userRepository.getByName(command.user);
+    const userToFollow = await this.userRepository.getByName(command.userToFollow);
+    if (!user || !userToFollow) {
+      return Err.of(new UserNotFoundError());
     }
 
-    await this.followeeRepository.saveFollowee({
-      user: command.user,
-      followee: command.userToFollow,
-    });
+    try {
+      user.checkCanFollow(userToFollow);
+    } catch (error) {
+      if (error instanceof CannotFollowYourselfError) {
+        return Err.of(error);
+      }
+      throw error;
+    }
+
+    await this.followeeRepository.saveFollowee({ user: user.name, followee: userToFollow.name });
     return Ok.of(undefined);
   }
 }

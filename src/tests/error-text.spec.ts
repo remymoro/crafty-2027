@@ -1,7 +1,9 @@
 import { MessageNotFoundError } from '../application/message-not-found.error.js';
-import { CannotFollowYourselfError } from '../application/usecases/follow-user.usecase.js';
+import { UserNotFoundError } from '../application/user-not-found.error.js';
+import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
 import { errorText } from '../apps/error-text.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
+import { CannotFollowYourselfError, EmptyUserNameError } from '../domain/user.js';
 
 test.each([
   [new EmptyMessageError(), 'Le message est vide'],
@@ -9,6 +11,9 @@ test.each([
   [new MessageNotFoundError(), "Ce message n'existe pas"],
   [new NotMessageAuthorError(), "Seul l'auteur peut modifier ou supprimer ce message"],
   [new CannotFollowYourselfError(), 'On ne peut pas se suivre soi-même'],
+  [new EmptyUserNameError(), 'Le nom est vide'],
+  [new UserNameTakenError(), 'Ce nom est déjà pris'],
+  [new UserNotFoundError(), "Ce compte n'existe pas"],
 ])('each expected error has its own text', (error, text) => {
   expect(errorText(error)).toBe(text);
 });

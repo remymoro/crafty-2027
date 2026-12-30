@@ -1,0 +1,17 @@
+import type { UserRepository } from '../../application/user.repository.js';
+import { User, userKey } from '../../domain/user.js';
+import type { PrismaClient } from './generated/client.js';
+
+export class PrismaUserRepository implements UserRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  // key est unique dans la base : deux inscriptions au même moment ne passent pas toutes les deux.
+  async save(user: User): Promise<void> {
+    await this.prisma.user.create({ data: { name: user.name, key: user.key } });
+  }
+
+  async getByName(name: string): Promise<User | undefined> {
+    const row = await this.prisma.user.findUnique({ where: { key: userKey(name) } });
+    return row ? User.named(row.name) : undefined;
+  }
+}

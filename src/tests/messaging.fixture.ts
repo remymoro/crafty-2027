@@ -3,6 +3,7 @@ import type { DeleteMessageCommand } from '../application/usecases/delete-messag
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import type { EditMessageCommand } from '../application/usecases/edit-message.usecase.js';
 import { InMemoryMessageRepository } from '../infra/message.inmemory.repository.js';
+import { InMemoryUserRepository } from '../infra/user.inmemory.repository.js';
 import type { Message } from '../domain/message.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
 import type { PostMessageCommand } from '../application/usecases/post-message.usecase.js';
@@ -15,11 +16,16 @@ import type { TimelineLine } from '../apps/timeline.default.presenter.js';
 // Toutes les étapes (given / when / then) de la messagerie, à un seul endroit.
 export const createMessagingFixture = () => {
   const messageRepository = new InMemoryMessageRepository();
+  const userRepository = new InMemoryUserRepository();
   const dateProvider = new StubDateProvider();
-  const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
+  const postMessageUseCase = new PostMessageUseCase(
+    messageRepository,
+    userRepository,
+    dateProvider,
+  );
   const editMessageUseCase = new EditMessageUseCase(messageRepository);
   const deleteMessageUseCase = new DeleteMessageUseCase(messageRepository);
-  const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository);
+  const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository, userRepository);
   let error: Error | undefined;
   let timeline: TimelineLine[] = [];
   // Un presenter pour les tests : il garde le résultat pour pouvoir le vérifier.
@@ -32,7 +38,13 @@ export const createMessagingFixture = () => {
 
   return {
     messageRepository,
+    userRepository,
+    givenUsersExist(...names: string[]) {
+      userRepository.givenExistingUsers(...names);
+    },
     givenTheFollowingMessagesExist(messages: Message[]) {
+      // Un message existe : son auteur est forcément inscrit.
+      userRepository.givenExistingUsers(...messages.map((message) => message.author));
       messageRepository.givenExistingMessages(messages);
     },
     givenNowIs(now: Date) {
@@ -45,7 +57,10 @@ export const createMessagingFixture = () => {
       }
     },
     async whenUserSeesTheTimelineOf(user: string) {
-      await viewTimelineUseCase.handle({ user }, timelinePresenter);
+      const result = await viewTimelineUseCase.handle({ user }, timelinePresenter);
+      if (result.isErr()) {
+        error = result.error;
+      }
     },
     async whenUserEditsMessage(command: EditMessageCommand) {
       const result = await editMessageUseCase.handle(command);
@@ -58,6 +73,9 @@ export const createMessagingFixture = () => {
       if (result.isErr()) {
         error = result.error;
       }
+    },
+    async thenAuthorShouldBe(id: string, author: string) {
+      expect((await messageRepository.getById(id))?.author).toBe(author);
     },
     async thenMessageShouldNotExist(id: string) {
       expect(await messageRepository.getById(id)).toBeUndefined();

@@ -1,6 +1,8 @@
 import { MessageNotFoundError } from '../application/message-not-found.error.js';
-import { CannotFollowYourselfError } from '../application/usecases/follow-user.usecase.js';
+import { UserNotFoundError } from '../application/user-not-found.error.js';
+import { UserNameTakenError } from '../application/usecases/register-user.usecase.js';
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
+import { CannotFollowYourselfError, EmptyUserNameError } from '../domain/user.js';
 
 // Le texte montré à l'utilisateur. Le domaine donne l'erreur, apps choisit les mots.
 export function errorText(error: Error): string {
@@ -18,6 +20,15 @@ export function errorText(error: Error): string {
   }
   if (error instanceof CannotFollowYourselfError) {
     return 'On ne peut pas se suivre soi-même';
+  }
+  if (error instanceof EmptyUserNameError) {
+    return 'Le nom est vide';
+  }
+  if (error instanceof UserNameTakenError) {
+    return 'Ce nom est déjà pris';
+  }
+  if (error instanceof UserNotFoundError) {
+    return "Ce compte n'existe pas";
   }
   return 'Action refusée';
 }

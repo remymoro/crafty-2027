@@ -10,7 +10,10 @@ beforeAll(async () => {
   repository = new PrismaFolloweeRepository(database.prisma);
 });
 
-beforeEach(() => database.clear());
+beforeEach(async () => {
+  await database.clear();
+  await database.givenUsers('Alice', 'Bob', 'Charlie', 'Tom');
+});
 
 afterAll(() => database?.stop());
 

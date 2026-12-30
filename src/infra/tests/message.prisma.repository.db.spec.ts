@@ -11,7 +11,10 @@ beforeAll(async () => {
   repository = new PrismaMessageRepository(database.prisma);
 });
 
-beforeEach(() => database.clear());
+beforeEach(async () => {
+  await database.clear();
+  await database.givenUsers('Alice', 'Bob');
+});
 
 // ?. : si le démarrage a échoué, il n'y a rien à arrêter.
 afterAll(() => database?.stop());

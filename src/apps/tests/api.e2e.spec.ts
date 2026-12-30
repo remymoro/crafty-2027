@@ -32,7 +32,10 @@ beforeAll(async () => {
   await app.init();
 });
 
-beforeEach(() => database.clear());
+beforeEach(async () => {
+  await database.clear();
+  await database.givenUsers('Alice', 'Bob');
+});
 
 afterAll(async () => {
   await app?.close();
@@ -44,15 +47,36 @@ const get = (url: string) => app.inject({ method: 'GET', url });
 
 const givenMessage = (id: string, authorId: string, text: string) =>
   database.prisma.message.create({
-    data: {
-      id,
-      text,
-      publishedAt: now,
-      author: { connectOrCreate: { where: { name: authorId }, create: { name: authorId } } },
-    },
+    data: { id, authorId, text, publishedAt: now },
   });
 
 describe('API (de bout en bout)', () => {
+  test('POST /register adds the user', async () => {
+    const response = await post('/register', { user: 'Charlie' });
+
+    expect(response.statusCode).toBe(201);
+    expect(await database.prisma.user.count({ where: { name: 'Charlie' } })).toBe(1);
+  });
+
+  test('POST /register answers 409 when the name is taken', async () => {
+    const response = await post('/register', { user: 'ALICE' });
+
+    expect(response.statusCode).toBe(409);
+  });
+
+  test('POST /post answers 404 when the user is not registered', async () => {
+    const response = await post('/post', { user: 'Zorro', message: 'Hello' });
+
+    expect(response.statusCode).toBe(404);
+    expect(await database.prisma.message.count()).toBe(0);
+  });
+
+  test.each(['/view', '/wall'])('GET %s answers 404 when the user is not registered', async (url) => {
+    const response = await get(`${url}?user=Zorro`);
+
+    expect(response.statusCode).toBe(404);
+  });
+
   test('POST /post saves the message', async () => {
     const response = await post('/post', { user: 'Alice', message: 'Hello' });
 
@@ -137,7 +161,7 @@ describe('API (de bout en bout)', () => {
     const response = await post('/follow', { user: 'Alice', followee: 'Alice' });
 
     expect(response.statusCode).toBe(400);
-    expect(await database.prisma.user.count()).toBe(0);
+    expect((await get('/wall?user=Alice')).json()).toEqual([]);
   });
 
   test('POST /unfollow removes the messages from the wall but keeps them', async () => {

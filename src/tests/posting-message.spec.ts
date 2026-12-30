@@ -1,4 +1,5 @@
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
+import { UserNotFoundError } from '../application/user-not-found.error.js';
 import { EmptyMessageError, MessageTooLongError } from '../domain/message.js';
 import { messageBuilder } from './message.builder.js';
 import { createMessagingFixture } from './messaging.fixture.js';
@@ -8,6 +9,7 @@ let fixture: MessagingFixture;
 
 beforeEach(() => {
   fixture = createMessagingFixture();
+  fixture.givenUsersExist('Alice');
 });
 
 describe('Feature: Posting a message', () => {
@@ -87,6 +89,25 @@ describe('Feature: Posting a message', () => {
     });
   });
 
+  describe('Rule: Only a registered user can post', () => {
+    test('Zorro is not registered, he cannot post', async () => {
+      fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
+
+      await fixture.whenUserPostsMessage({ id: 'message-id', text: 'Hello', author: 'Zorro' });
+
+      fixture.thenErrorShouldBe(UserNotFoundError);
+      await fixture.thenMessageShouldNotExist('message-id');
+    });
+
+    test('"alice" posts as Alice', async () => {
+      fixture.givenNowIs(new Date('2023-01-19T19:00:00.000Z'));
+
+      await fixture.whenUserPostsMessage({ id: 'message-id', text: 'Hello', author: 'alice' });
+
+      await fixture.thenAuthorShouldBe('message-id', 'Alice');
+    });
+  });
+
   describe('Rule: A technical failure is not an expected error', () => {
     test('The failure is thrown, not hidden in a Result', async () => {
       const brokenClock = {
@@ -94,7 +115,11 @@ describe('Feature: Posting a message', () => {
           throw new Error('Clock failure');
         },
       };
-      const useCase = new PostMessageUseCase(fixture.messageRepository, brokenClock);
+      const useCase = new PostMessageUseCase(
+        fixture.messageRepository,
+        fixture.userRepository,
+        brokenClock,
+      );
 
       const posting = useCase.handle({ id: 'message-id', text: 'Hello', author: 'Alice' });
 

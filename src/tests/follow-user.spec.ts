@@ -1,10 +1,12 @@
-import { CannotFollowYourselfError } from '../application/usecases/follow-user.usecase.js';
+import { UserNotFoundError } from '../application/user-not-found.error.js';
+import { CannotFollowYourselfError } from '../domain/user.js';
 import { createFollowingFixture } from './following.fixture.js';
 
 describe('Feature: Following a user', () => {
   test('Alice can follow Bob', async () => {
     const fixture = createFollowingFixture();
     fixture.givenUserFollowees({ user: 'Alice', followees: ['Charlie'] });
+    fixture.givenUsersExist('Bob');
 
     await fixture.whenUserFollows({ user: 'Alice', userToFollow: 'Bob' });
 
@@ -13,17 +15,40 @@ describe('Feature: Following a user', () => {
 
   test('Alice can follow Bob when she follows nobody yet', async () => {
     const fixture = createFollowingFixture();
+    fixture.givenUsersExist('Alice', 'Bob');
 
     await fixture.whenUserFollows({ user: 'Alice', userToFollow: 'Bob' });
 
     await fixture.thenUserFolloweesAre({ user: 'Alice', followees: ['Bob'] });
   });
 
-  test('Alice cannot follow herself', async () => {
+  test('Alice can write the name in lowercase', async () => {
+    const fixture = createFollowingFixture();
+    fixture.givenUsersExist('Alice', 'Bob');
+
+    await fixture.whenUserFollows({ user: 'alice', userToFollow: 'bob' });
+
+    await fixture.thenUserFolloweesAre({ user: 'Alice', followees: ['Bob'] });
+  });
+
+  test.each([
+    { user: 'Alice', userToFollow: 'Zorro' },
+    { user: 'Zorro', userToFollow: 'Alice' },
+  ])('$user cannot follow $userToFollow: Zorro is not registered', async (command) => {
+    const fixture = createFollowingFixture();
+    fixture.givenUsersExist('Alice');
+
+    await fixture.whenUserFollows(command);
+
+    fixture.thenErrorShouldBe(UserNotFoundError);
+    await fixture.thenUserFolloweesAre({ user: command.user, followees: [] });
+  });
+
+  test.each(['Alice', 'alice'])('Alice cannot follow herself as "%s"', async (userToFollow) => {
     const fixture = createFollowingFixture();
     fixture.givenUserFollowees({ user: 'Alice', followees: ['Charlie'] });
 
-    await fixture.whenUserFollows({ user: 'Alice', userToFollow: 'Alice' });
+    await fixture.whenUserFollows({ user: 'Alice', userToFollow });
 
     fixture.thenErrorShouldBe(CannotFollowYourselfError);
     await fixture.thenUserFolloweesAre({ user: 'Alice', followees: ['Charlie'] });
