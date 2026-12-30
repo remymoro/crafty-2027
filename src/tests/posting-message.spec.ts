@@ -1,3 +1,5 @@
+import { PostMessageUseCase } from '../post-message.usecase.js';
+
 describe('Feature: Posting a message', () => {
   describe('Rule: A message can contain a maximum of 280 characters', () => {
     test('Alice can post a message on her timeline', () => {
@@ -40,12 +42,7 @@ function whenUserPostsMessage(command: {
   text: string;
   author: string;
 }) {
-  message = {
-    id: command.id,
-    text: command.text,
-    author: command.author,
-    publishedAt: new Date(),
-  };
+   message = new PostMessageUseCase().handle(command);
 }
 
 function thenPostedMessageShouldBe(expectedMessage: {
