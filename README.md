@@ -41,4 +41,4 @@ La CI lance ces deux vérifications à chaque push sur `main` et sur chaque pull
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 40** terminées.
+Un commit par leçon. Leçons **28 à 41** terminées.

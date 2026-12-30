@@ -5,7 +5,8 @@ import type { Message } from './message.js';
 import type { MessageRepository } from './message.repository.js';
 
 export class FileSystemMessageRepository implements MessageRepository {
-  private readonly filePath = join(process.cwd(), 'message.json');
+  // Le chemin est paramétrable : les tests utilisent leur propre fichier.
+  constructor(private readonly filePath = join(process.cwd(), 'message.json')) {}
 
   async getById(id: string): Promise<Message | undefined> {
     const messages = await this.getMessages();
