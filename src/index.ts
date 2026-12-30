@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { Command } from 'commander';
 import { FileSystemMessageRepository } from './message.filesystem.repository.js';
 import { DateProvider, PostMessageUseCase } from './post-message.usecase.js';
+import { ViewTimelineUseCase } from './view-timeline.usecase.js';
 
 class RealDateProvider implements DateProvider {
   getNow(): Date {
@@ -9,7 +11,9 @@ class RealDateProvider implements DateProvider {
 }
 
 const messageRepository = new FileSystemMessageRepository();
-const postMessageUseCase = new PostMessageUseCase(messageRepository, new RealDateProvider());
+const dateProvider = new RealDateProvider();
+const postMessageUseCase = new PostMessageUseCase(messageRepository, dateProvider);
+const viewTimelineUseCase = new ViewTimelineUseCase(messageRepository, dateProvider);
 
 const program = new Command();
 program.version('1.0.0').description('Crafty social network');
@@ -20,8 +24,20 @@ program
   .argument('<message>', 'the message to post')
   .action(async (user: string, message: string) => {
     try {
-      await postMessageUseCase.handle({ id: 'some-id', author: user, text: message });
+      await postMessageUseCase.handle({ id: randomUUID(), author: user, text: message });
       console.log('✅ Message posté');
+    } catch (error) {
+      console.error('❌', error);
+      process.exitCode = 1;
+    }
+  });
+
+program
+  .command('view')
+  .argument('<user>', 'the user to view the timeline of')
+  .action(async (user: string) => {
+    try {
+      console.table(await viewTimelineUseCase.handle({ user }));
     } catch (error) {
       console.error('❌', error);
       process.exitCode = 1;
