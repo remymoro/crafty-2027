@@ -48,13 +48,13 @@ npm run crafty -- delete Alice <id-du-message>
 | Requête | Données |
 |---|---|
 | `POST /register` | `{ "user": "Alice", "password": "..." }`, 15 caractères minimum |
-| `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
-| `POST /reply` | `{ "user": "Bob", "messageId": "...", "message": "Salut Alice" }` |
+| `POST /post` | `{ "message": "Bonjour" }` |
+| `POST /reply` | `{ "messageId": "...", "message": "Salut Alice" }` |
 | `GET /conversation?messageId=...` | le message (`null` s'il est supprimé) et ses réponses |
-| `POST /edit` | `{ "user": "Alice", "messageId": "...", "message": "Nouveau texte" }` |
-| `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
-| `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
-| `POST /unfollow` | `{ "user": "Alice", "followee": "Bob" }` |
+| `POST /edit` | `{ "messageId": "...", "message": "Nouveau texte" }` |
+| `POST /delete` | `{ "messageId": "..." }` |
+| `POST /follow` | `{ "followee": "Bob" }` |
+| `POST /unfollow` | `{ "followee": "Bob" }` |
 | `POST /login` | `{ "user": "Alice", "password": "..." }`, renvoie `{ token, expiresAt }` |
 | `POST /logout` | ferme la session, avec l'en-tête `Authorization: Bearer <jeton>` |
 | `GET /me` | qui est connecté, avec le même en-tête |
@@ -62,6 +62,8 @@ npm run crafty -- delete Alice <id-du-message>
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies, par 20 : `{ messages, next }` |
 | `GET /wall?user=Alice&before=...` | la suite, avec la valeur de `next` |
+
+Pour publier, répondre, modifier, supprimer, suivre ou chercher, il faut le jeton donné par `/login`, dans l'en-tête `Authorization: Bearer <jeton>`. Lire et s'inscrire restent publics.
 
 Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message ou le compte n'existe pas, `409` si le nom est déjà pris, `401` si on n'est pas connecté ou si le mot de passe est faux.
 
