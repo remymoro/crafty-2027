@@ -1,6 +1,6 @@
 import type { FastifyReply } from 'fastify';
-import type { TimelinePresenter } from '@crafty/core/application/timeline.presenter.js';
-import type { Timeline } from '@crafty/core/domain/timeline.js';
+import type { TimelinePresenter } from '@crafty/core/application/messaging/timeline.presenter.js';
+import type { Timeline } from '@crafty/core/domain/messaging/timeline.js';
 import { writePosition } from '@crafty/shared/message-position.js';
 
 // Une page du mur. next vaut null à la fin ; sinon, on le renvoie dans ?before=

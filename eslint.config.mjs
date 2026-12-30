@@ -11,6 +11,20 @@ const sansApplication = {
   message: 'domain ne doit pas dépendre de application.',
 };
 
+// Les thèmes de core, et ceux qu'ils ont le droit d'utiliser. Il n'y a pas de boucle.
+const THEMES = {
+  users: [],
+  authentication: ['users'],
+  following: ['users'],
+  messaging: ['users', 'following'],
+};
+const sansAutreTheme = (theme) => ({
+  group: Object.keys(THEMES)
+    .filter((other) => other !== theme && !THEMES[theme].includes(other))
+    .map((other) => `**/${other}/**`),
+  message: `${theme} peut seulement utiliser : ${THEMES[theme].join(', ') || 'aucun autre thème'}.`,
+});
+
 // ESLint ne vérifie ici qu'une chose : qui a le droit d'importer quoi.
 // Les étiquettes (type:core, type:app…) sont dans le package.json de chaque projet.
 export default [
@@ -69,4 +83,21 @@ export default [
     files: ['libs/core/src/domain/**/*.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [sansNode, sansApplication] }] },
   },
+  ...Object.keys(THEMES).flatMap((theme) => [
+    {
+      files: [`libs/core/src/domain/${theme}/**/*.ts`],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          { patterns: [sansNode, sansApplication, sansAutreTheme(theme)] },
+        ],
+      },
+    },
+    {
+      files: [`libs/core/src/application/${theme}/**/*.ts`],
+      rules: {
+        'no-restricted-imports': ['error', { patterns: [sansNode, sansAutreTheme(theme)] }],
+      },
+    },
+  ]),
 ];

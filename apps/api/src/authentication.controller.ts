@@ -13,9 +13,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { RouteSchema } from '@nestjs/platform-fastify';
-import { LoginUseCase } from '@crafty/core/application/usecases/login.usecase.js';
-import type { LoginResult } from '@crafty/core/application/usecases/login.usecase.js';
-import { LogoutUseCase } from '@crafty/core/application/usecases/logout.usecase.js';
+import { LoginUseCase } from '@crafty/core/application/authentication/login.usecase.js';
+import type { LoginResult } from '@crafty/core/application/authentication/login.usecase.js';
+import { LogoutUseCase } from '@crafty/core/application/authentication/logout.usecase.js';
 import { errorText } from '@crafty/shared/error-text.js';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { readRequestToken } from './request-token.js';

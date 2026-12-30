@@ -41,7 +41,7 @@ Un projet est un dossier qui contient un `package.json`. Crafty en a sept :
 C'est npm qui relie les projets, grâce à `workspaces` dans le `package.json` principal. `npm ci` crée des liens dans `node_modules/@crafty/`. On peut alors écrire :
 
 ```ts
-import { Message } from '@crafty/core/domain/message.js';
+import { Message } from '@crafty/core/domain/messaging/message.js';
 ```
 
 Dans un même projet, on garde un import relatif (`./message.js`).
@@ -132,6 +132,7 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | 2. Règles | `nx-2-regles` | n° 20 | `6c870e1` imposer les règles de dépendances | fusionné |
 | 3a. Cookie | `nx-3a-cookie` | n° 21 | `1b00c55` se connecter avec un cookie | fusionné |
 | 3b. Site Angular | `nx-3b-angular` | n° 22 | `a239724` s'inscrire, se connecter et lire son mur | fusionné |
+| Rangement | `ranger-par-theme` | à venir | « core et tests rangés par thème », puis « petits tests à côté de leur fichier » | en cours |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
 Le nom de la branche 4 est prévu, elle n'existe pas encore.
@@ -282,6 +283,35 @@ Règles, vérifiées par `npm run lint` :
 | `tests` | `core`, `infra`, `shared` |
 
 Dans `core`, `domain` ne peut pas non plus importer `application`.
+
+### L'intérieur de `core` : un dossier par thème
+
+```text
+libs/core/src/
+├── domain/
+│   ├── users/            user
+│   ├── authentication/   password, session
+│   └── messaging/        message, conversation, timeline
+├── application/
+│   ├── users/            chercher un utilisateur
+│   ├── authentication/   s'inscrire, se connecter, se déconnecter
+│   ├── following/        suivre, ne plus suivre
+│   ├── messaging/        publier, répondre, modifier, supprimer, lire
+│   ├── date-provider.ts  commun à plusieurs thèmes
+│   └── result.ts         commun à plusieurs thèmes
+└── testing/              ce qui aide à écrire les tests
+```
+
+Chaque thème garde ensemble ses cas d'usage, ses ports et ses erreurs. Il n'y a pas de boucle entre les thèmes :
+
+| Thème | Peut utiliser |
+|---|---|
+| `users` | aucun autre thème |
+| `authentication` | `users` |
+| `following` | `users` |
+| `messaging` | `users`, `following` (le mur a besoin de savoir qui on suit) |
+
+L'inscription est dans `authentication`, car elle demande un mot de passe. Dans `users`, elle créerait une boucle. `npm run lint` vérifie ce tableau.
 
 `web` peut seulement utiliser les paquets Angular et `rxjs`.
 

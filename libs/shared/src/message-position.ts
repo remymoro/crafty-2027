@@ -1,4 +1,4 @@
-import type { MessagePosition } from '@crafty/core/domain/message.js';
+import type { MessagePosition } from '@crafty/core/domain/messaging/message.js';
 
 // Une position sous forme de texte, pour l'adresse de l'API et le terminal : date_id.
 export const writePosition = ({ publishedAt, id }: MessagePosition): string =>

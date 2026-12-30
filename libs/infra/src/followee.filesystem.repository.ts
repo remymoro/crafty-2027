@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Followee, FolloweeRepository } from '@crafty/core/application/followee.repository.js';
+import type { Followee, FolloweeRepository } from '@crafty/core/application/following/followee.repository.js';
 
 // Format du fichier : { "Alice": ["Bob", "Charlie"] }
 export class FileSystemFolloweeRepository implements FolloweeRepository {

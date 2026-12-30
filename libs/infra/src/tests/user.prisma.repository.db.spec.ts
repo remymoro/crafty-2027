@@ -1,4 +1,4 @@
-import { User } from '@crafty/core/domain/user.js';
+import { User } from '@crafty/core/domain/users/user.js';
 import { PrismaUserRepository } from '../prisma/user.prisma.repository.js';
 import { startTestDatabase } from './test-database.js';
 import type { TestDatabase } from './test-database.js';

@@ -1,5 +1,5 @@
-import type { MessagePageQuery } from '@crafty/core/application/message.repository.js';
-import type { Message, MessagePosition } from '@crafty/core/domain/message.js';
+import type { MessagePageQuery } from '@crafty/core/application/messaging/message.repository.js';
+import type { Message, MessagePosition } from '@crafty/core/domain/messaging/message.js';
 
 // Négatif si a est plus récent que b.
 const newestFirst = (a: MessagePosition, b: MessagePosition): number => {

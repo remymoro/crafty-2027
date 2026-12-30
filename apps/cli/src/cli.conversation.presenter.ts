@@ -1,7 +1,7 @@
-import type { ConversationPresenter } from '@crafty/core/application/conversation.presenter.js';
+import type { ConversationPresenter } from '@crafty/core/application/messaging/conversation.presenter.js';
 import type { DateProvider } from '@crafty/core/application/date-provider.js';
-import type { Conversation } from '@crafty/core/domain/conversation.js';
-import type { MessageData } from '@crafty/core/domain/message.js';
+import type { Conversation } from '@crafty/core/domain/messaging/conversation.js';
+import type { MessageData } from '@crafty/core/domain/messaging/message.js';
 import { publicationTime } from '@crafty/shared/publication-time.js';
 
 // Pour le terminal : le message, puis ses réponses décalées à droite.

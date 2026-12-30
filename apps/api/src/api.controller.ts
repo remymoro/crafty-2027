@@ -17,23 +17,23 @@ import {
 import type { HttpException } from '@nestjs/common';
 import { RouteSchema } from '@nestjs/platform-fastify';
 import type { FastifyReply } from 'fastify';
-import { MessageNotFoundError } from '@crafty/core/application/message-not-found.error.js';
-import { UserNotFoundError } from '@crafty/core/application/user-not-found.error.js';
-import { DeleteMessageUseCase } from '@crafty/core/application/usecases/delete-message.usecase.js';
-import { EditMessageUseCase } from '@crafty/core/application/usecases/edit-message.usecase.js';
-import { FollowUserUseCase } from '@crafty/core/application/usecases/follow-user.usecase.js';
-import { PostMessageUseCase } from '@crafty/core/application/usecases/post-message.usecase.js';
+import { MessageNotFoundError } from '@crafty/core/application/messaging/message-not-found.error.js';
+import { UserNotFoundError } from '@crafty/core/application/users/user-not-found.error.js';
+import { DeleteMessageUseCase } from '@crafty/core/application/messaging/delete-message.usecase.js';
+import { EditMessageUseCase } from '@crafty/core/application/messaging/edit-message.usecase.js';
+import { FollowUserUseCase } from '@crafty/core/application/following/follow-user.usecase.js';
+import { PostMessageUseCase } from '@crafty/core/application/messaging/post-message.usecase.js';
 import {
   RegisterUserUseCase,
   UserNameTakenError,
-} from '@crafty/core/application/usecases/register-user.usecase.js';
-import { ReplyToMessageUseCase } from '@crafty/core/application/usecases/reply-to-message.usecase.js';
-import { SearchUsersUseCase } from '@crafty/core/application/usecases/search-users.usecase.js';
-import { UnfollowUserUseCase } from '@crafty/core/application/usecases/unfollow-user.usecase.js';
-import { ViewConversationUseCase } from '@crafty/core/application/usecases/view-conversation.usecase.js';
-import { ViewTimelineUseCase } from '@crafty/core/application/usecases/view-timeline.usecase.js';
-import { ViewWallUseCase } from '@crafty/core/application/usecases/view-wall.usecase.js';
-import { NotMessageAuthorError } from '@crafty/core/domain/message.js';
+} from '@crafty/core/application/authentication/register-user.usecase.js';
+import { ReplyToMessageUseCase } from '@crafty/core/application/messaging/reply-to-message.usecase.js';
+import { SearchUsersUseCase } from '@crafty/core/application/users/search-users.usecase.js';
+import { UnfollowUserUseCase } from '@crafty/core/application/following/unfollow-user.usecase.js';
+import { ViewConversationUseCase } from '@crafty/core/application/messaging/view-conversation.usecase.js';
+import { ViewTimelineUseCase } from '@crafty/core/application/messaging/view-timeline.usecase.js';
+import { ViewWallUseCase } from '@crafty/core/application/messaging/view-wall.usecase.js';
+import { NotMessageAuthorError } from '@crafty/core/domain/messaging/message.js';
 import { errorText } from '@crafty/shared/error-text.js';
 import { ApiConversationPresenter } from './api.conversation.presenter.js';
 import { POSITION_ERROR_TEXT, readPosition } from '@crafty/shared/message-position.js';

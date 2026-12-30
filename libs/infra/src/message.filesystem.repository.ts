@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { Message } from '@crafty/core/domain/message.js';
-import type { MessagePageQuery, MessageRepository } from '@crafty/core/application/message.repository.js';
+import { Message } from '@crafty/core/domain/messaging/message.js';
+import type { MessagePageQuery, MessageRepository } from '@crafty/core/application/messaging/message.repository.js';
 import { messagePage } from './message-page.js';
 
 export class FileSystemMessageRepository implements MessageRepository {

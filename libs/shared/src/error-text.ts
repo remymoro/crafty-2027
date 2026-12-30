@@ -1,10 +1,10 @@
-import { MessageNotFoundError } from '@crafty/core/application/message-not-found.error.js';
-import { UserNotFoundError } from '@crafty/core/application/user-not-found.error.js';
-import { InvalidCredentialsError } from '@crafty/core/application/usecases/login.usecase.js';
-import { UserNameTakenError } from '@crafty/core/application/usecases/register-user.usecase.js';
-import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '@crafty/core/domain/message.js';
-import { PasswordTooLongError, PasswordTooShortError } from '@crafty/core/domain/password.js';
-import { CannotFollowYourselfError, EmptyUserNameError } from '@crafty/core/domain/user.js';
+import { MessageNotFoundError } from '@crafty/core/application/messaging/message-not-found.error.js';
+import { UserNotFoundError } from '@crafty/core/application/users/user-not-found.error.js';
+import { InvalidCredentialsError } from '@crafty/core/application/authentication/login.usecase.js';
+import { UserNameTakenError } from '@crafty/core/application/authentication/register-user.usecase.js';
+import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '@crafty/core/domain/messaging/message.js';
+import { PasswordTooLongError, PasswordTooShortError } from '@crafty/core/domain/authentication/password.js';
+import { CannotFollowYourselfError, EmptyUserNameError } from '@crafty/core/domain/users/user.js';
 
 // Le texte montré à l'utilisateur. Le domaine donne l'erreur, apps choisit les mots.
 export function errorText(error: Error): string {
