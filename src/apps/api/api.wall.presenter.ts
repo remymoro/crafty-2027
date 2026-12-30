@@ -1,0 +1,16 @@
+import type { FastifyReply } from 'fastify';
+import type { TimelinePresenter } from '../../application/timeline.presenter.js';
+import type { Timeline } from '../../domain/timeline.js';
+import { writePosition } from '../message-position.js';
+
+// Une page du mur. next vaut null à la fin ; sinon, on le renvoie dans ?before=
+export class ApiWallPresenter implements TimelinePresenter {
+  constructor(private readonly reply: FastifyReply) {}
+
+  show(timeline: Timeline): void {
+    this.reply.status(200).send({
+      messages: timeline.data,
+      next: timeline.next ? writePosition(timeline.next) : null,
+    });
+  }
+}

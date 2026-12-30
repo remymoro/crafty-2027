@@ -46,6 +46,23 @@ describe('PrismaMessageRepository', () => {
     ]);
   });
 
+  test('findPage() returns the newest messages of these authors, after a position', async () => {
+    const at = (minute: number) => new Date(Date.UTC(2023, 1, 9, 15, minute));
+    await repository.save(aliceMessage.withId('m1').publishedAt(at(1)).build());
+    await repository.save(aliceMessage.withId('m2').publishedAt(at(2)).build());
+    await repository.save(aliceMessage.withId('m3').publishedAt(at(2)).authoredBy('Bob').build());
+    await repository.save(aliceMessage.withId('m4').publishedAt(at(3)).build());
+    await database.givenUsers('Tom');
+    await repository.save(aliceMessage.withId('m5').publishedAt(at(4)).authoredBy('Tom').build());
+    const authors = ['Alice', 'Bob'];
+
+    const first = await repository.findPage({ authors, limit: 2 });
+    const second = await repository.findPage({ authors, limit: 2, before: first[1]!.position });
+
+    expect(first.map((message) => message.id)).toEqual(['m4', 'm3']);
+    expect(second.map((message) => message.id)).toEqual(['m2', 'm1']);
+  });
+
   test('findReplies() returns only the replies to this message', async () => {
     const reply = aliceMessage.withId('m2').authoredBy('Bob').replyingTo('m1').build();
     await repository.save(aliceMessage.build());

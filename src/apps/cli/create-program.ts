@@ -15,6 +15,7 @@ import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.us
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
 import { DATE_PROVIDER } from '../crafty.module.js';
 import { errorText } from '../error-text.js';
+import { POSITION_ERROR_TEXT, readPosition } from '../message-position.js';
 import { DefaultTimelinePresenter } from '../timeline.default.presenter.js';
 import { CliConversationPresenter } from './cli.conversation.presenter.js';
 import { CliTimelinePresenter } from './cli.timeline.presenter.js';
@@ -225,9 +226,19 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
   program
     .command('wall')
     .argument('<user>', 'the user to view the wall of')
-    .action(async (user: string) => {
+    .option('--before <position>', 'where to continue, given at the end of the previous page')
+    .action(async (user: string, options: { before?: string }) => {
       try {
-        const result = await crafty.get(ViewWallUseCase).handle({ user }, timelinePresenter);
+        const before = options.before === undefined ? undefined : readPosition(options.before);
+        if (options.before !== undefined && !before) {
+          console.error('❌', POSITION_ERROR_TEXT);
+          process.exitCode = 1;
+          return;
+        }
+
+        const result = await crafty
+          .get(ViewWallUseCase)
+          .handle({ user, before }, timelinePresenter);
         if (result.isErr()) {
           console.error('❌', errorText(result.error));
           process.exitCode = 1;

@@ -1,4 +1,5 @@
 import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
+import type { MessagePosition } from '../domain/message.js';
 import type { TimelinePresenter } from '../application/timeline.presenter.js';
 import { DefaultTimelinePresenter } from '../apps/timeline.default.presenter.js';
 import type { TimelineLine } from '../apps/timeline.default.presenter.js';
@@ -31,7 +32,80 @@ describe('Feature: Viewing a wall', () => {
       fixture.thenUserShouldSee([charlieLine, aliceLine]);
     });
   });
+
+  describe('Rule: The wall is read by pages of 20 messages', () => {
+    test('20 messages fit in one page, there is no next page', async () => {
+      const fixture = createFixture();
+      fixture.messaging.givenTheFollowingMessagesExist(manyMessages(20));
+
+      await fixture.whenUserSeesTheWallOf('Alice');
+
+      fixture.thenTextsShouldBe(range(20, 1));
+      fixture.thenThereIsNoNextPage();
+    });
+
+    test('The next page starts after the last message read', async () => {
+      const fixture = createFixture();
+      fixture.messaging.givenTheFollowingMessagesExist(manyMessages(25));
+
+      await fixture.whenUserSeesTheWallOf('Alice');
+      fixture.thenTextsShouldBe(range(25, 6));
+
+      await fixture.whenUserSeesTheNextPageOf('Alice');
+      fixture.thenTextsShouldBe(range(5, 1));
+      fixture.thenThereIsNoNextPage();
+    });
+
+    test('A message posted in the meantime does not shift the next page', async () => {
+      const fixture = createFixture();
+      fixture.messaging.givenTheFollowingMessagesExist(manyMessages(25));
+      await fixture.whenUserSeesTheWallOf('Alice');
+      fixture.messaging.givenTheFollowingMessagesExist([numberedMessage(26)]);
+
+      await fixture.whenUserSeesTheNextPageOf('Alice');
+
+      fixture.thenTextsShouldBe(range(5, 1));
+    });
+
+    test('The next page works even if the last message read is deleted', async () => {
+      const fixture = createFixture();
+      fixture.messaging.givenTheFollowingMessagesExist(manyMessages(25));
+      await fixture.whenUserSeesTheWallOf('Alice');
+      await fixture.messaging.whenUserDeletesMessage({ user: 'Alice', messageId: 'id-06' });
+
+      await fixture.whenUserSeesTheNextPageOf('Alice');
+
+      fixture.thenTextsShouldBe(range(5, 1));
+    });
+
+    test('Messages posted at the same time are all shown once', async () => {
+      const fixture = createFixture();
+      const sameDate = new Date('2023-02-09T15:00:00.000Z');
+      fixture.messaging.givenTheFollowingMessagesExist(manyMessages(25, sameDate));
+
+      await fixture.whenUserSeesTheWallOf('Alice');
+      const firstPage = fixture.textsSeen();
+      await fixture.whenUserSeesTheNextPageOf('Alice');
+
+      expect([...firstPage, ...fixture.textsSeen()].toSorted()).toEqual(range(25, 1).toSorted());
+    });
+  });
 });
+
+const numberedMessage = (number: number, date = new Date(Date.UTC(2023, 1, 9, 15, number))) =>
+  messageBuilder()
+    .withId(`id-${String(number).padStart(2, '0')}`)
+    .authoredBy('Alice')
+    .withText(`Message ${number}`)
+    .publishedAt(date)
+    .build();
+
+const manyMessages = (count: number, date?: Date) =>
+  Array.from({ length: count }, (_, index) => numberedMessage(index + 1, date));
+
+// range(5, 1) : « Message 5 », « Message 4 »… jusqu'à « Message 1 ».
+const range = (first: number, last: number) =>
+  Array.from({ length: first - last + 1 }, (_, index) => `Message ${first - index}`);
 
 const messages = [
   messageBuilder()
@@ -70,6 +144,7 @@ const createFixture = () => {
   const messaging = createMessagingFixture();
   const following = createFollowingFixture();
   const dateProvider = new StubDateProvider();
+  dateProvider.now = new Date('2023-02-09T16:00:00.000Z');
   // Les mêmes repositories que ceux remplis par les deux fixtures.
   const viewWallUseCase = new ViewWallUseCase(
     messaging.messageRepository,
@@ -77,10 +152,12 @@ const createFixture = () => {
     messaging.userRepository,
   );
   let wall: TimelineLine[] = [];
+  let next: MessagePosition | undefined;
   const defaultTimelinePresenter = new DefaultTimelinePresenter(dateProvider);
   const wallPresenter: TimelinePresenter = {
     show(timeline) {
       wall = defaultTimelinePresenter.show(timeline);
+      next = timeline.next;
     },
   };
 
@@ -92,6 +169,17 @@ const createFixture = () => {
     },
     async whenUserSeesTheWallOf(user: string) {
       await viewWallUseCase.handle({ user }, wallPresenter);
+    },
+    async whenUserSeesTheNextPageOf(user: string) {
+      expect(next).toBeDefined();
+      await viewWallUseCase.handle({ user, before: next }, wallPresenter);
+    },
+    textsSeen: () => wall.map((line) => line.text),
+    thenTextsShouldBe(texts: string[]) {
+      expect(wall.map((line) => line.text)).toEqual(texts);
+    },
+    thenThereIsNoNextPage() {
+      expect(next).toBeUndefined();
     },
     thenUserShouldSee(expectedWall: TimelineLine[]) {
       expect(wall).toEqual(expectedWall);

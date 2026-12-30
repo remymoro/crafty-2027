@@ -77,6 +77,7 @@ describe('Terminal (de bout en bout)', () => {
     ['follow', 'Alice', 'Zorro'],
     ['unfollow', 'Alice', 'Zorro'],
     ['wall', 'Zorro'],
+    ['wall', 'Alice', '--before', 'hello'],
   ])('%s is refused for %s', async (...args) => {
     await run(...args);
 
@@ -195,6 +196,19 @@ describe('Terminal (de bout en bout)', () => {
     await run('wall', 'Alice');
 
     expect(console.table).toHaveBeenCalledWith([]);
+  });
+
+  test('wall shows how to read the next page', async () => {
+    for (let number = 1; number <= 21; number += 1) {
+      await run('post', 'Alice', `Message ${number}`);
+    }
+
+    await run('wall', 'Alice');
+    const [help] = vi.mocked(console.log).mock.lastCall ?? [];
+    expect(help).toContain('--before ');
+
+    await run('wall', 'Alice', '--before', String(help).split('--before ')[1] ?? '');
+    expect(vi.mocked(console.table).mock.lastCall?.[0]).toHaveLength(1);
   });
 
   test('follow then wall shows the messages of the followee', async () => {

@@ -12,6 +12,12 @@ export type MessageData = {
   replyTo?: string; // l'id du message auquel on répond
 };
 
+// La place d'un message dans le temps. L'id départage deux messages publiés au même instant.
+export type MessagePosition = {
+  publishedAt: Date;
+  id: string;
+};
+
 // Entité : elle a une identité (id) et protège ses données.
 export class Message {
   constructor(
@@ -40,6 +46,10 @@ export class Message {
 
   get replyTo() {
     return this._replyTo;
+  }
+
+  get position(): MessagePosition {
+    return { publishedAt: this.publishedAt, id: this.id };
   }
 
   editText(user: string, text: string): void {

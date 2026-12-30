@@ -35,7 +35,9 @@ import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js
 import { NotMessageAuthorError } from '../../domain/message.js';
 import { errorText } from '../error-text.js';
 import { ApiConversationPresenter } from './api.conversation.presenter.js';
+import { POSITION_ERROR_TEXT, readPosition } from '../message-position.js';
 import { ApiTimelinePresenter } from './api.timeline.presenter.js';
+import { ApiWallPresenter } from './api.wall.presenter.js';
 
 // Fastify refuse la requête (400) s'il manque un de ces champs.
 const required = (...fields: string[]) => ({
@@ -192,8 +194,20 @@ export class ApiController {
 
   @Get('wall')
   @RouteSchema({ querystring: required('user') })
-  async wall(@Query('user') user: string, @Res() reply: FastifyReply): Promise<void> {
-    const result = await this.viewWallUseCase.handle({ user }, new ApiTimelinePresenter(reply));
+  async wall(
+    @Query('user') user: string,
+    @Query('before') before: string | undefined,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    const position = before === undefined ? undefined : readPosition(before);
+    if (before !== undefined && !position) {
+      throw new BadRequestException(POSITION_ERROR_TEXT);
+    }
+
+    const result = await this.viewWallUseCase.handle(
+      { user, before: position },
+      new ApiWallPresenter(reply),
+    );
     if (result.isErr()) {
       throw toHttpException(result.error);
     }

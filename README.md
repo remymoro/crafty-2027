@@ -33,7 +33,7 @@ npm run crafty -- post Alice "Bonjour"
 npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
 npm run crafty -- unfollow Alice Bob
-npm run crafty -- wall Alice
+npm run crafty -- wall Alice       # 20 messages, puis la commande pour lire la suite
 npm run crafty -- reply Bob <id-du-message> "Salut Alice"
 npm run crafty -- conversation <id-du-message>
 npm run crafty -- edit Alice <id-du-message> "Nouveau texte"
@@ -56,7 +56,8 @@ npm run crafty -- delete Alice <id-du-message>
 | `POST /unfollow` | `{ "user": "Alice", "followee": "Bob" }` |
 | `GET /users?search=al` | les noms qui commencent par « al » |
 | `GET /view?user=Alice` | les messages d'Alice |
-| `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
+| `GET /wall?user=Alice` | ses messages et ceux des personnes suivies, par 20 : `{ messages, next }` |
+| `GET /wall?user=Alice&before=...` | la suite, avec la valeur de `next` |
 
 Réponses : `400` si le message est vide ou trop long, ou si on veut se suivre soi-même, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message ou le compte n'existe pas, `409` si le nom est déjà pris.
 
