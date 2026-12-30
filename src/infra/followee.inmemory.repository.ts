@@ -11,11 +11,11 @@ export class InMemoryFolloweeRepository implements FolloweeRepository {
     followees.forEach((followee) => this.addFollowee(followee));
   }
 
-  getFolloweesOf(user: string): string[] {
+  async getFolloweesOf(user: string): Promise<string[]> {
     return [...(this.followeesByUser.get(user) ?? [])];
   }
 
   private addFollowee({ user, followee }: Followee): void {
-    this.followeesByUser.set(user, [...this.getFolloweesOf(user), followee]);
+    this.followeesByUser.set(user, [...(this.followeesByUser.get(user) ?? []), followee]);
   }
 }

@@ -6,7 +6,7 @@ import { PostMessageUseCase } from '../application/usecases/post-message.usecase
 import type { PostMessageCommand } from '../application/usecases/post-message.usecase.js';
 import { StubDateProvider } from '../infra/stub-date-provider.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
-import type { TimelineMessage } from '../application/usecases/view-timeline.usecase.js';
+import type { TimelineMessage } from '../domain/timeline.js';
 
 // Toutes les étapes (given / when / then) de la messagerie, à un seul endroit.
 export const createMessagingFixture = () => {
@@ -19,6 +19,7 @@ export const createMessagingFixture = () => {
   let timeline: TimelineMessage[] = [];
 
   return {
+    messageRepository,
     givenTheFollowingMessagesExist(messages: Message[]) {
       messageRepository.givenExistingMessages(messages);
     },

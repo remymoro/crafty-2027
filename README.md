@@ -34,7 +34,7 @@ La CI vérifie les types et lance les tests à chaque push sur `main` et sur cha
 
 | Dossier | Rôle |
 |---|---|
-| `src/domain` | les règles métier : `Message`, `MessageText`, temps écoulé |
+| `src/domain` | les règles métier : `Message`, `MessageText`, `Timeline`, temps écoulé |
 | `src/application` | les cas d'usage (`usecases`) et les contrats dont ils ont besoin (ports) |
 | `src/infra` | les outils concrets : fichier, mémoire, horloge (adapters) |
 | `src/tests` | les tests, la fixture et le builder |
@@ -44,4 +44,4 @@ Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 45** terminées.
+Un commit par leçon. Leçons **28 à 46** terminées.
