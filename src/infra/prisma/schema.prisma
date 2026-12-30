@@ -1,0 +1,23 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  name      String    @id
+  messages  Message[]
+  followers User[]    @relation("UserFollows")
+  following User[]    @relation("UserFollows")
+}
+
+model Message {
+  id          String   @id
+  author      User     @relation(fields: [authorId], references: [name])
+  authorId    String
+  text        String
+  publishedAt DateTime
+}

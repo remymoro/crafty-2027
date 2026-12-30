@@ -22,6 +22,16 @@ npm run crafty -- edit <id-du-message> "Nouveau texte"   # l'id est dans message
 
 Les messages sont enregistrés dans `message.json` et les abonnements dans `followees.json`, dans le dossier courant.
 
+## Base de données (leçon 48)
+
+Les repositories Prisma existent, mais la ligne de commande utilise encore les fichiers. Pour créer la base en local, avec Docker :
+
+```bash
+cp .env.example .env
+docker compose up -d
+npm run db:migrate
+```
+
 ## Vérifier
 
 ```bash
@@ -46,4 +56,4 @@ Les dépendances vont vers l'intérieur : `infra` → `application` → `domain`
 
 ## Avancement
 
-Un commit par leçon. Leçons **28 à 47** terminées.
+Un commit par leçon. Leçons **28 à 48** terminées.

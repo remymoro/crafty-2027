@@ -3,4 +3,6 @@ dist
 *:Zone.Identifier
 message.json
 followees.json
+.env
+src/infra/prisma/generated
 coverage

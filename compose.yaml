@@ -1,0 +1,15 @@
+# Base de données locale, pour le développement uniquement.
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: crafty
+      POSTGRES_PASSWORD: crafty
+      POSTGRES_DB: crafty
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - database:/var/lib/postgresql/data
+
+volumes:
+  database:
