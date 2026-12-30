@@ -1,0 +1,173 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { App } from './app';
+import { routes } from './app.routes';
+
+// Le vrai site, page par page. Seule l'API est fausse.
+describe('web site', () => {
+  let fixture: ComponentFixture<App>;
+  let api: HttpTestingController;
+  let page: HTMLElement;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+    });
+    api = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(App);
+    page = fixture.nativeElement;
+  });
+
+  afterEach(() => api.verify());
+
+  // whenStable attendrait aussi la réponse de l'API : on laisse seulement la page avancer.
+  const settle = async () => {
+    for (let turn = 0; turn < 5; turn++) {
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+    }
+  };
+  const open = async (url: string) => {
+    void TestBed.inject(Router).navigateByUrl(url);
+    await settle();
+  };
+  const answer = async (url: string, body: object | null, status = 200) => {
+    const request = api.expectOne((each) => each.urlWithParams === url);
+    request.flush(body, { status, statusText: 'x' });
+    await settle();
+    return request.request;
+  };
+  const type = (id: string, value: string) => {
+    const input = page.querySelector<HTMLInputElement>(`#${id}`)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+  const click = async (text: string) => {
+    const buttons = [...page.querySelectorAll('button')];
+    buttons.find((button) => button.textContent?.trim() === text)!.click();
+    await settle();
+  };
+  const path = () => TestBed.inject(Router).url;
+  const message = (id: string, text: string) => ({
+    id,
+    author: 'Bob',
+    text,
+    publishedAt: '2023-02-14T19:00:00.000Z',
+  });
+  const openWall = async (part: object) => {
+    await open('/mur');
+    await answer('/api/me', { user: 'Alice' });
+    await answer('/api/wall?user=Alice', part);
+  };
+
+  test('sends a visitor to the login page', async () => {
+    await open('/');
+    await answer('/api/me', null, 401);
+
+    expect(path()).toBe('/connexion');
+    expect(page.querySelector('h1')?.textContent).toBe('Se connecter');
+  });
+
+  test('logs in, then shows the wall', async () => {
+    await open('/connexion');
+    type('user', 'alice');
+    type('password', 'a long enough password');
+    await click('Se connecter');
+
+    const login = await answer('/api/web/login', null, 204);
+    await answer('/api/me', { user: 'Alice' });
+    await answer('/api/wall?user=Alice', { messages: [message('m1', 'Bonjour')], next: null });
+
+    expect(login.body).toEqual({ user: 'alice', password: 'a long enough password' });
+    expect(path()).toBe('/mur');
+    expect(page.querySelector('header')?.textContent).toContain('Alice');
+    expect(page.querySelector('li')?.textContent).toContain('Bonjour');
+  });
+
+  test('shows why the login was refused, and stays on the page', async () => {
+    await open('/connexion');
+    type('user', 'Alice');
+    type('password', 'wrong');
+    await click('Se connecter');
+    await answer('/api/web/login', { message: 'Nom ou mot de passe incorrect' }, 401);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toBe('Nom ou mot de passe incorrect');
+    expect(path()).toBe('/connexion');
+  });
+
+  test('says when the server does not answer', async () => {
+    await open('/connexion');
+    type('user', 'Alice');
+    type('password', 'a long enough password');
+    await click('Se connecter');
+    await answer('/api/web/login', null, 502);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toContain('Le serveur ne répond pas');
+  });
+
+  test('registers, then logs in', async () => {
+    await open('/inscription');
+    type('user', 'Charlie');
+    type('password', 'a long enough password');
+    await click("S'inscrire");
+    await answer('/api/register', null, 201);
+    await answer('/api/web/login', null, 204);
+    await answer('/api/me', { user: 'Charlie' });
+    await answer('/api/wall?user=Charlie', { messages: [], next: null });
+
+    expect(path()).toBe('/mur');
+    expect(page.textContent).toContain('Ton mur est vide');
+  });
+
+  test('refuses a short password without asking the server', async () => {
+    await open('/inscription');
+    type('user', 'Charlie');
+    type('password', 'too short');
+    await click("S'inscrire");
+
+    expect(page.querySelector('#password-error')?.textContent).toContain('au moins 15 caractères');
+  });
+
+  test('reads the rest of the wall', async () => {
+    await openWall({ messages: [message('m2', 'Deux')], next: 'position' });
+    await click('Voir les messages plus anciens');
+    await answer('/api/wall?user=Alice&before=position', {
+      messages: [message('m1', 'Un')],
+      next: null,
+    });
+
+    const texts = [...page.querySelectorAll('.text')].map((each) => each.textContent);
+    expect(texts).toEqual(['Deux', 'Un']);
+    expect(page.textContent).not.toContain('Voir les messages plus anciens');
+  });
+
+  test('shows a message as text, never as HTML', async () => {
+    await openWall({ messages: [message('m1', '<img src=x onerror=alert(1)>')], next: null });
+
+    expect(page.querySelector('li img')).toBeNull();
+    expect(page.querySelector('.text')?.textContent).toBe('<img src=x onerror=alert(1)>');
+  });
+
+  test('can try again when the wall fails', async () => {
+    await open('/mur');
+    await answer('/api/me', { user: 'Alice' });
+    await answer('/api/wall?user=Alice', null, 500);
+    await click('Réessayer');
+    await answer('/api/wall?user=Alice', { messages: [message('m1', 'Bonjour')], next: null });
+
+    expect(page.querySelector('[role=alert]')).toBeNull();
+    expect(page.querySelector('.text')?.textContent).toBe('Bonjour');
+  });
+
+  test.each([204, 401])('logs out (the API answers %i)', async (status) => {
+    await openWall({ messages: [], next: null });
+    await click('Se déconnecter');
+    await answer('/api/logout', null, status);
+
+    expect(path()).toBe('/connexion');
+    expect(page.querySelector('header')?.textContent).not.toContain('Alice');
+  });
+});

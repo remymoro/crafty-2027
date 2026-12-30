@@ -28,6 +28,16 @@
         "^default",
         "{workspaceRoot}/eslint.config.mjs"
       ]
+    },
+    "build": {
+      "cache": true,
+      "inputs": [
+        "default",
+        "^default"
+      ],
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
     }
   }
 }

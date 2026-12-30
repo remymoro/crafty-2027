@@ -5,6 +5,7 @@
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-5FA04E?logo=nodedotjs&logoColor=white)
 ![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)
 ![NestJS 12](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![Angular 22](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Nx 24](https://img.shields.io/badge/Nx-24-143055?logo=nx&logoColor=white)
 ![Vitest 5](https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white)
 
@@ -82,6 +83,15 @@ npm run test:coverage   # la couverture de tests
 
 La CI vérifie les types et lance les tests à chaque push sur `main` et sur chaque pull request.
 
+## Le site
+
+```bash
+npm run start:api   # dans un premier terminal
+npm run start:web   # dans un second, puis ouvrir http://localhost:4200
+```
+
+Le site appelle l'API avec des adresses qui commencent par `/api`. En développement, `apps/web/proxy.conf.json` les envoie vers le port 3000.
+
 ## Organisation
 
 Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https://nx.dev).
@@ -93,6 +103,7 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 | `libs/shared` | ce que le terminal et l'API partagent : `crafty.module.ts`, les textes d'erreur, l'affichage de la timeline |
 | `apps/api` | l'API NestJS |
 | `apps/cli` | le terminal |
+| `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur |
 | `tests` | les tests des cas d'usage, avec leurs fixtures |
 
 Les dépendances vont vers l'intérieur : `apps` → `shared` → `infra` → `core`. `core` ne dépend d'aucun autre projet. `npm run lint` le vérifie, aussi dans la CI.

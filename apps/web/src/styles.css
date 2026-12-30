@@ -1,0 +1,84 @@
+@import '@fontsource-variable/bricolage-grotesque';
+
+/* Un mur, des papiers, et un ruban adhésif : le ruban porte toujours un nom. */
+:root {
+  --wall: #d8dee3;
+  --paper: #ffffff;
+  --ink: #16215b;
+  --ink-soft: #4a5380;
+  --tape: #f6d84c;
+  --alert: #a3122b;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+
+h1 {
+  margin: 2.5rem 0 1.5rem;
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button {
+  padding: 0.7rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.quiet {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tape {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.15rem 0.9rem;
+  background: var(--tape);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  transform: rotate(-1.5deg);
+}
+
+.error {
+  color: var(--alert);
+  font-weight: 600;
+}

@@ -14,7 +14,7 @@ const sansApplication = {
 // ESLint ne vérifie ici qu'une chose : qui a le droit d'importer quoi.
 // Les étiquettes (type:core, type:app…) sont dans le package.json de chaque projet.
 export default [
-  { ignores: ['**/node_modules', '**/generated', 'coverage', 'dist', '.nx'] },
+  { ignores: ['**/node_modules', '**/generated', 'coverage', '**/dist', '**/.angular', '.nx'] },
   {
     files: ['**/*.ts'],
     languageOptions: { parser: tseslint.parser },
@@ -44,6 +44,12 @@ export default [
               sourceTag: 'type:app',
               onlyDependOnLibsWithTags: ['type:core', 'type:infra', 'type:shared'],
               bannedExternalImports: ['@prisma/*', 'pg'],
+            },
+            {
+              // Le site parle à l'API par HTTP : il n'importe rien du serveur.
+              sourceTag: 'type:web',
+              onlyDependOnLibsWithTags: ['type:web'],
+              allowedExternalImports: ['@angular/*', 'rxjs'],
             },
             {
               sourceTag: 'type:test',

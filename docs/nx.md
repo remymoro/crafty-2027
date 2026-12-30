@@ -22,7 +22,7 @@ Nx ne remplace ni npm, ni Vitest, ni NestJS. Il lance ces outils au bon moment, 
 
 ### Le projet
 
-Un projet est un dossier qui contient un `package.json`. Crafty en a six :
+Un projet est un dossier qui contient un `package.json`. Crafty en a sept :
 
 | Dossier | Nom | Rôle |
 |---|---|---|
@@ -31,6 +31,7 @@ Un projet est un dossier qui contient un `package.json`. Crafty en a six :
 | `libs/shared` | `@crafty/shared` | ce que l'API et le terminal partagent |
 | `apps/api` | `@crafty/api` | l'API NestJS |
 | `apps/cli` | `@crafty/cli` | le terminal |
+| `apps/web` | `@crafty/web` | le site Angular |
 | `tests` | `@crafty/tests` | tests des cas d'usage |
 
 `apps` contient ce qu'on démarre. `libs` contient ce qu'on importe.
@@ -55,7 +56,7 @@ npx nx graph
 
 ### La tâche
 
-Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, quatre projets ont une tâche `test` : `infra`, `api`, `cli` et `tests`.
+Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, cinq projets ont une tâche `test` : `infra`, `api`, `cli`, `web` et `tests`.
 
 ```bash
 npx nx test @crafty/cli    # un seul projet
@@ -110,11 +111,11 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | 1. Déplacer | `nx-1-deplacer` | n° 18 | `61a2bd0` déplacer le code, `197b5dc` expliquer Nx | fusionné |
 | 1 bis. Documenter | `docs-nx-avant-apres` | n° 19 | `a14eab4` schémas avant et après | fusionné |
 | 2. Règles | `nx-2-regles` | n° 20 | `6c870e1` imposer les règles de dépendances | fusionné |
-| 3a. Cookie | `nx-3a-cookie` | à venir | « Site, étape 3a : se connecter avec un cookie » | en cours |
-| 3b. Site Angular | `nx-3b-angular` | à venir | à venir | à faire |
+| 3a. Cookie | `nx-3a-cookie` | n° 21 | `1b00c55` se connecter avec un cookie | fusionné |
+| 3b. Site Angular | `nx-3b-angular` | à venir | « Site, étape 3b : s'inscrire, se connecter et lire son mur » | en cours |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
-Les noms des branches 3b et 4 sont prévus, elles n'existent pas encore.
+Le nom de la branche 4 est prévu, elle n'existe pas encore.
 
 ## 4. Avant et après l'étape 1
 
@@ -212,7 +213,7 @@ Dans le code déplacé, seules les lignes `import` ont changé. Les 133 tests ra
 
 ```mermaid
 flowchart TD
-  web["apps/web<br/>site Angular (à venir)"]
+  web["apps/web<br/>site Angular"]
   api["apps/api<br/>API NestJS"]
   cli["apps/cli<br/>terminal"]
   shared["libs/shared<br/>assemblage et affichage"]
@@ -235,7 +236,7 @@ crafty-2027/
 ├── apps/
 │   ├── api/        API NestJS
 │   ├── cli/        terminal
-│   └── web/        site Angular (étape 3)
+│   └── web/        site Angular
 ├── libs/
 │   ├── core/       domain + application
 │   ├── infra/      adapters
@@ -263,7 +264,7 @@ Règles, vérifiées par `npm run lint` :
 
 Dans `core`, `domain` ne peut pas non plus importer `application`.
 
-La ligne `web` sera ajoutée à la vérification à l'étape 3, avec le site.
+`web` peut seulement utiliser les paquets Angular et `rxjs`.
 
 ## 6. Ce que l'on va faire
 
@@ -303,10 +304,12 @@ ESLint ne vérifie que les imports, pas le style du code.
 - Le navigateur envoie ce cookie tout seul, même si la demande vient d'un autre site. L'API regarde donc d'où vient chaque écriture et refuse les autres sites (protection CSRF).
 - Le terminal et les autres programmes gardent `POST /login` et l'en-tête `Authorization`.
 
-**3b. Le site**
+**3b. Le site (fait)**
 
-- Créer `apps/web` (Node 24.15 ou plus).
-- Pages : s'inscrire, se connecter, voir le mur.
+- `apps/web` est un projet Angular 22 classique (Node 24.15 ou plus). Nx lance ses tâches `build`, `test` et `lint`, avec le cache.
+- Trois pages : s'inscrire, se connecter, voir son mur.
+- Le site ne connaît pas le jeton. Pour savoir qui est connecté, il demande `GET /me` à l'API.
+- `npm test` ne lance pas les tests du site : c'est `npm run test:web`.
 
 **Terminé quand** : on peut s'inscrire, se connecter et lire son mur dans le navigateur.
 
@@ -332,9 +335,12 @@ Image Docker, limite d'essais sur `/login`, HTTPS, mise en ligne sur le VPS et s
 | `npx nx affected -t test` | teste ce que la branche a touché |
 | `npx nx affected -t test --explain` | explique ce choix |
 | `npm run lint` | vérifie les règles de dépendances |
+| `npm run start:web` | démarre le site sur http://localhost:4200 |
+| `npm run test:web` | teste le site |
+| `npm run build:web` | prépare le site pour la mise en ligne |
 | `npx nx reset` | vide le cache |
 
-La CI lance `npm run lint`, `npm run test:coverage` et `npm run test:db` : elle vérifie tout à chaque fois. On pourra passer à `affected` si elle devient lente.
+La CI lance `npm run lint`, `npm run test:web`, `npm run build:web`, `npm run test:coverage` et `npm run test:db` : elle vérifie tout à chaque fois. On pourra passer à `affected` si elle devient lente.
 
 ## 8. Documentation officielle
 
