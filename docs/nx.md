@@ -1,0 +1,246 @@
+# Nx dans Crafty
+
+Ce fichier explique ce qu'est Nx, ce qui a déjà été fait, ce qui reste à faire et l'architecture visée.
+
+Version utilisée : Nx 24.2.1. Dernière mise à jour : 30 décembre 2026.
+
+## 1. Pourquoi Nx ici
+
+Crafty a déjà deux applications, l'API et le terminal. Un site Angular va s'ajouter. Les garder dans un seul dépôt permet de modifier l'API et le site dans la même pull request.
+
+Un dépôt qui contient plusieurs projets s'appelle un **monorepo**. Nx aide à le gérer de trois façons :
+
+| Problème | Réponse de Nx |
+|---|---|
+| Qui dépend de qui ? | le **graphe des projets** |
+| Faut-il relancer tous les tests à chaque fois ? | le **cache** et **affected** |
+| Comment empêcher un mauvais import ? | les **règles de dépendances** (étape 2) |
+
+Nx ne remplace ni npm, ni Vitest, ni NestJS. Il lance ces outils au bon moment, sur les bons projets.
+
+## 2. Comment marche Nx
+
+### Le projet
+
+Un projet est un dossier qui contient un `package.json`. Crafty en a six :
+
+| Dossier | Nom | Rôle |
+|---|---|---|
+| `libs/core` | `@crafty/core` | règles métier, cas d'usage, ports |
+| `libs/infra` | `@crafty/infra` | adapters : Prisma, fichier, mémoire |
+| `libs/shared` | `@crafty/shared` | ce que l'API et le terminal partagent |
+| `apps/api` | `@crafty/api` | l'API NestJS |
+| `apps/cli` | `@crafty/cli` | le terminal |
+| `tests` | `@crafty/tests` | tests des cas d'usage |
+
+`apps` contient ce qu'on démarre. `libs` contient ce qu'on importe.
+
+### Le lien entre les projets
+
+C'est npm qui relie les projets, grâce à `workspaces` dans le `package.json` principal. `npm ci` crée des liens dans `node_modules/@crafty/`. On peut alors écrire :
+
+```ts
+import { Message } from '@crafty/core/domain/message.js';
+```
+
+Dans un même projet, on garde un import relatif (`./message.js`).
+
+### Le graphe des projets
+
+Nx lit les imports et les `package.json`, puis en déduit qui dépend de qui. Il n'y a rien à dessiner à la main.
+
+```bash
+npx nx graph
+```
+
+### La tâche
+
+Une tâche, c'est une commande lancée sur un projet. `@crafty/cli:test` veut dire « les tests du terminal ». Aujourd'hui, trois projets ont une tâche `test` : `infra`, `cli` et `tests`.
+
+```bash
+npx nx test @crafty/cli    # un seul projet
+npx nx run-many -t test    # tous les projets
+```
+
+### Le cache
+
+Avant de lancer une tâche, Nx calcule une empreinte de tout ce qui peut changer son résultat, ses **entrées** (`inputs`) :
+
+- les fichiers du projet ;
+- les fichiers des projets dont il dépend ;
+- `package-lock.json`, `tsconfig.json` et `vitest.config.mts`.
+
+Si l'empreinte est déjà connue, Nx redonne le résultat enregistré sans relancer la tâche. Sinon, il la lance.
+
+Ces entrées sont décrites dans `nx.json`. `^default` y désigne les fichiers des dépendances. Une entrée oubliée est dangereuse : Nx pourrait redonner un ancien résultat.
+
+Pour cette raison, les tests avec PostgreSQL ne passent pas par le cache : leur résultat dépend aussi d'une vraie base.
+
+```bash
+npx nx run-many -t test --skip-nx-cache    # tout relancer
+npx nx reset                               # vider le cache
+```
+
+### Affected : seulement ce qui est touché
+
+`affected` demande à Git les fichiers modifiés par rapport à `main`, puis choisit les tâches concernées.
+
+```bash
+npx nx affected -t test              # lancer
+npx nx affected -t test --explain    # dire pourquoi, sans lancer
+```
+
+Résultats obtenus sur ce dépôt :
+
+| Fichier modifié | Tâches `test` concernées |
+|---|---|
+| `apps/cli/src/create-program.ts` | 1 sur 3 : `cli` |
+| `libs/core/src/domain/message.ts` | 3 sur 3, car tout dépend de `core` |
+| `README.md` | aucune |
+
+**Cache ou affected ?** `affected` choisit quoi lancer. Le cache évite de refaire ce qui a déjà été fait.
+
+## 3. Branches et commits
+
+Le numéro d'un commit change quand GitHub fait « Rebase and merge ». On se repère donc avec la branche et la pull request.
+
+| Étape | Branche | Pull request | Commits | État |
+|---|---|---|---|---|
+| Départ | `main` | n° 17 | `7b49bbb` règle 8c | fusionné |
+| 1. Déplacer | `nx-1-deplacer` | n° 18 | « Nx, étape 1 : déplacer le code dans des projets, sans le modifier », puis « docs : expliquer Nx et l'architecture cible » | en cours |
+| 2. Règles | `nx-2-regles` | à venir | à venir | à faire |
+| 3. Site Angular | `nx-3-angular` | à venir | à venir | à faire |
+| 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
+
+Les noms des branches 2 à 4 sont prévus, elles n'existent pas encore.
+
+## 4. Ce que l'étape 1 a changé
+
+| Avant | Après |
+|---|---|
+| `src/domain`, `src/application` | `libs/core/src/` |
+| `src/infra` | `libs/infra/src/` |
+| `src/apps/*.ts` | `libs/shared/src/` |
+| `src/apps/api` | `apps/api/src/` |
+| `src/apps/cli` | `apps/cli/src/` |
+| `src/apps/tests` | `apps/api/src/tests/` et `apps/cli/src/tests/` |
+| `src/tests` | `tests/src/` |
+| `src/tests/message.builder.ts` | `libs/core/src/testing/` |
+
+Dans le code déplacé, seules les lignes `import` ont changé. Les 133 tests rapides sont les mêmes avant et après, et les 99 tests avec base passent aussi. `npm test`, `npm run test:db`, `npm run crafty` et `npm run start:api` restent identiques.
+
+## 5. Architecture cible
+
+```mermaid
+flowchart TD
+  web["apps/web<br/>site Angular (à venir)"]
+  api["apps/api<br/>API NestJS"]
+  cli["apps/cli<br/>terminal"]
+  shared["libs/shared<br/>assemblage et affichage"]
+  infra["libs/infra<br/>Prisma, fichier, mémoire"]
+  core["libs/core<br/>domain et application"]
+  db[("PostgreSQL")]
+
+  web -. "HTTP" .-> api
+  api --> shared
+  cli --> shared
+  shared --> infra
+  infra --> core
+  infra -.-> db
+```
+
+Une flèche pleine est un import, une flèche en pointillés est un appel réseau. Pour rester lisible, le schéma ne montre pas les imports directs de `api`, `cli` et `shared` vers les couches plus basses, ni le projet `tests`.
+
+```text
+crafty-2027/
+├── apps/
+│   ├── api/        API NestJS
+│   ├── cli/        terminal
+│   └── web/        site Angular (étape 3)
+├── libs/
+│   ├── core/       domain + application
+│   ├── infra/      adapters
+│   └── shared/     commun à l'API et au terminal
+├── tests/          tests des cas d'usage
+├── docs/nx.md      ce fichier
+├── nx.json         réglages de Nx
+└── package.json    dépendances et workspaces
+```
+
+### Lien avec l'architecture hexagonale
+
+Nx ne crée pas l'architecture hexagonale, il la rend visible et vérifiable. L'hexagone est `libs/core`. Les adapters sont dans `libs/infra` et `apps`.
+
+Règles visées :
+
+| Projet | Peut importer |
+|---|---|
+| `core` | rien d'autre : ni projet, ni paquet npm |
+| `infra` | `core` |
+| `shared` | `core`, `infra` |
+| `api`, `cli` | `core`, `infra`, `shared` |
+| `web` | aucun projet du serveur : il parle à l'API par HTTP |
+| `tests` | `core`, `infra`, `shared` |
+
+`core` respecte déjà sa règle, mais rien ne l'impose encore. C'est le but de l'étape 2.
+
+## 6. Ce que l'on va faire
+
+### Étape 2 : imposer les règles
+
+- Donner une étiquette (`tag`) à chaque projet, par exemple `type:core`.
+- Ajouter ESLint avec la règle `@nx/enforce-module-boundaries`.
+- Lancer cette vérification dans la CI.
+
+Exemple prévu :
+
+```js
+{
+  sourceTag: 'type:core',
+  onlyDependOnLibsWithTags: ['type:core'],
+  allowedExternalImports: [], // aucun paquet npm
+}
+```
+
+**Terminé quand** : importer NestJS dans `core` fait échouer la CI.
+
+### Étape 3 : le site Angular
+
+- Créer `apps/web`.
+- Pages : s'inscrire, se connecter, voir le mur.
+- Garder le jeton dans un cookie `HttpOnly`, que le JavaScript de la page ne peut pas lire. L'API devra donc accepter ce cookie, avec une protection contre les requêtes envoyées depuis un autre site (CSRF).
+
+**Terminé quand** : on peut s'inscrire, se connecter et lire son mur dans le navigateur.
+
+### Étape 4 : les actions du site
+
+- Publier, répondre, suivre, ne plus suivre, rechercher.
+
+**Terminé quand** : ces actions marchent dans le navigateur et sont testées.
+
+### Ensuite
+
+Image Docker, limite d'essais sur `/login`, HTTPS, mise en ligne sur le VPS et sauvegardes.
+
+À chaque étape : une branche, des tests, une pull request, une CI verte, puis « Rebase and merge ».
+
+## 7. Commandes utiles
+
+| Commande | Effet |
+|---|---|
+| `npx nx show projects` | liste les projets |
+| `npx nx graph` | ouvre le graphe dans le navigateur |
+| `npx nx run-many -t test` | teste tous les projets |
+| `npx nx affected -t test` | teste ce que la branche a touché |
+| `npx nx affected -t test --explain` | explique ce choix |
+| `npx nx reset` | vide le cache |
+
+La CI lance encore `npm run test:coverage` et `npm run test:db` : elle vérifie tout à chaque fois. On pourra passer à `affected` si elle devient lente.
+
+## 8. Documentation officielle
+
+- [Le modèle mental de Nx](https://nx.dev/docs/concepts/mental-model)
+- [Le cache](https://nx.dev/docs/features/cache-task-results)
+- [Affected](https://nx.dev/docs/features/ci-features/affected)
+- [Les règles de dépendances](https://nx.dev/docs/features/enforce-module-boundaries)
+- [Interdire des paquets npm](https://nx.dev/docs/guides/enforce-module-boundaries/ban-external-imports)
