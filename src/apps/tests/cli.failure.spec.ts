@@ -25,6 +25,7 @@ describe('Terminal en cas de panne', () => {
     ['delete', 'Alice', 'message-id'],
     ['view', 'Alice'],
     ['follow', 'Alice', 'Bob'],
+    ['unfollow', 'Alice', 'Bob'],
     ['wall', 'Alice'],
   ])('%s shows the error and never announces a success', async (...args) => {
     await createProgram(brokenCrafty).parseAsync(args, { from: 'user' });

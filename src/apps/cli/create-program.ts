@@ -6,6 +6,7 @@ import { DeleteMessageUseCase } from '../../application/usecases/delete-message.
 import { EditMessageUseCase } from '../../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../../application/usecases/post-message.usecase.js';
+import { UnfollowUserUseCase } from '../../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../../application/usecases/view-wall.usecase.js';
 import { DATE_PROVIDER } from '../crafty.module.js';
@@ -113,6 +114,20 @@ export const createProgram = (crafty: INestApplicationContext): Command => {
           return;
         }
         console.log(`✅ ${user} suit maintenant ${userToFollow}`);
+      } catch (error) {
+        console.error('❌', error);
+        process.exitCode = 1;
+      }
+    });
+
+  program
+    .command('unfollow')
+    .argument('<user>', 'the current user')
+    .argument('<user-to-unfollow>', 'the user to unfollow')
+    .action(async (user: string, userToUnfollow: string) => {
+      try {
+        await crafty.get(UnfollowUserUseCase).handle({ user, userToUnfollow });
+        console.log(`✅ ${user} ne suit plus ${userToUnfollow}`);
       } catch (error) {
         console.error('❌', error);
         process.exitCode = 1;

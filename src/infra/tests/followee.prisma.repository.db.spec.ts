@@ -41,6 +41,26 @@ describe('PrismaFolloweeRepository', () => {
     expect(await followeesInDatabase('Alice')).toEqual(['Bob']);
   });
 
+  test('deleteFollowee() removes only this followee', async () => {
+    await repository.saveFollowee({ user: 'Alice', followee: 'Bob' });
+    await repository.saveFollowee({ user: 'Alice', followee: 'Charlie' });
+    await repository.saveFollowee({ user: 'Bob', followee: 'Alice' });
+
+    await repository.deleteFollowee({ user: 'Alice', followee: 'Bob' });
+
+    expect(await followeesInDatabase('Alice')).toEqual(['Charlie']);
+    expect(await followeesInDatabase('Bob')).toEqual(['Alice']);
+  });
+
+  test('deleteFollowee() changes nothing when the user or the followee is unknown', async () => {
+    await repository.saveFollowee({ user: 'Alice', followee: 'Bob' });
+
+    await repository.deleteFollowee({ user: 'Alice', followee: 'Nobody' });
+    await repository.deleteFollowee({ user: 'Nobody', followee: 'Bob' });
+
+    expect(await followeesInDatabase('Alice')).toEqual(['Bob']);
+  });
+
   test('getFolloweesOf() returns the followees of this user', async () => {
     await repository.saveFollowee({ user: 'Alice', followee: 'Bob' });
     await repository.saveFollowee({ user: 'Alice', followee: 'Charlie' });

@@ -9,6 +9,17 @@ export class FileSystemFolloweeRepository implements FolloweeRepository {
   async saveFollowee({ user, followee }: Followee): Promise<void> {
     const followeesByUser = await this.getFolloweesByUser();
     followeesByUser.set(user, [...(followeesByUser.get(user) ?? []), followee]);
+    await this.writeFollowees(followeesByUser);
+  }
+
+  async deleteFollowee({ user, followee }: Followee): Promise<void> {
+    const followeesByUser = await this.getFolloweesByUser();
+    const followees = followeesByUser.get(user) ?? [];
+    followeesByUser.set(user, followees.filter((name) => name !== followee));
+    await this.writeFollowees(followeesByUser);
+  }
+
+  private async writeFollowees(followeesByUser: Map<string, string[]>): Promise<void> {
     await writeFile(
       this.filePath,
       JSON.stringify(Object.fromEntries(followeesByUser), null, 2),

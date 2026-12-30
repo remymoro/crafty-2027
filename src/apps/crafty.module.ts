@@ -9,6 +9,7 @@ import { DeleteMessageUseCase } from '../application/usecases/delete-message.use
 import { EditMessageUseCase } from '../application/usecases/edit-message.usecase.js';
 import { FollowUserUseCase } from '../application/usecases/follow-user.usecase.js';
 import { PostMessageUseCase } from '../application/usecases/post-message.usecase.js';
+import { UnfollowUserUseCase } from '../application/usecases/unfollow-user.usecase.js';
 import { ViewTimelineUseCase } from '../application/usecases/view-timeline.usecase.js';
 import { ViewWallUseCase } from '../application/usecases/view-wall.usecase.js';
 import { createPrismaClient } from '../infra/prisma/create-prisma-client.js';
@@ -74,6 +75,11 @@ const databaseUrl = (): string => {
       inject: [FOLLOWEE_REPOSITORY],
     },
     {
+      provide: UnfollowUserUseCase,
+      useFactory: (followees: FolloweeRepository) => new UnfollowUserUseCase(followees),
+      inject: [FOLLOWEE_REPOSITORY],
+    },
+    {
       provide: ViewTimelineUseCase,
       useFactory: (messages: MessageRepository) => new ViewTimelineUseCase(messages),
       inject: [MESSAGE_REPOSITORY],
@@ -90,6 +96,7 @@ const databaseUrl = (): string => {
     EditMessageUseCase,
     DeleteMessageUseCase,
     FollowUserUseCase,
+    UnfollowUserUseCase,
     ViewTimelineUseCase,
     ViewWallUseCase,
     DATE_PROVIDER,
