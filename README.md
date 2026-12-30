@@ -32,6 +32,7 @@ npm run crafty -- view Alice
 npm run crafty -- follow Alice Bob
 npm run crafty -- wall Alice
 npm run crafty -- edit Alice <id-du-message> "Nouveau texte"
+npm run crafty -- delete Alice <id-du-message>
 ```
 
 ## Avec l'API
@@ -42,11 +43,12 @@ npm run crafty -- edit Alice <id-du-message> "Nouveau texte"
 |---|---|
 | `POST /post` | `{ "user": "Alice", "message": "Bonjour" }` |
 | `POST /edit` | `{ "user": "Alice", "messageId": "...", "message": "Nouveau texte" }` |
+| `POST /delete` | `{ "user": "Alice", "messageId": "..." }` |
 | `POST /follow` | `{ "user": "Alice", "followee": "Bob" }` |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies |
 
-Réponses : `400` si le message est vide ou trop long, `403` si on veut modifier le message d'un autre, `404` si le message n'existe pas.
+Réponses : `400` si le message est vide ou trop long, `403` si on veut modifier ou supprimer le message d'un autre, `404` si le message n'existe pas.
 
 ## Vérifier
 

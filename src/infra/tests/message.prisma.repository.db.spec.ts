@@ -43,6 +43,15 @@ describe('PrismaMessageRepository', () => {
     ]);
   });
 
+  test('delete() removes only this message', async () => {
+    await repository.save(aliceMessage.build());
+    await repository.save(aliceMessage.withId('m2').build());
+
+    await repository.delete('m1');
+
+    expect(await database.prisma.message.findMany()).toMatchObject([{ id: 'm2' }]);
+  });
+
   test('getById() returns the message with this id', async () => {
     await repository.save(aliceMessage.build());
     await repository.save(aliceMessage.withId('m2').withText('Another').build());

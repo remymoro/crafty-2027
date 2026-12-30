@@ -21,6 +21,11 @@ export class PrismaMessageRepository implements MessageRepository {
     });
   }
 
+  async delete(id: string): Promise<void> {
+    // deleteMany : pas d'erreur si le message vient déjà d'être supprimé.
+    await this.prisma.message.deleteMany({ where: { id } });
+  }
+
   async getById(id: string): Promise<Message | undefined> {
     const row = await this.prisma.message.findUnique({ where: { id } });
     return row ? toMessage(row) : undefined;

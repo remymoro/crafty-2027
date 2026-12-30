@@ -55,6 +55,17 @@ describe('FileSystemMessageRepository', () => {
     expect(await fileContent()).toEqual([stored('m1', 'Alice', 'Edited message')]);
   });
 
+  test('delete() removes only this message', async () => {
+    await givenTheFileContains([
+      stored('m1', 'Alice', 'Test message'),
+      stored('m2', 'Bob', 'Hello from Bob'),
+    ]);
+
+    await repository.delete('m1');
+
+    expect(await fileContent()).toEqual([stored('m2', 'Bob', 'Hello from Bob')]);
+  });
+
   test('getById() returns the message with this id', async () => {
     await givenTheFileContains([
       stored('m1', 'Alice', 'Test message'),

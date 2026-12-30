@@ -25,6 +25,15 @@ export class FileSystemMessageRepository implements MessageRepository {
     } else {
       messages[index] = message; // message modifié : on le remplace
     }
+    await this.writeMessages(messages);
+  }
+
+  async delete(id: string): Promise<void> {
+    const messages = await this.getMessages();
+    await this.writeMessages(messages.filter((message) => message.id !== id));
+  }
+
+  private async writeMessages(messages: Message[]): Promise<void> {
     await writeFile(
       this.filePath,
       JSON.stringify(messages.map((m) => m.data), null, 2),

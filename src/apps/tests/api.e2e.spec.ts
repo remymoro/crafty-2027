@@ -104,6 +104,24 @@ describe('API (de bout en bout)', () => {
     expect(response.statusCode).toBe(404);
   });
 
+  test('POST /delete removes the message', async () => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const response = await post('/delete', { user: 'Alice', messageId: 'm1' });
+
+    expect(response.statusCode).toBe(200);
+    expect(await database.prisma.message.count()).toBe(0);
+  });
+
+  test('POST /delete answers 403 to another user and keeps the message', async () => {
+    await givenMessage('m1', 'Alice', 'Hello');
+
+    const response = await post('/delete', { user: 'Bob', messageId: 'm1' });
+
+    expect(response.statusCode).toBe(403);
+    expect(await database.prisma.message.count()).toBe(1);
+  });
+
   test('GET /view returns the messages as raw JSON', async () => {
     await givenMessage('m1', 'Alice', 'Hello');
 

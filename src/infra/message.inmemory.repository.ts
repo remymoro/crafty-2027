@@ -8,6 +8,10 @@ export class InMemoryMessageRepository implements MessageRepository {
     this.messages.set(message.id, message);
   }
 
+  async delete(id: string): Promise<void> {
+    this.messages.delete(id);
+  }
+
   givenExistingMessages(messages: Message[]): void {
     messages.forEach((message) => this.messages.set(message.id, message));
   }

@@ -1,4 +1,5 @@
 import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../../domain/message.js';
+import { MessageNotFoundError } from '../message-not-found.error.js';
 import type { MessageRepository } from '../message.repository.js';
 import { Err, Ok } from '../result.js';
 import type { Result } from '../result.js';
@@ -8,8 +9,6 @@ export type EditMessageCommand = {
   messageId: string;
   text: string;
 };
-
-export class MessageNotFoundError extends Error {}
 
 export type EditMessageError =
   | MessageNotFoundError

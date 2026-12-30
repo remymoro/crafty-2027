@@ -79,7 +79,7 @@ describe('Terminal (de bout en bout)', () => {
 
     await run('edit', 'Bob', id, 'Hacked');
 
-    expect(console.error).toHaveBeenCalledWith('❌', "Seul l'auteur peut modifier ce message");
+    expect(console.error).toHaveBeenCalledWith('❌', "Seul l'auteur peut modifier ou supprimer ce message");
     expect(process.exitCode).toBe(1);
     expect(await database.prisma.message.findMany()).toMatchObject([{ id, text: 'Hello' }]);
   });
@@ -89,6 +89,26 @@ describe('Terminal (de bout en bout)', () => {
 
     expect(console.error).toHaveBeenCalledWith('❌', "Ce message n'existe pas");
     expect(process.exitCode).toBe(1);
+  });
+
+  test('delete removes the message', async () => {
+    await run('post', 'Alice', 'Hello');
+    const { id } = await database.prisma.message.findFirstOrThrow();
+
+    await run('delete', 'Alice', id);
+
+    expect(console.log).toHaveBeenLastCalledWith('✅ Message supprimé');
+    expect(await database.prisma.message.count()).toBe(0);
+  });
+
+  test('delete refuses another user and keeps the message', async () => {
+    await run('post', 'Alice', 'Hello');
+    const { id } = await database.prisma.message.findFirstOrThrow();
+
+    await run('delete', 'Bob', id);
+
+    expect(process.exitCode).toBe(1);
+    expect(await database.prisma.message.count()).toBe(1);
   });
 
   test('view shows the elapsed time', async () => {

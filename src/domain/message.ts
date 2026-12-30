@@ -27,12 +27,16 @@ export class Message {
     return this._publishedAt;
   }
 
-  // Règle : seul l'auteur peut modifier son message.
   editText(user: string, text: string): void {
+    this.checkAuthor(user);
+    this._text = MessageText.of(text);
+  }
+
+  // Règle : seul l'auteur peut modifier ou supprimer son message.
+  checkAuthor(user: string): void {
     if (user !== this._author) {
       throw new NotMessageAuthorError();
     }
-    this._text = MessageText.of(text);
   }
 
   // Sérialisation : uniquement des valeurs simples.
