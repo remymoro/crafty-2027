@@ -8,6 +8,12 @@ services:
       POSTGRES_DB: crafty
     ports:
       - '127.0.0.1:5432:5432'
+    healthcheck:
+      # Prête quand PostgreSQL accepte les connexions.
+      test: ['CMD-SHELL', 'pg_isready -U crafty -d crafty']
+      interval: 2s
+      timeout: 3s
+      retries: 15
     volumes:
       - database:/var/lib/postgresql/data
 

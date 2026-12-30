@@ -28,8 +28,9 @@ Les repositories Prisma existent, mais la ligne de commande utilise encore les f
 
 ```bash
 cp .env.example .env
-docker compose up -d
-npm run db:migrate
+npm run db:up        # démarre PostgreSQL et attend qu'il soit prêt
+npm run db:migrate   # crée les tables
+npm run db:down      # arrête la base, les données sont gardées
 ```
 
 ## Vérifier

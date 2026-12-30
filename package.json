@@ -8,6 +8,8 @@
   },
   "scripts": {
     "postinstall": "prisma generate",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",
     "test": "vitest run",
     "test:watch": "vitest",
