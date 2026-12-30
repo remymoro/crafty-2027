@@ -102,19 +102,97 @@ Résultats obtenus sur ce dépôt :
 
 ## 3. Branches et commits
 
-Le numéro d'un commit change quand GitHub fait « Rebase and merge ». On se repère donc avec la branche et la pull request.
+Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du tableau sont donc notés après la fusion dans `main`.
 
 | Étape | Branche | Pull request | Commits | État |
 |---|---|---|---|---|
 | Départ | `main` | n° 17 | `7b49bbb` règle 8c | fusionné |
-| 1. Déplacer | `nx-1-deplacer` | n° 18 | « Nx, étape 1 : déplacer le code dans des projets, sans le modifier », puis « docs : expliquer Nx et l'architecture cible » | en cours |
+| 1. Déplacer | `nx-1-deplacer` | n° 18 | `61a2bd0` déplacer le code, `197b5dc` expliquer Nx | fusionné |
+| 1 bis. Documenter | `docs-nx-avant-apres` | à venir | schémas avant et après | en cours |
 | 2. Règles | `nx-2-regles` | à venir | à venir | à faire |
 | 3. Site Angular | `nx-3-angular` | à venir | à venir | à faire |
 | 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
 
 Les noms des branches 2 à 4 sont prévus, elles n'existent pas encore.
 
-## 4. Ce que l'étape 1 a changé
+## 4. Avant et après l'étape 1
+
+Une flèche veut dire « importe ». Bleu : le cœur métier. Vert : les adapters et le code partagé. Jaune : les applications. Gris : les tests.
+
+### Avant : un seul projet
+
+```mermaid
+flowchart TD
+  tests["src/tests"]
+  api["src/apps/api"]
+  cli["src/apps/cli"]
+  communs["src/apps/*.ts<br/>code commun"]
+  infra["src/infra"]
+  application["src/application"]
+  domain["src/domain"]
+  tests --> communs & infra & application & domain
+  api --> communs & infra & application & domain
+  cli --> communs & infra & application & domain
+  communs --> infra & application & domain
+  infra --> application & domain
+  application --> domain
+  infra == "boucle" ==> tests
+  linkStyle 18 stroke:#dc2626,stroke-width:3px
+  classDef core fill:#dbeafe,stroke:#1b365d,color:#1b365d
+  classDef adapt fill:#dcfce7,stroke:#166534,color:#14532d
+  classDef app fill:#fef3c7,stroke:#92400e,color:#78350f
+  classDef test fill:#f1f5f9,stroke:#475569,color:#1f2937
+  class application,domain core
+  class infra,communs adapt
+  class api,cli app
+  class tests test
+```
+
+Tout était dans `src`. `infra` et `tests` s'importaient l'un l'autre (flèche rouge), à cause de `message.builder.ts`, rangé dans `src/tests`.
+
+### Après : six projets
+
+```mermaid
+flowchart TD
+  subgraph apps["apps/"]
+    api["@crafty/api"]
+    cli["@crafty/cli"]
+  end
+  tests["@crafty/tests"]
+  subgraph libs["libs/"]
+    shared["@crafty/shared"]
+    infra["@crafty/infra"]
+    core["@crafty/core<br/>domain + application"]
+  end
+  api --> shared & infra & core
+  cli --> shared & infra & core
+  tests --> shared & infra & core
+  shared --> infra & core
+  infra --> core
+  classDef core fill:#dbeafe,stroke:#1b365d,color:#1b365d
+  classDef adapt fill:#dcfce7,stroke:#166534,color:#14532d
+  classDef app fill:#fef3c7,stroke:#92400e,color:#78350f
+  classDef test fill:#f1f5f9,stroke:#475569,color:#1f2937
+  class core core
+  class infra,shared adapt
+  class api,cli app
+  class tests test
+```
+
+Toutes les flèches descendent vers `core` et la boucle a disparu : `message.builder.ts` est maintenant dans `core`. C'est le même graphe que celui affiché par `npx nx graph`.
+
+### Ce qui change
+
+| | Avant | Après |
+|---|---|---|
+| Projets | 1 | 6 |
+| Boucle entre dossiers | `infra` ↔ `tests` | aucune |
+| Voir les liens | lire les imports | `npx nx graph` |
+| Relancer les tests rapides | tous | seulement les projets touchés, avec Nx |
+| Règles d'import | par habitude | par habitude, vérifiées à l'étape 2 |
+| Tests | 133 rapides, 99 avec base | les mêmes |
+
+### Où est passé chaque dossier
 
 | Avant | Après |
 |---|---|
