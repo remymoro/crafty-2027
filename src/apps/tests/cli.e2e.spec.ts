@@ -68,13 +68,24 @@ describe('Terminal (de bout en bout)', () => {
     await run('post', 'Alice', 'Hello');
     const { id } = await database.prisma.message.findFirstOrThrow();
 
-    await run('edit', id, 'Edited');
+    await run('edit', 'Alice', id, 'Edited');
 
     expect(await database.prisma.message.findMany()).toMatchObject([{ id, text: 'Edited' }]);
   });
 
+  test('edit refuses another user and changes nothing', async () => {
+    await run('post', 'Alice', 'Hello');
+    const { id } = await database.prisma.message.findFirstOrThrow();
+
+    await run('edit', 'Bob', id, 'Hacked');
+
+    expect(console.error).toHaveBeenCalledWith('❌', "Seul l'auteur peut modifier ce message");
+    expect(process.exitCode).toBe(1);
+    expect(await database.prisma.message.findMany()).toMatchObject([{ id, text: 'Hello' }]);
+  });
+
   test('edit refuses an unknown message', async () => {
-    await run('edit', 'unknown', 'Edited');
+    await run('edit', 'Alice', 'unknown', 'Edited');
 
     expect(console.error).toHaveBeenCalledWith('❌', "Ce message n'existe pas");
     expect(process.exitCode).toBe(1);

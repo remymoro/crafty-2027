@@ -1,5 +1,5 @@
 import { MessageNotFoundError } from '../application/usecases/edit-message.usecase.js';
-import { EmptyMessageError, MessageTooLongError } from '../domain/message.js';
+import { EmptyMessageError, MessageTooLongError, NotMessageAuthorError } from '../domain/message.js';
 
 // Le texte montré à l'utilisateur. Le domaine donne l'erreur, apps choisit les mots.
 export function errorText(error: Error): string {
@@ -11,6 +11,9 @@ export function errorText(error: Error): string {
   }
   if (error instanceof MessageNotFoundError) {
     return "Ce message n'existe pas";
+  }
+  if (error instanceof NotMessageAuthorError) {
+    return "Seul l'auteur peut modifier ce message";
   }
   return 'Action refusée';
 }

@@ -21,7 +21,7 @@ afterEach(() => {
 describe('Terminal en cas de panne', () => {
   test.each([
     ['post', 'Alice', 'Hello'],
-    ['edit', 'message-id', 'Edited'],
+    ['edit', 'Alice', 'message-id', 'Edited'],
     ['view', 'Alice'],
     ['follow', 'Alice', 'Bob'],
     ['wall', 'Alice'],
