@@ -1,18 +1,10 @@
 import { EmptyMessageError, MessageTooLongError, PostMessageUseCase } from '../post-message.usecase.js';
+import { InMemoryMessageRepository } from '../message.inmemory.repository.js';
 import type {
   DateProvider,
   Message,
-  MessageRepository,
   PostMessageCommand,
 } from '../post-message.usecase.js';
-
-class InMemoryMessageRepository implements MessageRepository {
-  message: Message | undefined;
-
-  save(message: Message): void {
-    this.message = message;
-  }
-}
 
 class StubDateProvider implements DateProvider {
   now!: Date;
