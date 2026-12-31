@@ -36,3 +36,23 @@ li .tape {
   font-size: 1.3125rem;
   line-height: 1.4;
 }
+
+.publish {
+  display: block;
+  margin-bottom: 2.5rem;
+  padding: 1.5rem;
+  background: var(--paper);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0.6rem 0 0;
+}
+
+li app-message-form {
+  display: block;
+  margin-top: 1rem;
+}

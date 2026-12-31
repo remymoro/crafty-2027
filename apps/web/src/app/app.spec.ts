@@ -47,7 +47,7 @@ describe('web site', () => {
     return request.request;
   };
   const type = (id: string, value: string) => {
-    const input = page.querySelector<HTMLInputElement>(`#${id}`)!;
+    const input = page.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!;
     input.value = value;
     input.dispatchEvent(new Event('input'));
   };
@@ -287,6 +287,117 @@ describe('web site', () => {
       await search('zo', [], []);
 
       expect(page.querySelector('[role=status]')?.textContent).toContain("Personne n'a un nom");
+    });
+  });
+
+  describe('writing on the wall', () => {
+    const mine = { ...message('m1', 'Bonjuor'), author: 'Alice' };
+    const texts = () => [...page.querySelectorAll('.text')].map((each) => each.textContent);
+    const alert = () => page.querySelector('[role=alert]')?.textContent;
+
+    test('publishes, then shows the wall again from the start', async () => {
+      await openWall({ messages: [message('m1', 'Un')], next: 'position' });
+      type('new-message', 'Deux');
+      await click('Publier');
+
+      const post = await answer('/api/post', null, 201);
+      await answer('/api/wall?user=Alice', {
+        messages: [{ ...message('m2', 'Deux'), author: 'Alice' }, message('m1', 'Un')],
+        next: null,
+      });
+
+      expect(post.body).toEqual({ message: 'Deux' });
+      expect(texts()).toEqual(['Deux', 'Un']);
+      expect(page.querySelector<HTMLTextAreaElement>('#new-message')?.value).toBe('');
+    });
+
+    test('keeps the text when the message is refused', async () => {
+      await openWall({ messages: [], next: null });
+      type('new-message', 'trop long');
+      await click('Publier');
+      await answer('/api/post', { message: 'Le message dépasse 280 caractères' }, 400);
+
+      expect(alert()).toBe('Le message dépasse 280 caractères');
+      expect(page.querySelector<HTMLTextAreaElement>('#new-message')?.value).toBe('trop long');
+    });
+
+    test('publishes once when the button is clicked twice', async () => {
+      await openWall({ messages: [], next: null });
+      type('new-message', 'Bonjour');
+      await click('Publier');
+      await click('Publier');
+
+      await answer('/api/post', null, 201); // échouerait avec deux demandes
+      await answer('/api/wall?user=Alice', { messages: [], next: null });
+    });
+
+    test('replies to a message', async () => {
+      await openWall({ messages: [message('m1', 'Un')], next: null });
+      await click('Répondre');
+      type('reply', 'Salut Bob');
+      await click('Envoyer');
+
+      const reply = await answer('/api/reply', null, 201);
+      await answer('/api/wall?user=Alice', {
+        messages: [{ ...message('m2', 'Salut Bob'), author: 'Alice', replyTo: 'm1' }],
+        next: null,
+      });
+
+      expect(reply.body).toEqual({ messageId: 'm1', message: 'Salut Bob' });
+      expect(page.querySelector('.when')?.textContent).toContain('en réponse à un message');
+    });
+
+    test('edits its own message', async () => {
+      await openWall({ messages: [mine, message('m0', 'Zéro')], next: null });
+      await click('Modifier');
+      expect(page.querySelector<HTMLTextAreaElement>('#edit')?.value).toBe('Bonjuor');
+      type('edit', 'Bonjour');
+      await click('Enregistrer');
+      const edit = await answer('/api/edit', null);
+
+      expect(edit.body).toEqual({ messageId: 'm1', message: 'Bonjour' });
+      expect(texts()).toEqual(['Bonjour', 'Zéro']);
+      expect(page.querySelector('#edit')).toBeNull();
+    });
+
+    test('deletes its own message, after a confirmation', async () => {
+      await openWall({ messages: [mine, message('m0', 'Zéro')], next: null });
+      await click('Supprimer');
+      expect(texts()).toEqual(['Bonjuor', 'Zéro']);
+      await click('Oui, supprimer');
+      const deletion = await answer('/api/delete', null);
+
+      expect(deletion.body).toEqual({ messageId: 'm1' });
+      expect(texts()).toEqual(['Zéro']);
+    });
+
+    test('keeps the message when the deletion fails or is cancelled', async () => {
+      await openWall({ messages: [mine], next: null });
+      await click('Supprimer');
+      await click('Oui, supprimer');
+      await answer('/api/delete', null, 502);
+      expect(alert()).toContain('Le serveur ne répond pas');
+      await click('Annuler');
+
+      expect(alert()).toBeUndefined();
+      expect(texts()).toEqual(['Bonjuor']);
+    });
+
+    test('can still read the older messages when the last one shown is deleted', async () => {
+      await openWall({ messages: [mine], next: 'position' });
+      await click('Supprimer');
+      await click('Oui, supprimer');
+      await answer('/api/delete', null);
+
+      expect(page.textContent).toContain('Voir les messages plus anciens');
+      expect(page.textContent).not.toContain('Ton mur est vide');
+    });
+
+    test("only offers to reply to somebody else's message", async () => {
+      await openWall({ messages: [message('m1', 'Un')], next: null });
+
+      const buttons = [...page.querySelectorAll('li button')].map((each) => each.textContent);
+      expect(buttons).toEqual(['Répondre']);
     });
   });
 

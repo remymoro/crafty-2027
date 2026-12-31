@@ -1,0 +1,19 @@
+<form (submit)="submit($event, field)">
+  <label [for]="name()">{{ label() }}</label>
+  <textarea
+    #field
+    rows="3"
+    required
+    [id]="name()"
+    [value]="text()"
+    [attr.aria-describedby]="name() + '-help'"
+  ></textarea>
+  <p class="help" [id]="name() + '-help'">280 caractères au maximum.</p>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <div class="buttons">
+    <button type="submit" [disabled]="busy()">{{ button() }}</button>
+    <ng-content />
+  </div>
+</form>

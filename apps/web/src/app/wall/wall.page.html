@@ -1,5 +1,14 @@
 <h1>Mon mur</h1>
 
+<app-message-form
+  class="publish"
+  name="new-message"
+  label="Ton message"
+  button="Publier"
+  [busy]="busy()"
+  [send]="publish"
+/>
+
 <ul>
   @for (message of messages(); track message.id) {
     <li>
@@ -11,17 +20,62 @@
           <span>, en réponse à un message</span>
         }
       </p>
+
+      @switch (panelOf(message)) {
+        @case ('reply') {
+          <app-message-form
+            name="reply"
+            [label]="'Ta réponse à ' + message.author"
+            button="Envoyer"
+            [busy]="busy()"
+            [send]="reply"
+          >
+            <button type="button" class="quiet" (click)="close()">Annuler</button>
+          </app-message-form>
+        }
+        @case ('edit') {
+          <app-message-form
+            name="edit"
+            label="Nouveau texte"
+            button="Enregistrer"
+            [text]="message.text"
+            [busy]="busy()"
+            [send]="edit"
+          >
+            <button type="button" class="quiet" (click)="close()">Annuler</button>
+          </app-message-form>
+        }
+        @case ('delete') {
+          <p>Supprimer ce message ? On ne pourra pas le récupérer.</p>
+          @if (deleteError()) {
+            <p class="error" role="alert">{{ deleteError() }}</p>
+          }
+          <p class="actions">
+            <button type="button" [disabled]="busy()" (click)="delete()">Oui, supprimer</button>
+            <button type="button" class="quiet" (click)="close()">Annuler</button>
+          </p>
+        }
+        @default {
+          <p class="actions">
+            <button type="button" class="quiet" (click)="open(message, 'reply')">Répondre</button>
+            @if (message.author === user()) {
+              <button type="button" class="quiet" (click)="open(message, 'edit')">Modifier</button>
+              <button type="button" class="quiet" (click)="open(message, 'delete')">Supprimer</button>
+            }
+          </p>
+        }
+      }
     </li>
   }
 </ul>
 
 @if (error()) {
   <p class="error" role="alert">{{ error() }}</p>
-  <button type="button" [disabled]="loading()" (click)="load()">Réessayer</button>
+  <button type="button" [disabled]="busy()" (click)="load()">Réessayer</button>
 } @else if (loading()) {
   <p role="status">Chargement du mur…</p>
+} @else if (next()) {
+  <button type="button" [disabled]="busy()" (click)="load()">Voir les messages plus anciens</button>
 } @else if (messages().length === 0) {
   <p class="empty">Ton mur est vide. Tes messages et ceux des personnes que tu suis s'afficheront ici.</p>
-} @else if (next()) {
-  <button type="button" (click)="load()">Voir les messages plus anciens</button>
 }

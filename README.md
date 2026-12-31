@@ -111,7 +111,7 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 | `libs/shared` | ce que le terminal et l'API partagent : `crafty.module.ts`, les textes d'erreur, l'affichage de la timeline |
 | `apps/api` | l'API NestJS |
 | `apps/cli` | le terminal |
-| `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur, chercher et suivre quelqu'un |
+| `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur, publier, répondre, modifier, supprimer, chercher et suivre quelqu'un |
 | `apps/web-e2e` | les tests du site dans un vrai navigateur (Playwright) |
 | `tests` | les tests des cas d'usage, avec leurs fixtures ; les petits tests sont à côté de leur fichier |
 
