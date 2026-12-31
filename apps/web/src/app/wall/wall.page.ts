@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { errorText } from '../error-text';
-import { SessionStore } from '../session/presentation/session.store';
+import { Session } from '../session/session';
 import { elapsedTime } from './elapsed-time';
 
 // Ce que répond GET /wall. Recopié à la main : le site n'importe rien du serveur,
@@ -18,7 +18,7 @@ type WallPart = { messages: Message[]; next: string | null };
 })
 export class WallPage implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly user = inject(SessionStore).user;
+  private readonly user = inject(Session).user;
   private readonly now = new Date();
 
   protected readonly messages = signal<Message[]>([]);

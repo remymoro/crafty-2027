@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { errorText } from './error-text';
-import { SessionStore } from './session/presentation/session.store';
+import { Session } from './session/session';
 
 @Component({
   selector: 'app-root',
@@ -10,7 +10,7 @@ import { SessionStore } from './session/presentation/session.store';
   styleUrl: './app.css',
 })
 export class App {
-  private readonly session = inject(SessionStore);
+  private readonly session = inject(Session);
   private readonly router = inject(Router);
 
   protected readonly user = this.session.user;

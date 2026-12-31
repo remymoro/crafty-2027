@@ -318,19 +318,17 @@ L'inscription est dans `authentication`, car elle demande un mot de passe. Dans 
 
 `web` peut seulement utiliser les paquets Angular et `rxjs`.
 
-### L'intérieur du site : la session
+### L'intérieur du site : un dossier par sujet
 
 ```text
-apps/web/src/app/session/
-├── application/      session.gateway (le port), login, register-and-login
-├── infrastructure/   http-session.gateway : les adresses de l'API
-├── presentation/     session.store, les pages, le formulaire, la garde
-└── testing/          fake-session.gateway, pour les tests
+apps/web/src/app/
+├── session/   session.ts (le service), les deux pages, le formulaire, la garde
+└── wall/      la page du mur
 ```
 
-Les dépendances vont vers `application` : elle ne connaît ni Angular, ni HTTP, et `npm run lint` le vérifie. `session.store.ts` assemble le tout et garde le nom de l'utilisateur pour les pages.
+Pas de couches hexagonales ici : les règles métier sont dans `core`, le site affiche et envoie. Une page appelle l'API elle-même. Un service n'existe que si plusieurs pages partagent les mêmes données, comme `session.ts`.
 
-Le mur reste en un seul dossier : il lit une page de messages et l'affiche, il n'y a pas d'étapes à enchaîner.
+La pull request n° 27 avait rangé la session en `application`, `infrastructure` et `presentation`. C'était un bon exercice, mais trop de fichiers pour ce que fait le site.
 
 ### Où ranger un test
 

@@ -140,6 +140,22 @@ describe('web site', () => {
     expect(path()).toBe('/inscription');
   });
 
+  test.each([401, 502])(
+    'says that the account exists when the profile cannot be read (the API answers %i)',
+    async (status) => {
+      await open('/inscription');
+      type('user', 'Charlie');
+      type('password', 'a long enough password');
+      await click("S'inscrire");
+      await answer('/api/register', null, 201);
+      await answer('/api/web/login', null, 204);
+      await answer('/api/me', null, status);
+
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('Ton compte est créé');
+      expect(path()).toBe('/inscription');
+    },
+  );
+
   test('shows the reason when the name is already taken', async () => {
     await open('/inscription');
     type('user', 'Alice');
