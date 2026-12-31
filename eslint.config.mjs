@@ -74,24 +74,6 @@ export default [
       ],
     },
   },
-  {
-    // Dans le site aussi, les cas d'usage ne connaissent ni Angular, ni HTTP.
-    files: ['apps/web/src/app/*/application/**/*.ts'],
-    ignores: ['**/*.spec.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@angular/**', 'rxjs', '**/infrastructure/**', '**/presentation/**', '**/testing/**'],
-              message: 'application ne connaît que ses ports.',
-            },
-          ],
-        },
-      ],
-    },
-  },
   // Nx voit les projets et les paquets npm, mais pas les modules de Node ni les dossiers.
   {
     files: ['libs/core/**/*.ts'],

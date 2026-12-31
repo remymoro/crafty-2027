@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
-import { SessionStore } from './session.store';
+import { Session } from './session';
 
 // Confort seulement : la vraie protection est dans l'API.
 export const connectedOnly: CanActivateFn = async () => {
-  const session = inject(SessionStore);
+  const session = inject(Session);
   const loginPage = inject(Router).parseUrl('/connexion');
   try {
     return (session.user() ?? (await session.load())) ? true : loginPage;
