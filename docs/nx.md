@@ -137,7 +137,8 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | Session du site | `site-session-hexagonale` | n° 27 | `f482ca8` application, infrastructure et présentation | fusionné |
 | Tests du site | `site-playwright` | n° 28 | `b429eaa` tests dans un vrai navigateur avec Playwright | fusionné |
 | 4a. Chercher et suivre | `site-chercher-suivre` | n° 29 | `498815c` une session plus simple, `09a26f4` chercher quelqu'un et le suivre | fusionné |
-| 4b. Écrire | `site-messages` | à venir | « Site : publier, répondre, modifier et supprimer » | en cours |
+| 4b. Écrire | `site-messages` | n° 30 | `96606a6` publier, répondre, modifier et supprimer | fusionné |
+| 4c. Conversation | `site-conversation` | à venir | « Site : voir une conversation » | en cours |
 
 ## 4. Avant et après l'étape 1
 
@@ -323,7 +324,7 @@ L'inscription est dans `authentication`, car elle demande un mot de passe. Dans 
 apps/web/src/app/
 ├── session/   session.ts (le service), les deux pages, le formulaire, la garde
 ├── people/    la page « Trouver quelqu'un »
-└── wall/      la page du mur et le formulaire de message
+└── wall/      le mur, la conversation, un message et son formulaire
 ```
 
 Pas de couches hexagonales ici : les règles métier sont dans `core`, le site affiche et envoie. Une page appelle l'API elle-même. Un service n'existe que si plusieurs pages partagent les mêmes données, comme `session.ts`.
@@ -399,7 +400,7 @@ ESLint ne vérifie que les imports, pas le style du code.
 
 **4a. Chercher et suivre (fait)** : la page « Trouver quelqu'un ». L'API dit qui on suit déjà avec `GET /followees`.
 
-**4b. Écrire (fait)** : publier, répondre, modifier et supprimer, depuis le mur. Le même formulaire, `message-form.ts`, sert trois fois.
+**4b. Écrire (fait)** : publier, répondre, modifier et supprimer, depuis le mur. Le même formulaire, `message-form.ts`, sert partout. La page « Conversation » montre un message et ses réponses.
 
 **Terminé quand** : ces actions marchent dans le navigateur et sont testées.
 

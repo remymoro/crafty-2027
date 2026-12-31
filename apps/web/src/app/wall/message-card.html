@@ -1,0 +1,9 @@
+<span class="tape">{{ message().author }}</span>
+<p class="text">{{ message().text }}</p>
+<p class="when">
+  <time [attr.datetime]="message().publishedAt">{{ when() }}</time>
+  @if (message().replyTo; as original) {
+    <span>, </span><a [routerLink]="['/conversation', original]">en réponse à un message</a>
+  }
+</p>
+<ng-content />
