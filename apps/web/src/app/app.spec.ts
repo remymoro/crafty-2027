@@ -114,6 +114,16 @@ describe('web site', () => {
     expect(page.querySelector('[role=alert]')?.textContent).toContain('Le serveur ne répond pas');
   });
 
+  test('says to wait after too many tries', async () => {
+    await open('/connexion');
+    type('user', 'Alice');
+    type('password', 'wrong');
+    await click('Se connecter');
+    await answer('/api/web/login', null, 429);
+
+    expect(page.querySelector('[role=alert]')?.textContent).toContain("Trop d'essais");
+  });
+
   test('registers, then logs in', async () => {
     await open('/inscription');
     type('user', 'Charlie');

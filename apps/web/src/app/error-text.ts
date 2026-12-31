@@ -6,6 +6,10 @@ export function errorText(error: unknown): string {
   if (error instanceof SessionError) {
     return error.message;
   }
+  // Réponse de Nginx, pas de l'API (voir infra/nginx/crafty.conf).
+  if (error instanceof HttpErrorResponse && error.status === 429) {
+    return "Trop d'essais. Attends une minute, puis recommence.";
+  }
   if (error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500) {
     const message: unknown = error.error?.message;
     if (typeof message === 'string') {

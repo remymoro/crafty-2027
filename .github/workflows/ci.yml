@@ -78,3 +78,39 @@ jobs:
           path: apps/web-e2e/playwright-report
           if-no-files-found: ignore
           retention-days: 7
+
+  conteneurs:
+    name: Conteneurs et Nginx
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bloc Nginx, mot de passe et limite d'essais
+        run: bash infra/test/nginx.sh
+      - name: Installation, sauvegarde et retour arrière
+        run: bash infra/test/conteneurs.sh
+
+  publication:
+    name: Publication des images
+    # Seulement après une fusion, et si tout le reste est vert.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [rapide, base, conteneurs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construire et publier
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for service in api web; do
+            image="ghcr.io/remymoro/crafty-$service:$GITHUB_SHA"
+            docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              -t "$image" --target "$service" -f infra/Dockerfile .
+            docker push "$image"
+          done
+          docker logout ghcr.io

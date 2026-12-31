@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde de Crafty chaque nuit
+
+[Timer]
+OnCalendar=*-*-* 03:50:00
+# Rattrapée au démarrage si le VPS était éteint.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

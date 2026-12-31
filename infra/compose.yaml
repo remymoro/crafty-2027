@@ -1,0 +1,84 @@
+# Crafty sur le VPS, dans /opt/crafty. Le seul port ouvert est celui du site, et seulement
+# sur la machine elle-même, pour Nginx. L'API et la base ne sont pas joignables autrement.
+name: crafty
+
+x-protection: &protection
+  restart: unless-stopped
+  read_only: true
+  user: "10001:10001"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:uid=10001,gid=10001"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  web:
+    <<: *protection
+    image: ghcr.io/remymoro/crafty-web:${VERSION:?à renseigner dans .env}
+    networks: [entree, interne]
+    ports: ["127.0.0.1:18580:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  api: &api
+    <<: *protection
+    image: ghcr.io/remymoro/crafty-api:${VERSION:?à renseigner dans .env}
+    environment:
+      DATABASE_URL: postgresql://crafty:${DB_PASSWORD:?lancer deploy/mettre-a-jour.sh}@postgres:5432/crafty
+    networks: [interne]
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 512m
+    healthcheck:
+      # Lit la base : 404 (compte inconnu) est une bonne réponse, 500 non.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/view?user=-').then((r)=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 6
+
+  # Crée ou modifie les tables. Lancé par deploy/mettre-a-jour.sh, jamais avec le site.
+  migrations:
+    <<: *api
+    profiles: [outils]
+    restart: "no"
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    healthcheck: { disable: true }
+
+  postgres:
+    <<: *protection
+    image: postgres:17 # la même version que dans les tests
+    user: "999:999"
+    tmpfs:
+      - "/tmp:uid=999,gid=999"
+      - "/var/run/postgresql:uid=999,gid=999"
+    environment:
+      POSTGRES_USER: crafty
+      POSTGRES_DB: crafty
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?lancer deploy/mettre-a-jour.sh}
+    networks: [interne]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    stop_grace_period: 60s
+    mem_limit: 256m
+    healthcheck:
+      # En TCP : pendant l'initialisation, un serveur provisoire n'écoute que sur la socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "crafty", "-d", "crafty"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+networks:
+  entree: {}
+  # Sans accès à Internet : l'API et la base n'en ont pas besoin.
+  interne: { internal: true }
+
+volumes:
+  pgdata: {}
