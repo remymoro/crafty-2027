@@ -1,15 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import type { OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { errorText } from '../error-text';
 import { Session } from '../session/session';
-import { elapsedTime } from './elapsed-time';
+import { MessageCard } from './message-card';
+import type { Message } from './message-card';
 import { MessageForm } from './message-form';
 
-// Ce que répond GET /wall. Recopié à la main : le site n'importe rien du serveur,
-// donc Nx ne prévient pas si l'API change cette forme (voir docs/nx.md).
-type Message = { id: string; author: string; text: string; publishedAt: string; replyTo?: string };
 type WallPart = { messages: Message[]; next: string | null };
 
 // Ce qui est ouvert sous un message. Un seul à la fois sur la page.
@@ -18,13 +17,13 @@ type Panel = { messageId: string; action: Action };
 
 @Component({
   selector: 'app-wall-page',
-  imports: [MessageForm],
+  imports: [MessageCard, MessageForm, RouterLink],
   templateUrl: './wall.page.html',
   styleUrl: './wall.page.css',
 })
 export class WallPage implements OnInit {
   private readonly http = inject(HttpClient);
-  private readonly now = signal(new Date());
+  protected readonly now = signal(new Date());
   private readonly panel = signal<Panel | undefined>(undefined);
   private readonly writing = signal(false);
 
@@ -108,10 +107,6 @@ export class WallPage implements OnInit {
   protected panelOf({ id }: Message): Action | undefined {
     const panel = this.panel();
     return panel?.messageId === id ? panel.action : undefined;
-  }
-
-  protected when(message: Message): string {
-    return elapsedTime(this.now(), new Date(message.publishedAt));
   }
 
   private async write(url: string, body: object): Promise<void> {

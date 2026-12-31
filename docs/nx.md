@@ -323,7 +323,7 @@ L'inscription est dans `authentication`, car elle demande un mot de passe. Dans 
 apps/web/src/app/
 ├── session/   session.ts (le service), les deux pages, le formulaire, la garde
 ├── people/    la page « Trouver quelqu'un »
-└── wall/      la page du mur et le formulaire de message
+└── wall/      le mur, la conversation, un message et son formulaire
 ```
 
 Pas de couches hexagonales ici : les règles métier sont dans `core`, le site affiche et envoie. Une page appelle l'API elle-même. Un service n'existe que si plusieurs pages partagent les mêmes données, comme `session.ts`.
@@ -399,7 +399,7 @@ ESLint ne vérifie que les imports, pas le style du code.
 
 **4a. Chercher et suivre (fait)** : la page « Trouver quelqu'un ». L'API dit qui on suit déjà avec `GET /followees`.
 
-**4b. Écrire (fait)** : publier, répondre, modifier et supprimer, depuis le mur. Le même formulaire, `message-form.ts`, sert trois fois.
+**4b. Écrire (fait)** : publier, répondre, modifier et supprimer, depuis le mur. Le même formulaire, `message-form.ts`, sert partout. La page « Conversation » montre un message et ses réponses.
 
 **Terminé quand** : ces actions marchent dans le navigateur et sont testées.
 

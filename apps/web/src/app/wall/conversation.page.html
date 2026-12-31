@@ -1,0 +1,38 @@
+<h1>Conversation</h1>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+  <button type="button" (click)="conversation.reload()">Réessayer</button>
+} @else if (conversation.hasValue()) {
+  @let data = conversation.value();
+
+  @if (data.message; as message) {
+    <app-message-card [message]="message" [now]="now()" />
+  } @else {
+    <p class="deleted">Ce message a été supprimé.</p>
+  }
+
+  <h2>{{ data.replies.length === 0 ? 'Aucune réponse' : 'Réponses' }}</h2>
+  <ul>
+    @for (reply of data.replies; track reply.id) {
+      <li>
+        <app-message-card [message]="reply" [now]="now()">
+          <p><a [routerLink]="['/conversation', reply.id]">Voir ses réponses</a></p>
+        </app-message-card>
+      </li>
+    }
+  </ul>
+
+  @if (data.message; as message) {
+    <app-message-form
+      class="reply"
+      name="reply"
+      [label]="'Ta réponse à ' + message.author"
+      button="Envoyer"
+      [busy]="sending()"
+      [send]="reply"
+    />
+  }
+} @else {
+  <p role="status">Chargement de la conversation…</p>
+}
