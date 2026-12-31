@@ -30,6 +30,7 @@ import {
 import { ReplyToMessageUseCase } from '@crafty/core/application/messaging/reply-to-message.usecase.js';
 import { SearchUsersUseCase } from '@crafty/core/application/users/search-users.usecase.js';
 import { UnfollowUserUseCase } from '@crafty/core/application/following/unfollow-user.usecase.js';
+import { ViewFolloweesUseCase } from '@crafty/core/application/following/view-followees.usecase.js';
 import { ViewConversationUseCase } from '@crafty/core/application/messaging/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '@crafty/core/application/messaging/view-timeline.usecase.js';
 import { ViewWallUseCase } from '@crafty/core/application/messaging/view-wall.usecase.js';
@@ -68,6 +69,7 @@ export class ApiController {
     @Inject(DeleteMessageUseCase) private readonly deleteMessageUseCase: DeleteMessageUseCase,
     @Inject(FollowUserUseCase) private readonly followUserUseCase: FollowUserUseCase,
     @Inject(UnfollowUserUseCase) private readonly unfollowUserUseCase: UnfollowUserUseCase,
+    @Inject(ViewFolloweesUseCase) private readonly viewFolloweesUseCase: ViewFolloweesUseCase,
     @Inject(ViewTimelineUseCase) private readonly viewTimelineUseCase: ViewTimelineUseCase,
     @Inject(ViewWallUseCase) private readonly viewWallUseCase: ViewWallUseCase,
   ) {}
@@ -199,6 +201,15 @@ export class ApiController {
     if (result.isErr()) {
       throw toHttpException(result.error);
     }
+  }
+
+  @Get('followees')
+  async followees(@CurrentUser('id') user: string): Promise<string[]> {
+    const result = await this.viewFolloweesUseCase.handle({ user });
+    if (result.isErr()) {
+      throw toHttpException(result.error);
+    }
+    return result.value;
   }
 
   @Public()

@@ -6,6 +6,7 @@ import { SetPasswordUseCase } from '@crafty/core/application/authentication/set-
 import type { SetPasswordCommand } from '@crafty/core/application/authentication/set-password.usecase.js';
 import { SearchUsersUseCase } from '@crafty/core/application/users/search-users.usecase.js';
 import { UnfollowUserUseCase } from '@crafty/core/application/following/unfollow-user.usecase.js';
+import { ViewFolloweesUseCase } from '@crafty/core/application/following/view-followees.usecase.js';
 import type { UnfollowUserCommand } from '@crafty/core/application/following/unfollow-user.usecase.js';
 import { InMemoryFolloweeRepository } from '@crafty/infra/followee.inmemory.repository.js';
 import { InMemorySessionRepository } from '@crafty/infra/session.inmemory.repository.js';
@@ -27,7 +28,9 @@ export const createFollowingFixture = () => {
   const followUserUseCase = new FollowUserUseCase(followeeRepository, userRepository);
   const unfollowUserUseCase = new UnfollowUserUseCase(followeeRepository, userRepository);
   const searchUsersUseCase = new SearchUsersUseCase(userRepository);
+  const viewFolloweesUseCase = new ViewFolloweesUseCase(followeeRepository, userRepository);
   let error: Error | undefined;
+  let followeesSeen: string[] | undefined;
   let usersFound: string[] = [];
 
   return {
@@ -65,6 +68,17 @@ export const createFollowingFixture = () => {
       if (result.isErr()) {
         error = result.error;
       }
+    },
+    async whenFolloweesAreViewed(user: string) {
+      const result = await viewFolloweesUseCase.handle({ user });
+      if (result.isErr()) {
+        error = result.error;
+        return;
+      }
+      followeesSeen = result.value;
+    },
+    thenFolloweesSeenAre(names: string[]) {
+      expect(followeesSeen).toEqual(names);
     },
     async whenUsersAreSearched(search: string) {
       usersFound = await searchUsersUseCase.handle({ search });

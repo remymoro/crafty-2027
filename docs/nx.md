@@ -135,10 +135,9 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | 3b. Site Angular | `nx-3b-angular` | n° 22 | `a239724` s'inscrire, se connecter et lire son mur | fusionné |
 | Rangement | `ranger-par-theme-2` | n° 26 | `3d667b0` par thème, `979123c` petits tests à côté de leur fichier | fusionné |
 | Session du site | `site-session-hexagonale` | n° 27 | `f482ca8` application, infrastructure et présentation | fusionné |
-| Tests du site | `site-playwright` | à venir | « Site : tests dans un vrai navigateur avec Playwright » | en cours |
-| 4. Actions du site | `nx-4-actions` | à venir | à venir | à faire |
-
-Le nom de la branche 4 est prévu, elle n'existe pas encore.
+| Tests du site | `site-playwright` | n° 28 | `b429eaa` tests dans un vrai navigateur avec Playwright | fusionné |
+| 4a. Chercher et suivre | `site-chercher-suivre` | à venir | « Site : une session plus simple », puis « Site : chercher quelqu'un et le suivre » | en cours |
+| 4b. Publier, répondre, modifier, supprimer | à venir | à venir | à venir | à faire |
 
 ## 4. Avant et après l'étape 1
 
@@ -298,7 +297,7 @@ libs/core/src/
 ├── application/
 │   ├── users/            chercher un utilisateur
 │   ├── authentication/   s'inscrire, se connecter, se déconnecter
-│   ├── following/        suivre, ne plus suivre
+│   ├── following/        suivre, ne plus suivre, voir qui on suit
 │   ├── messaging/        publier, répondre, modifier, supprimer, lire
 │   ├── date-provider.ts  commun à plusieurs thèmes
 │   └── result.ts         commun à plusieurs thèmes
@@ -323,6 +322,7 @@ L'inscription est dans `authentication`, car elle demande un mot de passe. Dans 
 ```text
 apps/web/src/app/
 ├── session/   session.ts (le service), les deux pages, le formulaire, la garde
+├── people/    la page « Trouver quelqu'un »
 └── wall/      la page du mur
 ```
 
@@ -397,7 +397,9 @@ ESLint ne vérifie que les imports, pas le style du code.
 
 ### Étape 4 : les actions du site
 
-- Publier, répondre, suivre, ne plus suivre, rechercher.
+**4a. Chercher et suivre (fait)** : la page « Trouver quelqu'un ». L'API dit qui on suit déjà avec `GET /followees`.
+
+**4b. À faire** : publier, répondre, modifier, supprimer.
 
 **Terminé quand** : ces actions marchent dans le navigateur et sont testées.
 

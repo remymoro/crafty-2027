@@ -22,6 +22,7 @@ import { ReplyToMessageUseCase } from '@crafty/core/application/messaging/reply-
 import { SearchUsersUseCase } from '@crafty/core/application/users/search-users.usecase.js';
 import { SetPasswordUseCase } from '@crafty/core/application/authentication/set-password.usecase.js';
 import { UnfollowUserUseCase } from '@crafty/core/application/following/unfollow-user.usecase.js';
+import { ViewFolloweesUseCase } from '@crafty/core/application/following/view-followees.usecase.js';
 import { ViewConversationUseCase } from '@crafty/core/application/messaging/view-conversation.usecase.js';
 import { ViewTimelineUseCase } from '@crafty/core/application/messaging/view-timeline.usecase.js';
 import { ViewWallUseCase } from '@crafty/core/application/messaging/view-wall.usecase.js';
@@ -174,6 +175,12 @@ const databaseUrl = (): string => {
       inject: [FOLLOWEE_REPOSITORY, USER_REPOSITORY],
     },
     {
+      provide: ViewFolloweesUseCase,
+      useFactory: (followees: FolloweeRepository, users: UserRepository) =>
+        new ViewFolloweesUseCase(followees, users),
+      inject: [FOLLOWEE_REPOSITORY, USER_REPOSITORY],
+    },
+    {
       provide: ViewTimelineUseCase,
       useFactory: (messages: MessageRepository, users: UserRepository) =>
         new ViewTimelineUseCase(messages, users),
@@ -203,6 +210,7 @@ const databaseUrl = (): string => {
     DeleteMessageUseCase,
     FollowUserUseCase,
     UnfollowUserUseCase,
+    ViewFolloweesUseCase,
     ViewTimelineUseCase,
     ViewWallUseCase,
     DATE_PROVIDER,
