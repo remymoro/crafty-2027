@@ -22,11 +22,10 @@ const apiAs = (request: APIRequestContext, user: string) => {
   return {
     register: () => post('/register', { user, password }),
     post: (message: string) => connected('/post', { message }),
-    follow: (followee: string) => connected('/follow', { followee }),
   };
 };
 
-test('a new user registers, reads a followed user, then logs out', async ({ page, request }) => {
+test('a new user registers, follows somebody, reads the wall, then logs out', async ({ page, request }) => {
   const alice = newName('Alice');
   const bob = newName('Bob');
   const bobApi = apiAs(request, bob);
@@ -52,9 +51,17 @@ test('a new user registers, reads a followed user, then logs out', async ({ page
     expect(await page.evaluate('document.cookie')).toBe('');
   });
 
+  await test.step('she finds Bob and follows him', async () => {
+    await page.getByRole('link', { name: "Trouver quelqu'un" }).click();
+    await page.getByLabel('Début du nom').fill(bob.toLowerCase());
+    await page.getByRole('button', { name: 'Chercher' }).click();
+    await page.getByRole('button', { name: `Suivre ${bob}`, exact: true }).click();
+    await expect(page.getByRole('button', { name: `Ne plus suivre ${bob}` })).toBeVisible();
+  });
+
   await test.step('after a reload, she is still connected and reads Bob', async () => {
-    await apiAs(request, alice).follow(bob);
     await page.reload();
+    await page.getByRole('link', { name: 'Mon mur' }).click();
 
     await expect(page.getByRole('banner')).toContainText(alice);
     const message = page.getByRole('listitem');
@@ -62,6 +69,16 @@ test('a new user registers, reads a followed user, then logs out', async ({ page
     await expect(message).toContainText(bob);
     await expect(message).toContainText("Bonjour, c'est Bob");
     await expect(message).toContainText("à l'instant");
+  });
+
+  await test.step('when she stops following Bob, his message leaves the wall', async () => {
+    await page.getByRole('link', { name: "Trouver quelqu'un" }).click();
+    await page.getByLabel('Début du nom').fill(bob);
+    await page.getByRole('button', { name: 'Chercher' }).click();
+    await page.getByRole('button', { name: `Ne plus suivre ${bob}` }).click();
+    await expect(page.getByRole('button', { name: `Suivre ${bob}`, exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Mon mur' }).click();
+    await expect(page.getByText('Ton mur est vide')).toBeVisible();
   });
 
   await test.step('after logging out, the wall is closed', async () => {

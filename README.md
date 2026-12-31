@@ -62,11 +62,12 @@ npm run crafty -- delete Alice <id-du-message>
 | `POST /logout` | ferme la session, avec l'en-tête `Authorization: Bearer <jeton>` ou le cookie |
 | `GET /me` | qui est connecté, avec le même en-tête |
 | `GET /users?search=al` | les noms qui commencent par « al » |
+| `GET /followees` | les noms des personnes que tu suis |
 | `GET /view?user=Alice` | les messages d'Alice |
 | `GET /wall?user=Alice` | ses messages et ceux des personnes suivies, par 20 : `{ messages, next }` |
 | `GET /wall?user=Alice&before=...` | la suite, avec la valeur de `next` |
 
-Pour publier, répondre, modifier, supprimer, suivre ou chercher, il faut le jeton donné par `/login`, dans l'en-tête `Authorization: Bearer <jeton>`, ou le cookie donné par `/web/login`. Lire et s'inscrire restent publics.
+Pour publier, répondre, modifier, supprimer, suivre, chercher ou voir qui tu suis, il faut le jeton donné par `/login`, dans l'en-tête `Authorization: Bearer <jeton>`, ou le cookie donné par `/web/login`. Lire et s'inscrire restent publics.
 
 Avec le cookie, l'API refuse (403) toute écriture demandée par un autre site.
 
@@ -110,7 +111,7 @@ Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https:/
 | `libs/shared` | ce que le terminal et l'API partagent : `crafty.module.ts`, les textes d'erreur, l'affichage de la timeline |
 | `apps/api` | l'API NestJS |
 | `apps/cli` | le terminal |
-| `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur |
+| `apps/web` | le site Angular : s'inscrire, se connecter, lire son mur, chercher et suivre quelqu'un |
 | `apps/web-e2e` | les tests du site dans un vrai navigateur (Playwright) |
 | `tests` | les tests des cas d'usage, avec leurs fixtures ; les petits tests sont à côté de leur fichier |
 

@@ -218,6 +218,78 @@ describe('web site', () => {
     expect(page.querySelector('.text')?.textContent).toBe('Bonjour');
   });
 
+  describe('finding somebody', () => {
+    const search = async (text: string, names: string[], followees: string[]) => {
+      await open('/trouver');
+      await answer('/api/me', { user: 'Alice' });
+      type('search', text);
+      await click('Chercher');
+      await answer(`/api/users?search=${text}`, names);
+      await answer('/api/followees', followees);
+    };
+    const people = () =>
+      [...page.querySelectorAll('li')].map((each) =>
+        [...each.children].map((child) => child.textContent?.trim()),
+      );
+
+    test('sends a visitor to the login page', async () => {
+      await open('/trouver');
+      await answer('/api/me', null, 401);
+
+      expect(path()).toBe('/connexion');
+    });
+
+    test('shows who is already followed, and no button for yourself', async () => {
+      await search('a', ['Adam', 'Alice', 'Anna'], ['Anna']);
+
+      expect(people()).toEqual([
+        ['Adam', 'Suivre'],
+        ['Alice', "C'est toi"],
+        ['Anna', 'Ne plus suivre'],
+      ]);
+    });
+
+    test('follows, then unfollows', async () => {
+      await search('b', ['Bob'], []);
+
+      await click('Suivre');
+      const follow = await answer('/api/follow', null, 201);
+      expect(follow.body).toEqual({ followee: 'Bob' });
+      expect(people()).toEqual([['Bob', 'Ne plus suivre']]);
+
+      await click('Ne plus suivre');
+      const unfollow = await answer('/api/unfollow', null);
+      expect(unfollow.body).toEqual({ followee: 'Bob' });
+      expect(people()).toEqual([['Bob', 'Suivre']]);
+    });
+
+    test('sends one request when the button is clicked twice', async () => {
+      await search('b', ['Bob'], []);
+
+      await click('Suivre');
+      await click('Suivre');
+      await answer('/api/follow', null, 201);
+
+      expect(people()).toEqual([['Bob', 'Ne plus suivre']]);
+    });
+
+    test('keeps the button when following fails, and says why', async () => {
+      await search('b', ['Bob'], []);
+
+      await click('Suivre');
+      await answer('/api/follow', null, 502);
+
+      expect(page.querySelector('[role=alert]')?.textContent).toContain('Le serveur ne répond pas');
+      expect(people()).toEqual([['Bob', 'Suivre']]);
+    });
+
+    test('says when nobody is found', async () => {
+      await search('zo', [], []);
+
+      expect(page.querySelector('[role=status]')?.textContent).toContain("Personne n'a un nom");
+    });
+  });
+
   test.each([204, 401])('logs out (the API answers %i)', async (status) => {
     await openWall({ messages: [], next: null });
     await click('Se déconnecter');

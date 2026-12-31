@@ -5,6 +5,10 @@
       <span class="tape">{{ name }}</span>
       <button type="button" class="quiet" (click)="logout()">Se déconnecter</button>
     </p>
+    <nav>
+      <a routerLink="/mur" routerLinkActive ariaCurrentWhenActive="page">Mon mur</a>
+      <a routerLink="/trouver" routerLinkActive ariaCurrentWhenActive="page">Trouver quelqu'un</a>
+    </nav>
   }
 </header>
 @if (error()) {

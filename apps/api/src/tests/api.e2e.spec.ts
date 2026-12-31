@@ -239,6 +239,17 @@ describe('API (de bout en bout)', () => {
     expect(response.json()).toEqual(['Alice']);
   });
 
+  test('GET /followees returns the people followed by the connected user', async () => {
+    await postAs('Alice', '/follow', { followee: 'bob' });
+
+    const alice = await getAs('Alice', '/followees');
+    const bob = await getAs('Bob', '/followees');
+
+    expect(alice.statusCode).toBe(200);
+    expect(alice.json()).toEqual(['Bob']);
+    expect(bob.json()).toEqual([]);
+  });
+
   test("Bob cannot post in Alice's name", async () => {
     const response = await postAs('Bob', '/post', { user: 'Alice', message: 'I am Alice' });
 
@@ -256,6 +267,7 @@ describe('API (de bout en bout)', () => {
     ['POST', '/logout', undefined],
     ['GET', '/me', undefined],
     ['GET', '/users?search=al', undefined],
+    ['GET', '/followees', undefined],
   ] as const)('%s %s answers 401 without a token, and changes nothing', async (method, url, payload) => {
     await givenMessage('m1', 'Alice', 'Hello');
 

@@ -1,0 +1,38 @@
+<h1>Trouver quelqu'un</h1>
+
+<form role="search" (submit)="search($event, name.value)">
+  <label for="search">Début du nom</label>
+  <div class="field">
+    <input #name id="search" type="search" autocomplete="off" autocapitalize="off" required />
+    <button type="submit">Chercher</button>
+  </div>
+</form>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<ul>
+  @for (person of people(); track person.name) {
+    <li>
+      <span class="tape">{{ person.name }}</span>
+      @if (person.name === user()) {
+        <span>C'est toi</span>
+      } @else {
+        <button
+          type="button"
+          [attr.aria-label]="(person.followed ? 'Ne plus suivre ' : 'Suivre ') + person.name"
+          (click)="toggle(person)"
+        >
+          {{ person.followed ? 'Ne plus suivre' : 'Suivre' }}
+        </button>
+      }
+    </li>
+  }
+</ul>
+
+<p role="status">
+  @if (people()?.length === 0) {
+    Personne n'a un nom qui commence comme ça.
+  }
+</p>
