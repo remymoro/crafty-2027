@@ -165,6 +165,16 @@ test('publishes, edits, replies, then deletes', async ({ page, request }) => {
     await expect(messages.first()).toContainText('en réponse à un message');
   });
 
+  await test.step('from the reply, go back to the original message', async () => {
+    await page.getByRole('link', { name: 'en réponse à un message' }).click();
+    await expect(page.getByRole('heading', { name: 'Conversation' })).toBeVisible();
+    await expect(page.getByText('Bonjour', { exact: true })).toBeVisible();
+    await expect(messages).toHaveCount(1); // la seule réponse
+    await expect(messages).toContainText('Bien dit');
+    await page.getByRole('link', { name: 'Mon mur' }).click();
+    await expect(messages).toHaveCount(2);
+  });
+
   await test.step('delete, and the changes are still there after a reload', async () => {
     await messages.first().getByRole('button', { name: 'Supprimer' }).click();
     await page.getByRole('button', { name: 'Oui, supprimer' }).click();

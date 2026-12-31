@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
-import { Router, provideRouter } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -14,7 +14,11 @@ describe('web site', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter(routes, withComponentInputBinding()),
+      ],
     });
     api = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(App);
@@ -398,6 +402,78 @@ describe('web site', () => {
 
       const buttons = [...page.querySelectorAll('li button')].map((each) => each.textContent);
       expect(buttons).toEqual(['Répondre']);
+    });
+  });
+
+  describe('reading a conversation', () => {
+    const texts = () => [...page.querySelectorAll('.text')].map((each) => each.textContent);
+    const follow = async (text: string) => {
+      const links = [...page.querySelectorAll('a')];
+      links.find((link) => link.textContent === text)!.click();
+      await settle();
+    };
+    const reply = { ...message('m2', 'Salut'), replyTo: 'm1' };
+
+    test('opens the original message from a reply on the wall', async () => {
+      await openWall({ messages: [reply], next: null });
+      await follow('en réponse à un message');
+      await answer('/api/conversation?messageId=m1', {
+        message: message('m1', 'Bonjour'),
+        replies: [reply],
+      });
+
+      expect(path()).toBe('/conversation/m1');
+      expect(texts()).toEqual(['Bonjour', 'Salut']);
+    });
+
+    test('goes from a reply to its own replies', async () => {
+      await openWall({ messages: [message('m1', 'Bonjour')], next: null });
+      await follow('Conversation');
+      await answer('/api/conversation?messageId=m1', {
+        message: message('m1', 'Bonjour'),
+        replies: [reply],
+      });
+      await follow('Voir ses réponses');
+      await answer('/api/conversation?messageId=m2', { message: reply, replies: [] });
+
+      expect(texts()).toEqual(['Salut']);
+      expect(page.textContent).toContain('Aucune réponse');
+    });
+
+    test('replies, then shows the reply', async () => {
+      await openWall({ messages: [message('m1', 'Bonjour')], next: null });
+      await follow('Conversation');
+      const original = message('m1', 'Bonjour');
+      await answer('/api/conversation?messageId=m1', { message: original, replies: [] });
+      type('reply', 'Salut');
+      await click('Envoyer');
+      const sent = await answer('/api/reply', null, 201);
+      await answer('/api/conversation?messageId=m1', { message: original, replies: [reply] });
+
+      expect(sent.body).toEqual({ messageId: 'm1', message: 'Salut' });
+      expect(texts()).toEqual(['Bonjour', 'Salut']);
+    });
+
+    test('keeps the replies of a deleted message, but cannot reply to it', async () => {
+      await openWall({ messages: [reply], next: null });
+      await follow('en réponse à un message');
+      await answer('/api/conversation?messageId=m1', { message: null, replies: [reply] });
+
+      expect(page.textContent).toContain('Ce message a été supprimé');
+      expect(texts()).toEqual(['Salut']);
+      expect(page.querySelector('textarea')).toBeNull();
+    });
+
+    test('says when the message does not exist', async () => {
+      await open('/conversation/unknown');
+      await answer('/api/me', { user: 'Alice' });
+      await answer(
+        '/api/conversation?messageId=unknown',
+        { message: "Ce message n'existe pas" },
+        404,
+      );
+
+      expect(page.querySelector('[role=alert]')?.textContent).toBe("Ce message n'existe pas");
     });
   });
 
