@@ -136,8 +136,8 @@ Le numéro d'un commit change quand GitHub fait « Rebase and merge ». Ceux du 
 | Rangement | `ranger-par-theme-2` | n° 26 | `3d667b0` par thème, `979123c` petits tests à côté de leur fichier | fusionné |
 | Session du site | `site-session-hexagonale` | n° 27 | `f482ca8` application, infrastructure et présentation | fusionné |
 | Tests du site | `site-playwright` | n° 28 | `b429eaa` tests dans un vrai navigateur avec Playwright | fusionné |
-| 4a. Chercher et suivre | `site-chercher-suivre` | à venir | « Site : une session plus simple », puis « Site : chercher quelqu'un et le suivre » | en cours |
-| 4b. Publier, répondre, modifier, supprimer | à venir | à venir | à venir | à faire |
+| 4a. Chercher et suivre | `site-chercher-suivre` | n° 29 | `498815c` une session plus simple, `09a26f4` chercher quelqu'un et le suivre | fusionné |
+| 4b. Écrire | `site-messages` | à venir | « Site : publier, répondre, modifier et supprimer » | en cours |
 
 ## 4. Avant et après l'étape 1
 
@@ -323,7 +323,7 @@ L'inscription est dans `authentication`, car elle demande un mot de passe. Dans 
 apps/web/src/app/
 ├── session/   session.ts (le service), les deux pages, le formulaire, la garde
 ├── people/    la page « Trouver quelqu'un »
-└── wall/      la page du mur
+└── wall/      la page du mur et le formulaire de message
 ```
 
 Pas de couches hexagonales ici : les règles métier sont dans `core`, le site affiche et envoie. Une page appelle l'API elle-même. Un service n'existe que si plusieurs pages partagent les mêmes données, comme `session.ts`.
@@ -399,7 +399,7 @@ ESLint ne vérifie que les imports, pas le style du code.
 
 **4a. Chercher et suivre (fait)** : la page « Trouver quelqu'un ». L'API dit qui on suit déjà avec `GET /followees`.
 
-**4b. À faire** : publier, répondre, modifier, supprimer.
+**4b. Écrire (fait)** : publier, répondre, modifier et supprimer, depuis le mur. Le même formulaire, `message-form.ts`, sert trois fois.
 
 **Terminé quand** : ces actions marchent dans le navigateur et sont testées.
 

@@ -124,3 +124,53 @@ test('reads a long wall page after page', async ({ page, request }) => {
   await expect(page.getByText('Message 1', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Voir les messages plus anciens' })).toBeHidden();
 });
+
+test('publishes, edits, replies, then deletes', async ({ page, request }) => {
+  const alice = newName('Alice');
+  await apiAs(request, alice).register();
+  await page.goto('/connexion');
+  await page.getByLabel('Nom').fill(alice);
+  await page.getByLabel('Mot de passe').fill(password);
+  await page.getByRole('button', { name: 'Se connecter' }).click();
+
+  const messages = page.getByRole('listitem');
+
+  await test.step('a message of more than 280 characters is refused, and kept', async () => {
+    await page.getByLabel('Ton message').fill('a'.repeat(281));
+    await page.getByRole('button', { name: 'Publier' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Le message dépasse 280 caractères');
+    await expect(page.getByLabel('Ton message')).toHaveValue('a'.repeat(281));
+  });
+
+  await test.step('publish', async () => {
+    await page.getByLabel('Ton message').fill('Bonjuor');
+    await page.getByRole('button', { name: 'Publier' }).click();
+    await expect(messages).toHaveCount(1);
+    await expect(messages).toContainText('Bonjuor');
+  });
+
+  await test.step('edit', async () => {
+    await page.getByRole('button', { name: 'Modifier' }).click();
+    await page.getByLabel('Nouveau texte').fill('Bonjour');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.getByText('Bonjour', { exact: true })).toBeVisible();
+  });
+
+  await test.step('reply', async () => {
+    await page.getByRole('button', { name: 'Répondre' }).click();
+    await page.getByLabel(`Ta réponse à ${alice}`).fill('Bien dit');
+    await page.getByRole('button', { name: 'Envoyer' }).click();
+    await expect(messages).toHaveCount(2);
+    await expect(messages.first()).toContainText('Bien dit');
+    await expect(messages.first()).toContainText('en réponse à un message');
+  });
+
+  await test.step('delete, and the changes are still there after a reload', async () => {
+    await messages.first().getByRole('button', { name: 'Supprimer' }).click();
+    await page.getByRole('button', { name: 'Oui, supprimer' }).click();
+    await expect(messages).toHaveCount(1);
+    await page.reload();
+    await expect(messages).toHaveCount(1);
+    await expect(messages).toContainText('Bonjour');
+  });
+});
