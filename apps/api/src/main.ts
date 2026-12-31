@@ -8,4 +8,5 @@ const app = await NestFactory.create<NestFastifyApplication>(ApiModule, new Fast
 
 // Ctrl+C : terminer les requêtes en cours et fermer la base.
 app.enableShutdownHooks();
-await app.listen(Number(process.env.PORT ?? 3000));
+// Dans un conteneur, HOST vaut 0.0.0.0 : sinon l'API ne répondrait qu'à elle-même.
+await app.listen(Number(process.env.PORT ?? 3000), process.env.HOST ?? 'localhost');

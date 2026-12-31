@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!prisma7.config.ts
+!apps
+!libs
+!tests/package.json
+!infra/web
+**/node_modules
+**/dist
+**/.angular
+**/generated
+**/test-results
+**/playwright-report
+**/.env*

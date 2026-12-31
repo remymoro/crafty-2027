@@ -100,6 +100,10 @@ npx playwright install --with-deps chromium   # une seule fois
 npm run test:site
 ```
 
+## La mise en ligne
+
+Deux images Docker, l'API et le site, derrière le Nginx du VPS : [docs/mise-en-ligne.md](docs/mise-en-ligne.md).
+
 ## Organisation
 
 Un seul dépôt, plusieurs projets, reliés par npm et gérés avec [Nx](https://nx.dev).
